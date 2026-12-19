@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>H7W Cyber Command Center • Unified Neural Routing v7.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-void: #02050b;
+      --gold: #f5b942;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --glass: rgba(5, 11, 22, 0.78);
+      --border: rgba(245, 185, 66, 0.28);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(244, 63, 94, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, #0b1628 0%, #03070e 60%, #010306 100%);
+      color: #eef6ff;
+      font-family: 'JetBrains Mono', monospace;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    canvas#cyberCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.014) 0px,
+          rgba(255, 255, 255, 0.014) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.78) 100%);
+    }
+
+    /* Centerpiece H7W Luxury Core */
+    .h7w-core {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 146px;
+      height: 146px;
+    }
+
+    .h7w-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 185, 66, 0.3);
+      border-top-color: var(--gold);
+      border-bottom-color: var(--cyan);
+      animation: spinSlow 28s linear infinite;
+      box-shadow: 0 0 42px rgba(245, 185, 66, 0.14), inset 0 0 28px rgba(56, 189, 248, 0.08);
+    }
+
+    .h7w-ring-mid {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1px dashed rgba(16, 185, 129, 0.4);
+      animation: spinReverse 18s linear infinite;
+    }
+
+    .h7w-badge {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(20, 34, 54, 0.94), rgba(3, 7, 14, 0.98));
+      border: 1.5px solid rgba(245, 185, 66, 0.55);
+      box-shadow: 0 0 40px rgba(245, 185, 66, 0.22), inset 0 0 24px rgba(16, 185, 129, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .h7w-monogram {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+      background: linear-gradient(120deg, #fde68a 0%, #f5b942 40%, #ffffff 56%, #10b981 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 14px rgba(245, 185, 66, 0.45));
+    }
+
+    .h7w-sub {
+      font-size: 7px;
+      letter-spacing: 0.24em;
+      color: #94a3b8;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    /* Bottom HUD */
+    .hud-bottom {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .panel {
+      pointer-events: auto;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulseDot 1.6s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+
+    .brand-text h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #f8fafc;
+    }
+
+    .brand-text p {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid rgba(245, 185, 66, 0.5);
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.18), rgba(16, 185, 129, 0.14));
+      color: #fff8e1;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    button:hover {
+      box-shadow: 0 0 18px rgba(245, 185, 66, 0.38);
+      transform: translateY(-1px);
+    }
+
+    button.btn-cyan {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(12, 74, 110, 0.48));
+    }
+
+    button.btn-indigo {
+      border-color: rgba(129, 140, 248, 0.7);
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.24), rgba(49, 46, 129, 0.52));
+    }
+
+    button.btn-rose {
+      border-color: rgba(251, 113, 133, 0.7);
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.24), rgba(136, 19, 55, 0.52));
+    }
+
+    button.btn-emerald {
+      border-color: rgba(16, 185, 129, 0.7);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.52));
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      font-size: 10px;
+      color: #cbd5e1;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .log-panel {
+      width: min(500px, 92vw);
+      max-height: 108px;
+      overflow-y: auto;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .log-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 2px 0;
+    }
+
+    .log-time { color: var(--gold); font-weight: 700; margin-right: 6px; }
+    .log-tag { color: var(--emerald); font-weight: 700; margin-right: 6px; }
+    .log-tag.pnl { color: var(--indigo); }
+    .log-tag.hrd { color: var(--rose); }
+
+    .metrics {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 10.5px;
+    }
+
+    .metric-item strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12.5px;
+      color: var(--gold);
+    }
+
+    .metric-item small {
+      color: #94a3b8;
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    @media (max-width: 768px) {
+      .h7w-core { width: 112px; height: 112px; }
+      .h7w-badge { width: 76px; height: 76px; }
+      .h7w-monogram { font-size: 18px; }
+      .h7w-sub { display: none; }
+      .log-panel { max-height: 78px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cyberCanvas"></canvas>
+  <div class="scanlines"></div>
+
+  <!-- Centerpiece H7W -->
+  <div class="h7w-core">
+    <div class="h7w-ring-outer"></div>
+    <div class="h7w-ring-mid"></div>
+    <div class="h7w-badge">
+      <span class="h7w-monogram">H7W</span>
+      <span class="h7w-sub">Neural Hub</span>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <div class="hud-top">
+    <div class="panel brand-bar">
+      <span class="live-dot"></span>
+      <div class="brand-text">
+        <h1>UNIFIED NEURAL ROUTING • ARCO-DSP, PAMA BRCB &amp; HRD LAUNDRY</h1>
+        <p id="witaClock">WITA --:--:-- | 10-Node Mesh v7.0 | EmailJS &amp; Drive Integrated</p>
+      </div>
+    </div>
+
+    <div class="panel controls">
+      <button class="btn-cyan" id="btnMorning">⚡ Blast 06:50</button>
+      <button class="btn-indigo" id="btnPnl">◆ Sync P&amp;L</button>
+      <button class="btn-rose" id="btnHrd">✉ HRD SP/Cuti</button>
+      <button class="btn-emerald" id="btnFull">↻ Full Mesh</button>
+      <button id="btnRecap">✦ Rekap 18:00</button>
+    </div>
+  </div>
+
+  <!-- Bottom HUD -->
+  <div class="hud-bottom">
+    <div class="panel log-panel" id="logPanel">
+      <div class="log-line"><span class="log-time">[INIT]</span><span class="log-tag">SYS</span>Unified Neural Mesh v7.0 aktif: Absensi + P&amp;L BRCB + HRD Laundry (EmailJS &amp; GDrive) terhubung.</div>
+    </div>
+
+    <div class="panel" style="display:flex; flex-direction:column; gap:7px;">
+      <div class="legend">
+        <span><i class="dot" style="background:#38bdf8"></i>Absensi/Fonnte</span>
+        <span><i class="dot" style="background:#818cf8"></i>Excel P&amp;L</span>
+        <span><i class="dot" style="background:#fb7185"></i>Firebase Cloud</span>
+        <span><i class="dot" style="background:#f5b942"></i>GDrive/AppsScript</span>
+        <span><i class="dot" style="background:#f43f5e"></i>EmailJS HRD</span>
+        <span><i class="dot" style="background:#10b981"></i>Executive UI</span>
+      </div>
+      <div class="metrics">
+        <div class="metric-item"><strong id="txCount">0</strong><small>Paket TX</small></div>
+        <div class="metric-item"><strong id="latencyVal">12 ms</strong><small>Latensi</small></div>
+        <div class="metric-item"><strong>10 NODE</strong><small>Topologi</small></div>
+        <div class="metric-item"><strong style="color:#10b981">LIVE</strong><small>Auto-Sync</small></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("cyberCanvas");
+    const ctx = canvas.getContext("2d");
+    const logPanel = document.getElementById("logPanel");
+    const txCountEl = document.getElementById("txCount");
+    const latencyEl = document.getElementById("latencyVal");
+    const witaClockEl = document.getElementById("witaClock");
+
+    let W = 0, H = 0, txCount = 0;
+
+    // 10-Node Unified Architecture (Posisi rapi di zona aman, bebas dari HUD atas/bawah)
+    const nodeDefs = [
+      // SISI KIRI (Input & Bridge)
+      { id: "fonnte-in",   label: "FONNTE INPUT",    sub: "Webhook WAG Listener",       color: "#38bdf8", rx: 0.12, ry: 0.27 },
+      { id: "appsheet",    label: "APPSHEET BRIDGE", sub: "Parser • 06:50 & 18:00",     color: "#f5b942", rx: 0.12, ry: 0.43 },
+      { id: "hrd-input",   label: "HRD LAUNDRY UI",  sub: "Input SP, Konseling & Cuti", color: "#fb7185", rx: 0.12, ry: 0.59 },
+      { id: "excel-pnl",   label: "EXCEL P&L XLSX",  sub: "SheetJS • Filter BRCB",      color: "#818cf8", rx: 0.12, ry: 0.75 },
+
+      // TENGAH ATAS & BAWAH (Cloud Backbone)
+      { id: "fonnte-out",  label: "FONNTE OUTPUT",   sub: "1203634...96392@g.us",       color: "#a78bfa", rx: 0.50, ry: 0.20 },
+      { id: "firebase",    label: "FIREBASE CLOUD",  sub: "arco-dsp • laundry • pnl",   color: "#fb7185", rx: 0.50, ry: 0.78 },
+
+      // SISI KANAN (Processing, Storage, Email & Executive UI)
+      { id: "web-ops",     label: "WEB PENGELOLA",   sub: "Matriks 25–26 & Rekap",      color: "#10b981", rx: 0.88, ry: 0.27 },
+      { id: "gdrive",      label: "GOOGLE DRIVE",    sub: "Apps Script Media Upload",   color: "#fbbf24", rx: 0.88, ry: 0.43 },
+      { id: "emailjs",     label: "EMAILJS NOTIF",   sub: "service_f46kigm • Inbox",    color: "#f43f5e", rx: 0.88, ry: 0.59 },
+      { id: "exec-ui",     label: "EXECUTIVE UI",    sub: "Chart.js & BRCB Analyzer",   color: "#34d399", rx: 0.88, ry: 0.75 }
+    ];
+
+    // Rute simetris dan halus, tidak memotong inti H7W secara kasar: [from, to, curve]
+    const routes = [
+      // Pipeline 1: Absensi Otomatis (Melengkung di atas & luar)
+      [0, 1, -18], [1, 5, 68], [5, 6, -54], [6, 4, -22], [4, 0, -22],
+      // Pipeline 2: HRD Laundry (Firestore + GDrive + EmailJS)
+      [2, 7, -42], [2, 5, 28], [2, 8, 42], [5, 8, -28], [7, 5, 42], [8, 4, 58],
+      // Pipeline 3: P&L PAMA BRCB
+      [3, 5, -18], [5, 9, 18], [9, 6, 22], [3, 9, 64],
+      // Telemetry Silang Halus
+      [1, 6, -56], [6, 9, -22]
+    ];
+
+    const nodes = [];
+    const bgStars = [];
+    const matrixCols = [];
+    const packets = [];
+    const ripples = [];
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      layout();
+    }
+
+    function layout() {
+      nodes.length = 0;
+      nodeDefs.forEach((d, i) => {
+        nodes.push({ ...d, x: W * d.rx, y: H * d.ry, pulse: 0, idx: i });
+      });
+
+      bgStars.length = 0;
+      const count = Math.min(85, Math.floor((W * H) / 14500));
+      for (let i = 0; i < count; i++) {
+        bgStars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: (Math.random() - 0.5) * 0.24,
+          r: Math.random() * 1.4 + 0.45
+        });
+      }
+
+      matrixCols.length = 0;
+      const step = 38;
+      for (let x = 20; x < W; x += step) {
+        matrixCols.push({
+          x,
+          y: Math.random() * H,
+          speed: 0.45 + Math.random() * 1.15,
+          char: () => "01H7WSP$%#"[Math.floor(Math.random() * 10)]
+        });
+      }
+    }
+
+    function addLog(tag, msg, type = "") {
+      const time = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar" });
+      const div = document.createElement("div");
+      div.className = "log-line";
+      div.innerHTML = `<span class="log-time">[${time}]</span><span class="log-tag ${type}">${tag}</span>${msg}`;
+      logPanel.prepend(div);
+      while (logPanel.children.length > 18) logPanel.removeChild(logPanel.lastChild);
+    }
+
+    function launchPacket(fromIdx, toIdx, color, curve, delay = 0, duration = 56) {
+      packets.push({ from: fromIdx, to: toIdx, color, curve, t: -delay, duration, trail: [] });
+      txCount++;
+      txCountEl.textContent = txCount;
+      latencyEl.textContent = (9 + Math.floor(Math.random() * 13)) + " ms";
+    }
+
+    function runMorningBlast() {
+      launchPacket(4, 0, "#38bdf8", -36, 0);
+      launchPacket(0, 1, "#f5b942", -16, 22);
+      launchPacket(1, 5, "#fb7185", 48, 44);
+      addLog("06:50", "Blast Pagi → Fonnte Input → AppSheet → Firebase arco-dsp");
+    }
+
+    function runPnlPipeline() {
+      launchPacket(3, 5, "#818cf8", -20, 0);
+      launchPacket(5, 9, "#34d399", 26, 24);
+      launchPacket(3, 9, "#818cf8", 44, 16);
+      addLog("P&L-BRCB", "Excel XLSX → pama_brcb_pnl → Executive UI (Chart.js)", "pnl");
+    }
+
+    function runHrdPipeline() {
+      launchPacket(2, 7, "#fbbf24", -22, 0);
+      launchPacket(2, 5, "#fb7185", 22, 16);
+      launchPacket(2, 8, "#f43f5e", 12, 30);
+      launchPacket(5, 8, "#fb7185", -22, 48);
+      launchPacket(7, 5, "#fbbf24", 26, 40);
+      addLog("HRD-EMAIL", "SP/Cuti → GDrive AppsScript → Firestore → EmailJS (template_16fxbdn)", "hrd");
+    }
+
+    function runRecap() {
+      launchPacket(5, 6, "#fb7185", -34, 0);
+      launchPacket(6, 4, "#10b981", -36, 24);
+      launchPacket(4, 0, "#a78bfa", -36, 48);
+      addLog("18:00", "Rekapan Harian → Web Pengelola → Fonnte Output (1x Lock)");
+    }
+
+    function runFullMesh() {
+      runMorningBlast();
+      setTimeout(runHrdPipeline, 450);
+      setTimeout(runPnlPipeline, 900);
+      setTimeout(runRecap, 1350);
+    }
+
+    document.getElementById("btnMorning").addEventListener("click", runMorningBlast);
+    document.getElementById("btnPnl").addEventListener("click", runPnlPipeline);
+    document.getElementById("btnHrd").addEventListener("click", runHrdPipeline);
+    document.getElementById("btnRecap").addEventListener("click", runRecap);
+    document.getElementById("btnFull").addEventListener("click", runFullMesh);
+
+    function updateClock() {
+      const wita = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Makassar" });
+      witaClockEl.textContent = `WITA ${wita} | 10-Node Mesh v7.0 | EmailJS & Drive Integrated`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Auto-pulse elegan agar rute selalu hidup dan nyaman dilihat
+    setInterval(() => {
+      if (packets.length < 16) {
+        const pick = Math.random();
+        if (pick < 0.34) runHrdPipeline();
+        else if (pick < 0.67) runPnlPipeline();
+        else runMorningBlast();
+      }
+    }, 3200);
+
+    function drawBackgroundEffects() {
+      const size = 60;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.032)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += size) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += size) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      ctx.font = "10.5px 'JetBrains Mono', monospace";
+      matrixCols.forEach(c => {
+        c.y += c.speed;
+        if (c.y > H + 20) c.y = -20;
+        ctx.fillStyle = "rgba(16, 185, 129, 0.065)";
+        ctx.fillText(c.char(), c.x, c.y);
+      });
+    }
+
+    function getQuadPoint(a, b, curve, t) {
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const cx = mx - (dy / len) * curve;
+      const cy = my + (dx / len) * curve;
+      const u = 1 - t;
+      return {
+        x: u * u * a.x + 2 * u * t * cx + t * t * b.x,
+        y: u * u * a.y + 2 * u * t * cy + t * t * b.y,
+        cx, cy
+      };
+    }
+
+    function draw() {
+      ctx.fillStyle = "rgba(2, 5, 11, 0.28)";
+      ctx.fillRect(0, 0, W, H);
+
+      drawBackgroundEffects();
+
+      // Constellation Mesh
+      for (let i = 0; i < bgStars.length; i++) {
+        const s = bgStars[i];
+        s.x += s.vx; s.y += s.vy;
+        if (s.x < 0 || s.x > W) s.vx *= -1;
+        if (s.y < 0 || s.y > H) s.vy *= -1;
+
+        ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < bgStars.length; j++) {
+          const b = bgStars[j];
+          const dist = Math.hypot(s.x - b.x, s.y - b.y);
+          if (dist < 115) {
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 115) * 0.09})`;
+            ctx.lineWidth = 0.65;
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw Fiber Optic Routes
+      const flowOffset = (performance.now() * 0.04) % 24;
+      routes.forEach(([i, j, curve]) => {
+        const a = nodes[i], b = nodes[j];
+        const pt = getQuadPoint(a, b, curve, 0.5);
+        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        grad.addColorStop(0, a.color);
+        grad.addColorStop(0.5, "#f5b942");
+        grad.addColorStop(1, b.color);
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = grad;
+        ctx.globalAlpha = 0.14;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(pt.cx, pt.cy, b.x, b.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(pt.cx, pt.cy, b.x, b.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = 1.65;
+        ctx.setLineDash([8, 16]);
+        ctx.lineDashOffset = -flowOffset;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(pt.cx, pt.cy, b.x, b.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      });
+
+      // Arrival Ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.radius += 1.6;
+        r.alpha -= 0.024;
+        if (r.alpha <= 0) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = r.color;
+        ctx.globalAlpha = r.alpha;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Data Packets with Smooth Comet Trails
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const p = packets[i];
+        p.t += 1;
+        if (p.t < 0) continue;
+        const progress = p.t / p.duration;
+        if (progress > 1) {
+          const target = nodes[p.to];
+          target.pulse = 1;
+          ripples.push({ x: target.x, y: target.y, radius: 13, alpha: 0.85, color: p.color });
+          packets.splice(i, 1);
+          continue;
+        }
+
+        const a = nodes[p.from], b = nodes[p.to];
+        const pos = getQuadPoint(a, b, p.curve, progress);
+        p.trail.push({ x: pos.x, y: pos.y });
+        if (p.trail.length > 14) p.trail.shift();
+
+        for (let k = 1; k < p.trail.length; k++) {
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = (k / p.trail.length) * 0.72;
+          ctx.lineWidth = (k / p.trail.length) * 3.2;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[k - 1].x, p.trail[k - 1].y);
+          ctx.lineTo(p.trail[k].x, p.trail[k].y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.save();
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = p.color;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Nodes
+      nodes.forEach(n => {
+        n.pulse = Math.max(0, n.pulse - 0.025);
+        const r = 12.5 + n.pulse * 7;
+
+        ctx.save();
+        // Outer halo
+        ctx.strokeStyle = n.color;
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dark metallic core
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = n.color;
+        ctx.fillStyle = "#04080f";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = n.color;
+        ctx.stroke();
+
+        ctx.fillStyle = n.color;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 4.2 + n.pulse * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp readable labels with dark glass pill backdrop (agar tidak tertutup jalur)
+        ctx.textAlign = "center";
+        const labelY = n.y + r + 18;
+        const subY = n.y + r + 31;
+
+        ctx.font = "800 10.5px 'Orbitron', sans-serif";
+        const labelW = ctx.measureText(n.label).width;
+        ctx.font = "500 9px 'JetBrains Mono', monospace";
+        const subW = ctx.measureText(n.sub).width;
+        const pillW = Math.max(labelW, subW) + 16;
+
+        ctx.save();
+        ctx.fillStyle = "rgba(3, 8, 18, 0.82)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(n.x - pillW / 2, labelY - 11, pillW, 29, 6);
+        } else {
+          ctx.rect(n.x - pillW / 2, labelY - 11, pillW, 29);
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 10.5px 'Orbitron', sans-serif";
+        ctx.fillText(n.label, n.x, labelY);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 9px 'JetBrains Mono', monospace";
+        ctx.fillText(n.sub, n.x, subY);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    runFullMesh();
+    draw();
+  </script>
+</body>
+</html>
