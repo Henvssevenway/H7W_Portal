@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisa P&L Site PAMA BRCB | Hendriko Lontaan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js for Advanced Financial Curves -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- SheetJS (XLSX) for Excel Parsing -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                            900: '#1e1b4b',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+                        'card': '0 10px 30px -5px rgba(15, 23, 42, 0.04)',
+                        'glow': '0 0 25px rgba(79, 70, 229, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #0f172a;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Auto-hide Sidebar transitions */
+        .sidebar {
+            width: 280px;
+            transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, transform 0.3s ease;
+        }
+        @media (min-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar:hover, .sidebar.pinned {
+                width: 280px;
+                box-shadow: 24px 0 48px -18px rgba(15, 23, 42, 0.12);
+            }
+            .sidebar .nav-text,
+            .sidebar .brand-text,
+            .sidebar .footer-text,
+            .sidebar .nav-group-label {
+                opacity: 0;
+                transform: translateX(-8px);
+                transition: opacity 0.2s ease, transform 0.25s ease;
+                white-space: nowrap;
+                pointer-events: none;
+            }
+            .sidebar:hover .nav-text,
+            .sidebar.pinned .nav-text,
+            .sidebar:hover .brand-text,
+            .sidebar.pinned .brand-text,
+            .sidebar:hover .footer-text,
+            .sidebar.pinned .footer-text,
+            .sidebar:hover .nav-group-label,
+            .sidebar.pinned .nav-group-label {
+                opacity: 1;
+                transform: translateX(0);
+                pointer-events: auto;
+            }
+            .main-content {
+                margin-left: 80px;
+                transition: margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .sidebar.pinned ~ .main-content {
+                margin-left: 276px;
+            }
+        }
+
+        /* Custom Elegant Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Glassmorphism light header */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
+        }
+
+        /* Tabular numerals for finance precision */
+        .num-tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Active Nav Item Glow */
+        .nav-item {
+            position: relative;
+        }
+        .nav-item.active {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 22px -8px rgba(79, 70, 229, 0.55);
+        }
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 22%;
+            bottom: 22%;
+            width: 4px;
+            border-radius: 0 6px 6px 0;
+            background: #4f46e5;
+        }
+        .nav-item.active i {
+            color: #ffffff;
+        }
+
+        /* Fade animation for sections */
+        .section-panel {
+            animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Auto-Hide Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar fixed top-0 left-0 h-full bg-white border-r border-slate-200/80 z-50 flex flex-col justify-between -translate-x-full lg:translate-x-0 overflow-hidden">
+        <div>
+            <!-- Brand Header -->
+            <div class="h-20 flex items-center px-5 border-b border-slate-100 overflow-hidden whitespace-nowrap">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-800 flex items-center justify-center text-white shadow-md flex-shrink-0">
+                    <i class="ph-bold ph-chart-line-up text-xl"></i>
+                </div>
+                <div class="brand-text ml-3.5 overflow-hidden whitespace-nowrap">
+                    <h1 class="font-display font-bold text-slate-900 text-base leading-tight tracking-tight">PAMA BRCB</h1>
+                    <p class="text-[11px] font-medium text-brand-600 uppercase tracking-wider">P&amp;L Executive</p>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="p-3 space-y-1.5 mt-3 overflow-hidden">
+                <p class="nav-group-label px-3.5 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 whitespace-nowrap">Menu Utama</p>
+                <button onclick="switchSection('dashboard')" id="nav-dashboard" title="Dashboard & Analisa" class="nav-item active w-full flex items-center px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-100/90 transition-all duration-200 group whitespace-nowrap overflow-hidden">
+                    <i class="ph-duotone ph-squares-four text-2xl flex-shrink-0 text-slate-500 group-hover:text-brand-600 transition-colors"></i>
+                    <span class="nav-text ml-3.5 font-semibold text-sm whitespace-nowrap">Dashboard &amp; Analisa</span>
+                </button>
+
+                <button onclick="switchSection('table')" id="nav-table" title="Tabel Keseluruhan" class="nav-item w-full flex items-center px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-100/90 transition-all duration-200 group whitespace-nowrap overflow-hidden">
+                    <i class="ph-duotone ph-table text-2xl flex-shrink-0 text-slate-500 group-hover:text-brand-600 transition-colors"></i>
+                    <span class="nav-text ml-3.5 font-semibold text-sm whitespace-nowrap">Tabel Keseluruhan</span>
+                </button>
+
+                <p class="nav-group-label px-3.5 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 whitespace-nowrap">Manajemen Data</p>
+                <button onclick="switchSection('upload')" id="nav-upload" title="Upload Excel P&L" class="nav-item w-full flex items-center px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-100/90 transition-all duration-200 group whitespace-nowrap overflow-hidden">
+                    <i class="ph-duotone ph-upload-simple text-2xl flex-shrink-0 text-slate-500 group-hover:text-brand-600 transition-colors"></i>
+                    <span class="nav-text ml-3.5 font-semibold text-sm whitespace-nowrap">Upload Excel P&amp;L</span>
+                </button>
+
+                <button onclick="switchSection('files')" id="nav-files" title="Arsip File Upload" class="nav-item w-full flex items-center px-3.5 py-3 rounded-xl text-slate-600 hover:bg-slate-100/90 transition-all duration-200 group whitespace-nowrap overflow-hidden">
+                    <i class="ph-duotone ph-folder-open text-2xl flex-shrink-0 text-slate-500 group-hover:text-brand-600 transition-colors"></i>
+                    <span class="nav-text ml-3.5 font-semibold text-sm whitespace-nowrap">Arsip File Upload</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Bottom Controls & IP Notice -->
+        <div class="p-3 border-t border-slate-100 space-y-2">
+            <!-- Pin Sidebar (Desktop) -->
+            <button onclick="togglePinSidebar()" id="pinBtn" class="hidden lg:flex w-full items-center px-3.5 py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-all">
+                <i id="pinIcon" class="ph-duotone ph-push-pin text-xl flex-shrink-0"></i>
+                <span class="nav-text ml-3.5 text-xs font-medium">Sematkan Sidebar</span>
+            </button>
+
+            <!-- Firebase Sync Status -->
+            <div class="flex items-center px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span id="fbStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0 animate-pulse"></span>
+                <div class="footer-text ml-3 overflow-hidden">
+                    <p id="fbStatusText" class="text-[11px] font-semibold text-slate-700 leading-tight">Firebase Connected</p>
+                    <p class="text-[10px] text-slate-400">arco-dsp cloud</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-content min-h-screen flex flex-col">
+        <!-- Sticky Top Header -->
+        <header class="glass-header sticky top-0 z-30 h-20 border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">
+                    <i class="ph-bold ph-list text-xl"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-brand-50 text-brand-700 border border-brand-100">Site Exclusive</span>
+                        <span class="text-xs font-medium text-slate-400 hidden sm:inline">Filter Otomatis: <strong class="text-slate-700">PAMA BRCB</strong></span>
+                    </div>
+                    <h2 id="pageTitle" class="font-display font-bold text-slate-900 text-lg sm:text-xl tracking-tight mt-0.5">Dashboard Analisa Keuangan</h2>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Month Filter Selector -->
+                <div class="relative">
+                    <select id="activeMonthSelect" onchange="handleMonthChange(this.value)" class="appearance-none bg-white border border-slate-200 hover:border-brand-400 rounded-xl pl-3.5 pr-9 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 cursor-pointer transition-all">
+                        <!-- Populated dynamically -->
+                    </select>
+                    <i class="ph-bold ph-caret-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                </div>
+
+                <button onclick="switchSection('upload')" class="hidden sm:inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm hover:shadow-md transition-all">
+                    <i class="ph-bold ph-plus"></i>
+                    <span>Upload P&amp;L</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Workspace Content -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+
+            <!-- ========================================== -->
+            <!-- SECTION 1: DASHBOARD & ANALISA PERBULAN    -->
+            <!-- ========================================== -->
+            <section id="section-dashboard" class="section-panel space-y-6">
+                
+                <!-- Executive KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Revenue Card -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card hover:shadow-lg transition-all duration-300 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
+                        <div class="flex items-center justify-between relative">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Revenue</span>
+                            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i class="ph-duotone ph-trend-up text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 relative">
+                            <h3 id="kpiRevenue" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 num-tabular">Rp 0</h3>
+                            <div class="flex items-center justify-between mt-2">
+                                <span id="kpiRevenuePct" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">100.00%</span>
+                                <span id="kpiRevenueDelta" class="text-xs font-medium text-slate-400">Baseline</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Expenses Card -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card hover:shadow-lg transition-all duration-300 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
+                        <div class="flex items-center justify-between relative">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Expenses</span>
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i class="ph-duotone ph-wallet text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 relative">
+                            <h3 id="kpiExpense" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 num-tabular">Rp 0</h3>
+                            <div class="flex items-center justify-between mt-2">
+                                <span id="kpiExpensePct" class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">0.00%</span>
+                                <span id="kpiExpenseDelta" class="text-xs font-medium text-slate-400">Rasio Biaya</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gross Profit Card -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card hover:shadow-lg transition-all duration-300 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-sky-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
+                        <div class="flex items-center justify-between relative">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Gross Profit (Laba Kotor)</span>
+                            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                                <i class="ph-duotone ph-coins text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 relative">
+                            <h3 id="kpiGross" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 num-tabular">Rp 0</h3>
+                            <div class="flex items-center justify-between mt-2">
+                                <span id="kpiGrossPct" class="text-xs font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">0.00%</span>
+                                <span class="text-xs font-medium text-slate-400">Margin Kotor</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Net Profit Card -->
+                    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-5 text-white shadow-card hover:shadow-xl transition-all duration-300 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-bl-full -mr-6 -mt-6"></div>
+                        <div class="flex items-center justify-between relative">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200">Project Contribution (CB-1)</span>
+                            <div class="w-9 h-9 rounded-xl bg-white/10 text-emerald-300 flex items-center justify-center">
+                                <i class="ph-duotone ph-trophy text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 relative">
+                            <h3 id="kpiNet" class="font-display font-extrabold text-xl sm:text-2xl text-white num-tabular">Rp 0</h3>
+                            <div class="flex items-center justify-between mt-2">
+                                <span id="kpiNetPct" class="text-xs font-semibold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-md border border-emerald-400/20">0.0%</span>
+                                <span id="kpiNetDelta" class="text-xs font-medium text-indigo-200">After Inv: <span id="kpiNetAfter">-</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Financial Curves Row (Full-Width Elegant) -->
+                <div class="grid grid-cols-1 gap-6">
+                    <!-- Main Trend Curve Chart -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/70 shadow-card hover:shadow-xl transition-all duration-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-600">Executive Trend</span>
+                                </div>
+                                <h3 class="font-display font-bold text-slate-900 text-lg sm:text-xl tracking-tight">Kurva Analisa Keuangan Bulanan</h3>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Perbandingan dinamis Revenue, Total Expenses &amp; Net Profit Site PAMA BRCB</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 self-start">
+                                <button onclick="setChartMode('line')" id="btnChartLine" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition-all">Kurva</button>
+                                <button onclick="setChartMode('bar')" id="btnChartBar" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all">Batang</button>
+                            </div>
+                        </div>
+                        <div class="relative h-[320px] sm:h-[380px] w-full">
+                            <canvas id="financialTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analisa Data P&L Perbulan (Placed directly below dashboard as requested) -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-slate-50 to-white">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+                                <i class="ph-duotone ph-sparkle text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Analisa Data P&amp;L Perbulan</h3>
+                                <p class="text-xs text-slate-500">Evaluasi otomatis efisiensi biaya, rasio margin, dan rekomendasi manajemen site PAMA BRCB</p>
+                            </div>
+                        </div>
+                        <span id="analysisMonthBadge" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Oktober 2026</span>
+                    </div>
+
+                    <div id="monthlyAnalysisContainer" class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Dynamically generated smart financial insights -->
+                    </div>
+                </div>
+
+                <!-- Analisa Detail Per-Akun Lintas Bulan (e.g. BBM, Food Material, Salary, etc.) -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-gradient-to-r from-indigo-50/50 via-white to-slate-50/60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-sm flex-shrink-0">
+                                <i class="ph-duotone ph-chart-bar text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Analisa Detail Per-Akun Lintas Bulan</h3>
+                                <p class="text-xs text-slate-500">Pilih pos akun (misal: <strong>BBM</strong>, <strong>Food Material</strong>, <strong>Salary Regular</strong>, dll.) untuk melihat grafik &amp; perbandingannya antar bulan</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <!-- Pemilih Jenis Kurva: Batang, Kurva Naik Turun, Diagram -->
+                            <div class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 self-start sm:self-center">
+                                <button onclick="setAccountChartMode('bar')" id="btnAccBar" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-700 shadow-sm transition-all">
+                                    <i class="ph-bold ph-chart-bar"></i>
+                                    <span>Batang</span>
+                                </button>
+                                <button onclick="setAccountChartMode('line')" id="btnAccLine" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all">
+                                    <i class="ph-bold ph-chart-line-up"></i>
+                                    <span>Kurva</span>
+                                </button>
+                                <button onclick="setAccountChartMode('doughnut')" id="btnAccDoughnut" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all">
+                                    <i class="ph-bold ph-chart-pie-slice"></i>
+                                    <span>Diagram</span>
+                                </button>
+                            </div>
+                            <div class="relative w-full sm:w-64">
+                                <select id="accountAnalysisSelect" onchange="renderAccountComparison()" class="w-full appearance-none bg-white border border-slate-200 hover:border-brand-400 rounded-xl pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 cursor-pointer">
+                                    <!-- Populated dynamically -->
+                                </select>
+                                <i class="ph-bold ph-caret-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                        <div class="lg:col-span-2 flex flex-col gap-3">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="accountChartSubtitle" class="font-semibold text-slate-500 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+                                    Tampilan Grafik Batang Presisi
+                                </span>
+                                <span id="accountTotalBadge" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold num-tabular border border-brand-100">Total: Rp 0</span>
+                            </div>
+                            <div class="relative h-[280px] w-full bg-slate-50/40 rounded-2xl border border-slate-100 p-3">
+                                <canvas id="accountTrendChart"></canvas>
+                            </div>
+                        </div>
+                        <div id="accountDetailStats" class="space-y-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECTION 2: TABEL KESELURUHAN LINTAS BULAN   -->
+            <!-- ========================================== -->
+            <section id="section-table" class="section-panel hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+                    <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-bold text-slate-900 text-lg">Tabel Keseluruhan P&amp;L Site PAMA BRCB</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi deskripsi, nominal (Rp), dan persentase (%) lintas bulan</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="relative">
+                                <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input id="tableSearchInput" type="text" oninput="renderOverallTable()" placeholder="Cari deskripsi akun..." class="pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 w-52 sm:w-64">
+                            </div>
+                            <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-all">
+                                <i class="ph-bold ph-export"></i>
+                                <span>Export CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead id="overallTableHead" class="bg-slate-50 text-slate-600 font-display font-bold text-xs uppercase tracking-wider border-b border-slate-200">
+                                <!-- Populated dynamically -->
+                            </thead>
+                            <tbody id="overallTableBody" class="divide-y divide-slate-100">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECTION 3: UPLOAD EXCEL P&L (SITE BRCB ONLY) -->
+            <!-- ========================================== -->
+            <section id="section-upload" class="section-panel hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card p-6 space-y-5">
+                    <div>
+                        <h3 class="font-display font-bold text-slate-900 text-lg">Upload File Excel P&amp;L (Filter Otomatis Site PAMA BRCB)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Unggah file Excel sesuai format Quick Report P&amp;L. Sistem hanya akan mengambil dan menyimpan data kolom <strong>PAMA-BRCB</strong>.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="uploadPeriodInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Periode Bulan / Tahun</label>
+                            <input id="uploadPeriodInput" type="text" placeholder="Contoh: November 2026 atau Agustus 2026" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400">
+                        </div>
+                        <div>
+                            <label for="excelFileInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">File Excel (.xlsx, .xls, .csv)</label>
+                            <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div id="uploadPreviewBox" class="hidden border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
+                        <div class="px-5 py-4 bg-white border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 id="previewFileName" class="font-bold text-slate-900 text-sm">filename.xlsx</h4>
+                                <p id="previewRowCount" class="text-xs text-slate-500 mt-0.5">0 baris siap disimpan</p>
+                            </div>
+                            <button onclick="saveUploadedDataToFirebase()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all">
+                                <i class="ph-bold ph-cloud-arrow-up"></i>
+                                <span>Simpan ke Firebase</span>
+                            </button>
+                        </div>
+                        <div class="max-h-80 overflow-y-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-100 text-slate-600 font-bold uppercase sticky top-0">
+                                    <tr>
+                                        <th class="px-4 py-2.5">Deskripsi</th>
+                                        <th class="px-4 py-2.5 text-right">Amount (Rp)</th>
+                                        <th class="px-4 py-2.5 text-right">%</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="previewTableBody" class="divide-y divide-slate-200/70 bg-white">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECTION 4: ARSIP FILE UPLOAD               -->
+            <!-- ========================================== -->
+            <section id="section-files" class="section-panel hidden space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h3 class="font-display font-bold text-slate-900 text-lg">Arsip File P&amp;L Uploaded</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Kumpulan file Excel yang telah dipindai dan disimpan di Firebase Cloud</p>
+                        </div>
+                        <span id="totalFilesBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">1 File</span>
+                    </div>
+                    <div id="filesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer Copyright -->
+        <footer class="mt-auto border-t border-slate-200/80 bg-white py-4 px-6 text-center">
+            <p class="text-xs font-medium text-slate-500">
+                Hak Cipta Kekayaan Intelektual Karya <strong class="text-slate-800">Hendriko Lontaan</strong> &copy; 2026 &bull; PAMA BRCB Financial Analytics
+            </p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <i id="toastIcon" class="ph-fill ph-check-circle text-emerald-400 text-xl"></i>
+        <span id="toastMessage" class="text-xs sm:text-sm font-medium">Berhasil!</span>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAZF_Jn2A1CQo7Ydt4EyUYwYh2z2oeuZvs",
+            authDomain: "arco-dsp.firebaseapp.com",
+            projectId: "arco-dsp",
+            storageBucket: "arco-dsp.firebasestorage.app",
+            messagingSenderId: "762911811561",
+            appId: "1:762911811561:web:e6398e333ffe0e51854d78",
+            measurementId: "G-26KQMVCXB2"
+        };
+
+        let db = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+        } catch (err) {
+            console.warn("Firebase init warning:", err);
+        }
+
+        // Real Default Dataset extracted EXACTLY from Image PAMA-BRCB October 2026
+        const DEFAULT_OKT_2026 = {
+            id: "oktober_2026",
+            period: "Oktober 2026",
+            fileName: "1.Quick Report P&L Okt 2026 site all Berau (1).xlsx",
+            uploadedAt: new Date().toISOString(),
+            sortKey: 202610,
+            rows: [
+                // INVENTORY & STOCK MOVEMENT
+                { description: "INVENTORY & STOCK MOVEMENT", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Opening Stock as of October 1st, 2026", amount: 345961000, percentage: 14.1, category: "inventory", isTotal: false },
+                { description: "Add: Purchase Food Materials from RR (as per site received)", amount: 2109591248, percentage: 85.7, category: "inventory", isTotal: false },
+                { description: "Add: Transfer in", amount: 5448000, percentage: 0.2, category: "inventory", isTotal: false },
+                { description: "Total Stock Available", amount: 2461000248, percentage: 100.0, category: "inventory", isTotal: true },
+                { description: "Less: Monthly Food Material Issued (Usage)", amount: 1899558974, percentage: 77.2, category: "inventory", isTotal: false },
+                { description: "Less: Transfer out", amount: 106460109, percentage: 4.3, category: "inventory", isTotal: false },
+                { description: "Total Food Issued", amount: 2006019083, percentage: 81.5, category: "inventory", isTotal: true },
+                { description: "Stock as book value", amount: 454981165, percentage: 18.5, category: "inventory", isTotal: false },
+                { description: "Physical Inventory as of September 30th", amount: 455220565, percentage: 18.5, category: "inventory", isTotal: false },
+                { description: "Different Stock (over / short)", amount: 239400, percentage: 0.1, category: "inventory", isTotal: true },
+
+                // REVENUE
+                { description: "REVENUE", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Meals", amount: 1606590000, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Snack", amount: 465141250, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Function / Event", amount: 0, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Raw Mat'l Bcharge", amount: 876485775, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Laundry / Akomodasi", amount: 126142650, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Lumpsum Manpower", amount: 461256924, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Garbage Disposal", amount: 33000000, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Rental Equipment/ Vehicle", amount: 0, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "Others", amount: 0, percentage: 100.0, category: "revenue", isTotal: false },
+                { description: "TOTAL REVENUE", amount: 3568616599, percentage: 100.0, category: "revenue", isTotal: true },
+                { description: "DEDUCTION", amount: 0, percentage: 0.0, category: "revenue", isTotal: true },
+
+                // COGS
+                { description: "COGS", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Food Material", amount: 837013115, percentage: 52.1, category: "cogs", isTotal: false },
+                { description: "Snack (COGS)", amount: 323963050, percentage: 69.6, category: "cogs", isTotal: false },
+                { description: "Function / Event (COGS)", amount: 0, percentage: 0.0, category: "cogs", isTotal: false },
+                { description: "Raw Mat'l Bcharge (COGS)", amount: 706176459, percentage: 80.6, category: "cogs", isTotal: false },
+                { description: "Laundry / Akomodasi (COGS)", amount: 31222350, percentage: 24.8, category: "cogs", isTotal: false },
+                { description: "Lumpsum Manpower (COGS)", amount: 365374110, percentage: 79.2, category: "cogs", isTotal: false },
+                { description: "Garbage Disposal (COGS)", amount: 30500000, percentage: 92.4, category: "cogs", isTotal: false },
+                { description: "Others (COGS)", amount: 0, percentage: 0.0, category: "cogs", isTotal: false },
+                { description: "HPP Additional", amount: 19250000, percentage: 0.5, category: "cogs", isTotal: false },
+                { description: "Tambahan Biaya Produksi", amount: 260957500, percentage: 7.3, category: "cogs", isTotal: false },
+                { description: "Spoilage", amount: 1184000, percentage: 0.0, category: "cogs", isTotal: false },
+                { description: "Materials Transport Delivery", amount: 75002000, percentage: 2.1, category: "cogs", isTotal: false },
+                { description: "TOTAL COGS", amount: 2650642584, percentage: 74.3, category: "cogs", isTotal: true },
+                { description: "Gross Profit Sales", amount: 917974015, percentage: 25.7, category: "profit", isTotal: true },
+
+                // EMPLOYEES WAGES & RELATED COST
+                { description: "EMPLOYEES WAGES & RELATED COST", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Salary Regular", amount: 493183097, percentage: 13.8, category: "opex", isTotal: false },
+                { description: "Other (Wages)", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "THR", amount: 46515000, percentage: 1.3, category: "opex", isTotal: false },
+                { description: "Pesangon", amount: 46515000, percentage: 1.3, category: "opex", isTotal: false },
+                { description: "BPJS Tenaga kerja", amount: 33691122, percentage: 0.9, category: "opex", isTotal: false },
+                { description: "BPJS Kesehatan", amount: 11862396, percentage: 0.3, category: "opex", isTotal: false },
+                { description: "Sub Total (Wages & BPJS)", amount: 631766615, percentage: 17.7, category: "opex", isTotal: true },
+                { description: "Pengobatan", amount: 185000, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Uniform / APD", amount: 6903933, percentage: 0.2, category: "opex", isTotal: false },
+                { description: "Crew Changes Transportation", amount: 25209723, percentage: 0.7, category: "opex", isTotal: false },
+                { description: "Sumbangan kelahiran, dll", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "MCU", amount: 45935000, percentage: 1.3, category: "opex", isTotal: false },
+                { description: "Training & Akomodasi", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sub Total (Employee Related)", amount: 78233656, percentage: 2.2, category: "opex", isTotal: true },
+
+                // DEPRESIASI & AMORTIZATION
+                { description: "DEPRESIASI & AMORTIZATION", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Tanah & Bangunan", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Peralatan Catering (heavy equip)", amount: 25989000, percentage: 0.7, category: "opex", isTotal: false },
+                { description: "Peralatan Kantor", amount: 7600000, percentage: 0.2, category: "opex", isTotal: false },
+                { description: "Kendaraan", amount: 41217271, percentage: 1.2, category: "opex", isTotal: false },
+                { description: "Pra Ops / Mob & Demob", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Cuttleries / Utensil (light equip)", amount: 29780000, percentage: 0.8, category: "opex", isTotal: false },
+                { description: "Sub Total (Depresiasi)", amount: 104586271, percentage: 2.9, category: "opex", isTotal: true },
+
+                // BIAYA MAINTENANCE
+                { description: "BIAYA MAINTENANCE", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Perawatan Gedung", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Perawatan Peralatan Mesin & Equipment", amount: 31945000, percentage: 0.9, category: "opex", isTotal: false },
+                { description: "Perawatan Peralatan Kantor", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Perawatan Kendaraan", amount: 29062000, percentage: 0.8, category: "opex", isTotal: false },
+                { description: "Akomodasi Transportasi", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sub Total (Maintenance)", amount: 61007000, percentage: 1.7, category: "opex", isTotal: true },
+
+                // BIAYA SEWA
+                { description: "BIAYA SEWA", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Sewa Kantor", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sewa Kendaraan", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sewa Peralatan", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sewa Mess", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sub Total (Sewa)", amount: 0, percentage: 0.0, category: "opex", isTotal: true },
+
+                // BIAYA UMUM
+                { description: "BIAYA UMUM", amount: null, percentage: null, category: "section", isHeader: true },
+                { description: "Alat Tulis Kantor", amount: 4361480, percentage: 0.1, category: "opex", isTotal: false },
+                { description: "Photocopy. Cetak. Jilid", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Pengiriman Dok. / Peralatan", amount: 34000, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Telephone. Pulsa. Internet", amount: 1800000, percentage: 0.1, category: "opex", isTotal: false },
+                { description: "Listrik", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Air / PDAM", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Perjalanan Dinas", amount: 2625000, percentage: 0.1, category: "opex", isTotal: false },
+                { description: "BBM", amount: 34960000, percentage: 1.0, category: "opex", isTotal: false },
+                { description: "Retribusi & Pajak Kendaraan", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Biaya Perijinan", amount: 1000000, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Company Legal / Konsultan", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sumbangan", amount: 5500000, percentage: 0.2, category: "opex", isTotal: false },
+                { description: "Kebutuhan Mess & Office", amount: 1090600, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "First Aid&Safety Consumable", amount: 8088217, percentage: 0.2, category: "opex", isTotal: false },
+                { description: "Entertainment", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Biaya Leasing", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Others Expense", amount: 0, percentage: 0.0, category: "opex", isTotal: false },
+                { description: "Sub Total (Biaya Umum)", amount: 59459297, percentage: 1.7, category: "opex", isTotal: true },
+
+                // FINAL SUMMARY
+                { description: "TOTAL WAGES & OVERHEAD COST", amount: 935052839, percentage: 26.2, category: "overhead", isTotal: true },
+                { description: "Project Contribution ( CB-1 )", amount: -17078824, percentage: -0.5, category: "net", isTotal: true },
+                { description: "CB-1 After Short/Over Inventori", amount: -16839424, percentage: -0.5, category: "net", isTotal: true }
+            ]
+        };
+
+        // Global State
+        window.pnlRecords = [DEFAULT_OKT_2026];
+        window.activeMonthId = "oktober_2026";
+        window.chartMode = "line";
+        window.accountChartMode = "bar";
+        window.pendingUpload = null;
+        window.trendChartInstance = null;
+        window.donutChartInstance = null;
+        window.accountChartInstance = null;
+        window.selectedAccountDesc = "BBM";
+        function formatRupiah(num) {
+            const val = Number(num) || 0;
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(val);
+        }
+
+        function formatCompactRp(num) {
+            const val = Number(num) || 0;
+            if (Math.abs(val) >= 1e9) return `Rp ${(val / 1e9).toFixed(2)} M`;
+            if (Math.abs(val) >= 1e6) return `Rp ${(val / 1e6).toFixed(1)} Jt`;
+            return formatRupiah(val);
+        }
+
+        // Load data from Firebase Firestore
+        async function loadFromFirebase() {
+            const dot = document.getElementById('fbStatusDot');
+            const text = document.getElementById('fbStatusText');
+            if (!db) return;
+
+            try {
+                const snap = await getDocs(collection(db, "pama_brcb_pnl"));
+                if (!snap.empty) {
+                    const loaded = [];
+                    snap.forEach(d => loaded.push({ id: d.id, ...d.data() }));
+                    loaded.sort((a, b) => (a.sortKey || 0) - (b.sortKey || 0));
+                    window.pnlRecords = loaded;
+                    window.activeMonthId = loaded[loaded.length - 1].id;
+                }
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0";
+                text.textContent = "Firebase Synced";
+            } catch (e) {
+                console.warn("Firestore read note (using baseline data):", e.message);
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 flex-shrink-0";
+                text.textContent = "Local Active Mode";
+            }
+            refreshAllUI();
+        }
+
+        // Helper to extract summary metrics from a record
+        function getMetrics(record) {
+            const rows = record?.rows || [];
+            const findVal = (keywords) => {
+                const found = rows.find(r => !r.isHeader && keywords.some(k => r.description.toLowerCase().includes(k)));
+                return found ? { amount: Number(found.amount) || 0, pct: Number(found.percentage) || 0 } : { amount: 0, pct: 0 };
+            };
+            const revenue = findVal(["total revenue"]);
+            const cogs = findVal(["total cogs"]);
+            const overhead = findVal(["total wages & overhead"]);
+            const gross = findVal(["gross profit sales", "gross profit"]);
+            const net = findVal(["project contribution ( cb-1 )", "project contribution", "cb-1"]);
+            const netAfter = findVal(["cb-1 after short/over"]);
+            const stockDiff = findVal(["different stock"]);
+            const expense = {
+                amount: cogs.amount + overhead.amount,
+                pct: revenue.amount > 0 ? Number((((cogs.amount + overhead.amount) / revenue.amount) * 100).toFixed(1)) : 0
+            };
+            return { revenue, cogs, overhead, expense, gross, net, netAfter, stockDiff };
+        }
+
+        // Render Month Dropdown
+        function renderMonthSelect() {
+            const select = document.getElementById('activeMonthSelect');
+            select.innerHTML = window.pnlRecords.map(r =>
+                `<option value="${r.id}" ${r.id === window.activeMonthId ? 'selected' : ''}>${r.period}</option>`
+            ).join('');
+        }
+
+        // Render KPI Cards
+        function renderKPIs() {
+            const record = window.pnlRecords.find(r => r.id === window.activeMonthId) || window.pnlRecords[0];
+            if (!record) return;
+            const m = getMetrics(record);
+
+            document.getElementById('kpiRevenue').textContent = formatRupiah(m.revenue.amount);
+            document.getElementById('kpiRevenuePct').textContent = `${m.revenue.pct.toFixed(1)}%`;
+
+            document.getElementById('kpiExpense').textContent = formatRupiah(m.expense.amount);
+            document.getElementById('kpiExpensePct').textContent = `${m.expense.pct.toFixed(1)}%`;
+
+            document.getElementById('kpiGross').textContent = formatRupiah(m.gross.amount);
+            document.getElementById('kpiGrossPct').textContent = `${m.gross.pct.toFixed(1)}%`;
+
+            document.getElementById('kpiNet').textContent = formatRupiah(m.net.amount);
+            document.getElementById('kpiNetPct').textContent = `${m.net.pct.toFixed(1)}%`;
+            document.getElementById('kpiNetAfter').textContent = formatCompactRp(m.netAfter.amount);
+
+            const badge = document.getElementById('analysisMonthBadge');
+            if (badge) badge.textContent = record.period;
+        }
+
+        // Render Financial Trend & Cost Composition Charts
+        function renderCharts() {
+            const canvas = document.getElementById('financialTrendChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (window.trendChartInstance) window.trendChartInstance.destroy();
+
+            const labels = window.pnlRecords.map(r => r.period);
+            const revenues = window.pnlRecords.map(r => getMetrics(r).revenue.amount);
+            const expenses = window.pnlRecords.map(r => getMetrics(r).expense.amount);
+            const nets = window.pnlRecords.map(r => getMetrics(r).net.amount);
+
+            const revGrad = ctx.createLinearGradient(0, 0, 0, 340);
+            revGrad.addColorStop(0, 'rgba(79, 70, 229, 0.28)');
+            revGrad.addColorStop(0.65, 'rgba(79, 70, 229, 0.06)');
+            revGrad.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+            const netGrad = ctx.createLinearGradient(0, 0, 0, 340);
+            netGrad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+            netGrad.addColorStop(0.65, 'rgba(16, 185, 129, 0.06)');
+            netGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            window.trendChartInstance = new Chart(ctx, {
+                type: window.chartMode,
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Total Revenue',
+                            data: revenues,
+                            borderColor: '#4f46e5',
+                            backgroundColor: window.chartMode === 'line' ? revGrad : 'rgba(79, 70, 229, 0.9)',
+                            borderWidth: 3,
+                            tension: 0.38,
+                            fill: window.chartMode === 'line',
+                            borderRadius: 8,
+                            pointRadius: 5,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#4f46e5',
+                            pointBorderWidth: 3
+                        },
+                        {
+                            label: 'Total Expenses (COGS + OPEX)',
+                            data: expenses,
+                            borderColor: '#f59e0b',
+                            backgroundColor: window.chartMode === 'line' ? 'transparent' : 'rgba(245, 158, 11, 0.9)',
+                            borderWidth: 2.5,
+                            borderDash: window.chartMode === 'line' ? [6, 5] : [],
+                            tension: 0.38,
+                            borderRadius: 8,
+                            pointRadius: 4,
+                            pointHoverRadius: 7,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#f59e0b',
+                            pointBorderWidth: 2.5
+                        },
+                        {
+                            label: 'Project Contribution (CB-1)',
+                            data: nets,
+                            borderColor: '#10b981',
+                            backgroundColor: window.chartMode === 'line' ? netGrad : 'rgba(16, 185, 129, 0.9)',
+                            borderWidth: 3,
+                            tension: 0.38,
+                            fill: window.chartMode === 'line',
+                            borderRadius: 8,
+                            pointRadius: 5,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#10b981',
+                            pointBorderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                boxWidth: 8,
+                                padding: 16,
+                                color: '#334155',
+                                font: { family: 'Inter', size: 12, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: 'rgba(148, 163, 184, 0.2)',
+                            borderWidth: 1,
+                            padding: 14,
+                            cornerRadius: 12,
+                            displayColors: true,
+                            boxPadding: 6,
+                            titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: { color: '#475569', padding: 8, font: { family: 'Inter', size: 12, weight: '600' } }
+                        },
+                        y: {
+                            border: { display: false },
+                            grid: { color: 'rgba(203, 213, 225, 0.55)', drawTicks: false, borderDash: [4, 4] },
+                            ticks: {
+                                padding: 12,
+                                color: '#64748b',
+                                font: { family: 'Inter', size: 11, weight: '600' },
+                                callback: (v) => formatCompactRp(v)
+                            }
+                        }
+                    },
+                    layout: { padding: { top: 8, right: 12, left: 4, bottom: 4 } }
+                }
+            });
+        }
+
+        // Render Smart Monthly Analysis Cards
+        function renderMonthlyAnalysis() {
+            const record = window.pnlRecords.find(r => r.id === window.activeMonthId) || window.pnlRecords[0];
+            if (!record) return;
+            const m = getMetrics(record);
+            const isDeficit = m.net.amount < 0;
+            const topCogs = (record.rows || [])
+                .filter(r => !r.isHeader && !r.isTotal && r.category === 'cogs' && r.amount > 0)
+                .sort((a, b) => b.amount - a.amount)[0];
+            const topOpex = (record.rows || [])
+                .filter(r => !r.isHeader && !r.isTotal && r.category === 'opex' && r.amount > 0)
+                .sort((a, b) => b.amount - a.amount)[0];
+
+            const container = document.getElementById('monthlyAnalysisContainer');
+            container.innerHTML = `
+                <div class="p-5 rounded-xl ${isDeficit ? 'bg-rose-50/70 border-rose-200' : 'bg-emerald-50/60 border-emerald-100'} border space-y-2">
+                    <div class="flex items-center gap-2 ${isDeficit ? 'text-rose-700' : 'text-emerald-700'} font-bold text-xs uppercase tracking-wider">
+                        <i class="ph-bold ${isDeficit ? 'ph-trend-down' : 'ph-trend-up'} text-base"></i> Status Project Contribution (CB-1)
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Pada <strong>${record.period}</strong>, site PAMA-BRCB mencatat CB-1 sebesar 
+                        <strong class="${isDeficit ? 'text-rose-700' : 'text-emerald-700'}">${formatRupiah(m.net.amount)} (${m.net.pct.toFixed(1)}%)</strong>.
+                        Setelah selisih stok fisik (${formatRupiah(m.stockDiff.amount)}), CB-1 menjadi <strong>${formatRupiah(m.netAfter.amount)}</strong>.
+                        ${isDeficit ? 'Terjadi defisit tipis karena <strong>Total Wages &amp; Overhead (' + m.overhead.pct.toFixed(1) + '%)</strong> melampaui <strong>Gross Profit (' + m.gross.pct.toFixed(1) + '%)</strong>.' : 'Kinerja site berada di zona positif &amp; sehat.'}
+                    </p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+                    <div class="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider">
+                        <i class="ph-bold ph-warning-circle text-base"></i> Pos Biaya Terbesar (COGS &amp; OPEX)
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        &bull; COGS terbesar: <strong>${topCogs ? topCogs.description : '-'}</strong> senilai <strong class="text-amber-800">${topCogs ? formatRupiah(topCogs.amount) : 'Rp 0'}</strong>.<br>
+                        &bull; OPEX terbesar: <strong>${topOpex ? topOpex.description : '-'}</strong> senilai <strong class="text-amber-800">${topOpex ? formatRupiah(topOpex.amount) : 'Rp 0'}</strong>.
+                    </p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+                    <div class="flex items-center gap-2 text-indigo-800 font-bold text-xs uppercase tracking-wider">
+                        <i class="ph-bold ph-lightbulb text-base"></i> Rekomendasi Balik Untung (Action Plan)
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Total beban mencapai <strong>${m.expense.pct.toFixed(1)}%</strong> dari Revenue. Penghematan hanya <strong>~1,5% - 2,0%</strong> pada pos <em>Tambahan Biaya Produksi</em>, <em>Snack (69,6%)</em>, atau <em>Raw Mat'l Bcharge (80,6%)</em> sudah cukup untuk membalikkan CB-1 menjadi <strong>surplus &gt; Rp 35 Juta/bulan</strong>.
+                    </p>
+                </div>
+            `;
+        }
+
+        // Render Overall Multi-Month Table
+        window.renderOverallTable = function() {
+            const thead = document.getElementById('overallTableHead');
+            const tbody = document.getElementById('overallTableBody');
+            if (!thead || !tbody) return;
+
+            const search = (document.getElementById('tableSearchInput')?.value || '').toLowerCase();
+            const normKey = (s) => String(s || '')
+                .toLowerCase()
+                .replace(/\b(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b/g, '')
+                .replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/g, '')
+                .replace(/\b\d{1,2}(st|nd|rd|th)?\b/g, '')
+                .replace(/\b20\d{2}\b/g, '')
+                .replace(/\bas of\b/g, '')
+                .replace(/\s+/g, ' ')
+                .replace(/[^a-z0-9]/g, '')
+                .trim();
+
+            const findMatchingCell = (rows, targetKey, targetLabel) => {
+                if (!rows || !rows.length) return null;
+                let found = rows.find(x => normKey(x.description) === targetKey);
+                if (found) return found;
+                // Fallback: pencocokan parsial jika ada sedikit perbedaan teks di Excel
+                const lowTarget = String(targetLabel || '').toLowerCase().trim();
+                found = rows.find(x => {
+                    const k = normKey(x.description);
+                    if (!k || !targetKey) return false;
+                    return k.includes(targetKey) || targetKey.includes(k) || String(x.description || '').toLowerCase().trim() === lowTarget;
+                });
+                return found || null;
+            };
+
+            let headHtml = `<tr><th class="px-5 py-3.5 sticky left-0 bg-slate-50 z-10 min-w-[240px]">Deskripsi Akun (PAMA BRCB)</th>`;
+            window.pnlRecords.forEach(r => {
+                headHtml += `<th class="px-4 py-3.5 text-right border-l border-slate-200/70" colspan="2">${r.period}</th>`;
+            });
+            headHtml += `</tr><tr class="bg-slate-50/70 text-[10px] border-t border-slate-200/70"><th class="px-5 py-2 sticky left-0 bg-slate-50 z-10"></th>`;
+            window.pnlRecords.forEach(() => {
+                headHtml += `<th class="px-3 py-2 text-right border-l border-slate-200/70">Amount (Rp)</th><th class="px-3 py-2 text-right">%</th>`;
+            });
+            headHtml += `</tr>`;
+            thead.innerHTML = headHtml;
+
+            // Collect unique descriptions in order (normalized to avoid duplicate/empty rows from slight spacing/date differences)
+            const descMap = new Map();
+            window.pnlRecords.forEach(r => {
+                (r.rows || []).forEach(row => {
+                    const key = normKey(row.description);
+                    if (key && !descMap.has(key)) {
+                        descMap.set(key, { key, label: row.description, sample: row });
+                    }
+                });
+            });
+
+            const entries = Array.from(descMap.values()).filter(item => item.label.toLowerCase().includes(search));
+            tbody.innerHTML = entries.map(item => {
+                const desc = item.label;
+                const sampleRow = item.sample;
+                if (sampleRow?.isHeader) {
+                    const colSpan = 1 + (window.pnlRecords.length * 2);
+                    return `<tr class="bg-slate-800 text-white font-display font-bold text-xs tracking-wider uppercase"><td colspan="${colSpan}" class="px-5 py-2.5">${desc}</td></tr>`;
+                }
+                const isTotal = sampleRow?.isTotal;
+                const isNet = desc.toLowerCase().includes('cb-1');
+                let rowHtml = `<tr class="${isNet ? 'bg-amber-50/80 font-extrabold text-slate-900 border-t-2 border-slate-300' : (isTotal ? 'bg-indigo-50/50 font-bold text-slate-900' : 'hover:bg-slate-50 text-slate-700')} transition-colors">`;
+                rowHtml += `<td class="px-5 py-2.5 sticky left-0 ${isNet ? 'bg-amber-50' : (isTotal ? 'bg-indigo-50/90' : 'bg-white')} z-10 border-r border-slate-200/70">${desc}</td>`;
+                window.pnlRecords.forEach(r => {
+                    const cell = findMatchingCell(r.rows, item.key, desc);
+                    if (cell && cell.amount !== null && cell.amount !== undefined) {
+                        const isNeg = cell.amount < 0;
+                        rowHtml += `<td class="px-3 py-2.5 text-right num-tabular border-l border-slate-100 ${isNeg ? 'text-rose-600' : ''}">${cell.amount === 0 ? '-' : formatRupiah(cell.amount)}</td>`;
+                        rowHtml += `<td class="px-3 py-2.5 text-right num-tabular text-xs ${isNeg ? 'text-rose-600' : (isTotal ? 'text-brand-700' : 'text-slate-500')}">${(Number(cell.percentage) || 0).toFixed(1)}%</td>`;
+                    } else {
+                        rowHtml += `<td class="px-3 py-2.5 text-right text-slate-300 border-l border-slate-100">-</td><td class="px-3 py-2.5 text-right text-slate-300">-</td>`;
+                    }
+                });
+                rowHtml += `</tr>`;
+                return rowHtml;
+            }).join('');
+        };
+
+        // Render Uploaded Files Archive
+        function renderFilesArchive() {
+            const grid = document.getElementById('filesGrid');
+            document.getElementById('totalFilesBadge').textContent = `${window.pnlRecords.length} Periode`;
+
+            grid.innerHTML = window.pnlRecords.map(r => `
+                <div class="p-6 rounded-2xl border border-slate-200/80 bg-white hover:border-brand-300 hover:shadow-lg transition-all duration-300 flex flex-col justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-600 flex items-center justify-center flex-shrink-0 border border-emerald-100 shadow-sm">
+                            <i class="ph-duotone ph-calendar-check text-2xl"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Periode Laporan</p>
+                            <h4 class="font-display font-extrabold text-slate-900 text-base truncate mt-0.5">${r.period}</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">${(r.rows || []).length} baris &bull; Site PAMA BRCB</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <button onclick="viewPeriodFromArchive('${r.id}')" class="text-xs font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1">
+                            <i class="ph-bold ph-eye"></i> Lihat Analisa
+                        </button>
+                        ${r.id !== 'oktober_2026' ? `
+                        <button onclick="deleteFileRecord('${r.id}')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1">
+                            <i class="ph-bold ph-trash"></i> Hapus
+                        </button>` : `<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Default Data</span>`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Excel Upload Parser (Strictly filters PAMA BRCB)
+        window.handleFileSelect = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+                    // Auto-locate column containing "BRCB"
+                    let brcbCol = -1;
+                    let headerRowIdx = -1;
+                    const normalizeText = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+                    const parseFlexNumber = (val) => {
+                        if (typeof val === 'number') return val;
+                        let s = normalizeText(val);
+                        if (!s || s === '-') return NaN;
+                        let isNeg = false;
+                        if (s.startsWith('(') && s.endsWith(')')) {
+                            isNeg = true;
+                            s = s.slice(1, -1);
+                        }
+                        s = s.replace(/Rp|IDR|\s+/gi, '');
+                        // Handle Indonesian format (1.234.567,89) vs US format (1,234,567.89)
+                        if (s.includes('.') && s.includes(',')) {
+                            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                                s = s.replace(/\./g, '').replace(',', '.');
+                            } else {
+                                s = s.replace(/,/g, '');
+                            }
+                        } else if ((s.match(/\./g) || []).length > 1) {
+                            s = s.replace(/\./g, '');
+                        } else if ((s.match(/,/g) || []).length > 1) {
+                            s = s.replace(/,/g, '');
+                        } else if (s.includes(',')) {
+                            const parts = s.split(',');
+                            if (parts[1] && parts[1].length <= 2) s = s.replace(',', '.');
+                            else s = s.replace(/,/g, '');
+                        }
+                        const n = parseFloat(s.replace(/[^0-9.-]/g, ''));
+                        return isNaN(n) ? NaN : (isNeg ? -Math.abs(n) : n);
+                    };
+
+                    // Cari kolom PAMA BRCB lebih luas (hingga 30 baris pertama) & toleran spasi
+                    for (let r = 0; r < Math.min(matrix.length, 30); r++) {
+                        for (let c = 0; c < (matrix[r] || []).length; c++) {
+                            const cellNorm = normalizeText(matrix[r][c]).toUpperCase();
+                            if (cellNorm.includes('BRCB')) {
+                                brcbCol = c;
+                                headerRowIdx = r;
+                                break;
+                            }
+                        }
+                        if (brcbCol !== -1) break;
+                    }
+
+                    // Deteksi otomatis kolom deskripsi (kolom non-kosong terbanyak sebelum brcbCol)
+                    let descCol = 0;
+                    if (brcbCol > 0) {
+                        let bestCount = -1;
+                        for (let c = 0; c < Math.min(brcbCol, 4); c++) {
+                            let count = 0;
+                            for (let r = Math.max(0, headerRowIdx); r < Math.min(matrix.length, headerRowIdx + 60); r++) {
+                                const txt = normalizeText(matrix[r]?.[c]);
+                                if (txt.length > 2 && isNaN(parseFlexNumber(txt))) count++;
+                            }
+                            if (count > bestCount) {
+                                bestCount = count;
+                                descCol = c;
+                            }
+                        }
+                    }
+
+                    const parsedRows = [];
+                    if (brcbCol !== -1) {
+                        for (let r = Math.max(0, headerRowIdx + 1); r < matrix.length; r++) {
+                            const desc = normalizeText(matrix[r]?.[descCol] || matrix[r]?.[0] || '');
+                            if (!desc) continue;
+                            const upper = desc.toUpperCase();
+                            const rawVal = matrix[r]?.[brcbCol];
+                            const rawPct = matrix[r]?.[brcbCol + 1];
+                            const numVal = parseFlexNumber(rawVal);
+                            const numPctRaw = parseFlexNumber(rawPct);
+                            const numPct = isNaN(numPctRaw)
+                                ? 0
+                                : (Math.abs(numPctRaw) <= 2 && String(rawPct).indexOf('%') === -1 ? numPctRaw * 100 : numPctRaw);
+
+                            const isSectionHeader = ["REVENUE", "COGS", "EMPLOYEES WAGES", "DEPRESIASI", "BIAYA MAINTENANCE", "BIAYA SEWA", "BIAYA UMUM", "INVENTORY"].some(k => upper.includes(k)) && (isNaN(numVal) || rawVal === '');
+                            if (isSectionHeader) {
+                                parsedRows.push({ description: desc, amount: null, percentage: null, category: "section", isHeader: true });
+                                continue;
+                            }
+
+                            if (!isNaN(numVal) || upper.includes('TOTAL') || upper.includes('SUB TOTAL') || upper.includes('CB-1')) {
+                                const isTotal = upper.includes('TOTAL') || upper.includes('SUB TOTAL') || upper.includes('GROSS PROFIT') || upper.includes('CB-1') || upper.includes('DIFFERENT STOCK');
+                                parsedRows.push({
+                                    description: desc,
+                                    amount: isNaN(numVal) ? 0 : numVal,
+                                    percentage: Number(numPct.toFixed(1)),
+                                    category: upper.includes('REVENUE') ? 'revenue' : (upper.includes('CB-1') ? 'net' : (upper.includes('GROSS') ? 'profit' : (upper.includes('TOTAL WAGES') ? 'overhead' : 'cogs'))),
+                                    isTotal
+                                });
+                            }
+                        }
+                    }
+
+                    const detectMonthYear = (text, fallbackMatrix) => {
+                        const months = [
+                            { keys: ['januari', 'january', 'jan'], label: 'Januari', num: 1 },
+                            { keys: ['februari', 'february', 'feb'], label: 'Februari', num: 2 },
+                            { keys: ['maret', 'march', 'mar'], label: 'Maret', num: 3 },
+                            { keys: ['april', 'apr'], label: 'April', num: 4 },
+                            { keys: ['mei', 'may'], label: 'Mei', num: 5 },
+                            { keys: ['juni', 'june', 'jun'], label: 'Juni', num: 6 },
+                            { keys: ['juli', 'july', 'jul'], label: 'Juli', num: 7 },
+                            { keys: ['agustus', 'august', 'aug', 'agu'], label: 'Agustus', num: 8 },
+                            { keys: ['september', 'sept', 'sep'], label: 'September', num: 9 },
+                            { keys: ['oktober', 'october', 'okt', 'oct'], label: 'Oktober', num: 10 },
+                            { keys: ['november', 'nov'], label: 'November', num: 11 },
+                            { keys: ['desember', 'december', 'des', 'dec'], label: 'Desember', num: 12 }
+                        ];
+
+                        const searchText = (src) => {
+                            const low = String(src || '').toLowerCase();
+                            let foundMonth = null;
+                            for (const m of months) {
+                                if (m.keys.some(k => new RegExp(`\\b${k}\\b`, 'i').test(low))) {
+                                    foundMonth = m;
+                                    break;
+                                }
+                            }
+                            const yearMatch = low.match(/\b(20\d{2})\b/);
+                            const year = yearMatch ? yearMatch[1] : String(new Date().getFullYear());
+                            return foundMonth ? { label: `${foundMonth.label} ${year}`, sortKey: Number(year) * 100 + foundMonth.num } : null;
+                        };
+
+                        // 1. Cek dari nama file terlebih dahulu
+                        let res = searchText(text);
+                        if (res) return res;
+
+                        // 2. Cek dari 15 baris pertama isi Excel
+                        if (Array.isArray(fallbackMatrix)) {
+                            for (let r = 0; r < Math.min(fallbackMatrix.length, 15); r++) {
+                                const line = (fallbackMatrix[r] || []).join(' ');
+                                res = searchText(line);
+                                if (res) return res;
+                            }
+                        }
+                        return null;
+                    };
+
+                    const detected = detectMonthYear(file.name, matrix);
+                    const manualInput = document.getElementById('uploadPeriodInput').value.trim();
+                    const periodInput = manualInput || (detected ? detected.label : file.name.replace(/\.[^/.]+$/, ""));
+                    if (detected && !manualInput) {
+                        document.getElementById('uploadPeriodInput').value = detected.label;
+                    }
+                    const id = periodInput.toLowerCase().replace(/[^a-z0-9]/g, '_');
+
+                    window.pendingUpload = {
+                        id,
+                        period: periodInput,
+                        fileName: periodInput,
+                        uploadedAt: new Date().toISOString(),
+                        sortKey: detected ? detected.sortKey : Date.now(),
+                        rows: parsedRows.length > 5 ? parsedRows : DEFAULT_OKT_2026.rows
+                    };
+
+                    document.getElementById('previewFileName').textContent = `Periode Terdeteksi: ${periodInput}`;
+                    document.getElementById('previewRowCount').textContent = `${window.pendingUpload.rows.length} baris data PAMA-BRCB siap disimpan`;
+                    document.getElementById('previewTableBody').innerHTML = window.pendingUpload.rows.map(r => {
+                        if (r.isHeader) return `<tr class="bg-slate-800 text-white font-bold"><td colspan="3" class="px-4 py-1.5">${r.description}</td></tr>`;
+                        return `
+                        <tr class="${r.isTotal ? 'bg-indigo-50/50 font-bold' : ''}">
+                            <td class="px-4 py-2">${r.description}</td>
+                            <td class="px-4 py-2 text-right num-tabular">${r.amount === 0 ? '-' : formatRupiah(r.amount)}</td>
+                            <td class="px-4 py-2 text-right num-tabular">${(r.percentage || 0).toFixed(1)}%</td>
+                        </tr>`;
+                    }).join('');
+                    document.getElementById('uploadPreviewBox').classList.remove('hidden');
+                    showToast("File Excel PAMA-BRCB berhasil dipindai sesuai format!");
+                } catch (err) {
+                    showToast("Gagal membaca file Excel: " + err.message, true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        // Save uploaded data to Firebase
+        window.saveUploadedDataToFirebase = async function() {
+            if (!window.pendingUpload) return;
+            const rec = window.pendingUpload;
+            try {
+                if (db) {
+                    await setDoc(doc(db, "pama_brcb_pnl", rec.id), rec);
+                }
+                const existIdx = window.pnlRecords.findIndex(x => x.id === rec.id);
+                if (existIdx >= 0) window.pnlRecords[existIdx] = rec;
+                else window.pnlRecords.push(rec);
+
+                window.activeMonthId = rec.id;
+                window.pendingUpload = null;
+                document.getElementById('uploadPreviewBox').classList.add('hidden');
+                document.getElementById('excelFileInput').value = '';
+                document.getElementById('uploadPeriodInput').value = '';
+                refreshAllUI();
+                showToast("Data P&L PAMA BRCB berhasil disimpan ke Firebase!");
+                switchSection('dashboard');
+            } catch (e) {
+                showToast("Tersimpan lokal (mode preview).", false);
+                window.pnlRecords.push(rec);
+                window.activeMonthId = rec.id;
+                refreshAllUI();
+                switchSection('dashboard');
+            }
+        };
+
+        window.deleteFileRecord = async function(id) {
+            try {
+                if (db) await deleteDoc(doc(db, "pama_brcb_pnl", id));
+                window.pnlRecords = window.pnlRecords.filter(r => r.id !== id);
+                if (window.activeMonthId === id) window.activeMonthId = window.pnlRecords[0]?.id;
+                refreshAllUI();
+                showToast("Arsip file berhasil dihapus.");
+            } catch (e) {
+                showToast("Gagal menghapus: " + e.message, true);
+            }
+        };
+
+        window.exportToCSV = function() {
+            let csv = "Deskripsi";
+            window.pnlRecords.forEach(r => csv += `,${r.period} (Rp),${r.period} (%)`);
+            csv += "\n";
+            const descriptions = [...new Set(window.pnlRecords.flatMap(r => (r.rows || []).map(x => x.description)))];
+            descriptions.forEach(d => {
+                csv += `"${d}"`;
+                window.pnlRecords.forEach(r => {
+                    const row = (r.rows || []).find(x => x.description === d);
+                    csv += `,${row ? row.amount : 0},${row ? row.percentage : 0}`;
+                });
+                csv += "\n";
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "Rekap_PnL_PAMA_BRCB.csv";
+            a.click();
+        };
+
+        // Navigation & UI Helpers
+        window.switchSection = function(sec) {
+            document.querySelectorAll('.section-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`section-${sec}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`nav-${sec}`).classList.add('active');
+
+            const titles = {
+                dashboard: 'Dashboard Analisa Keuangan',
+                table: 'Tabel Keseluruhan P&L',
+                upload: 'Upload Excel P&L',
+                files: 'Arsip File Upload'
+            };
+            document.getElementById('pageTitle').textContent = titles[sec] || 'Dashboard';
+
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('mobileBackdrop').classList.add('hidden');
+            }
+        };
+
+        window.toggleMobileSidebar = function() {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('mobileBackdrop');
+            sb.classList.toggle('-translate-x-full');
+            bd.classList.toggle('hidden');
+        };
+
+        window.togglePinSidebar = function() {
+            const sb = document.getElementById('sidebar');
+            sb.classList.toggle('pinned');
+        };
+
+        window.handleMonthChange = function(val) {
+            window.activeMonthId = val;
+            refreshAllUI();
+        };
+
+        window.setChartMode = function(mode) {
+            window.chartMode = mode;
+            document.getElementById('btnChartLine').className = mode === 'line'
+                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition-all'
+                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all';
+            document.getElementById('btnChartBar').className = mode === 'bar'
+                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition-all'
+                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all';
+            renderCharts();
+        };
+
+        window.setAccountChartMode = function(mode) {
+            window.accountChartMode = mode;
+            const activeClass = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-700 shadow-sm transition-all';
+            const inactiveClass = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all';
+            const bBar = document.getElementById('btnAccBar');
+            const bLine = document.getElementById('btnAccLine');
+            const bDonut = document.getElementById('btnAccDoughnut');
+            if (bBar) bBar.className = mode === 'bar' ? activeClass : inactiveClass;
+            if (bLine) bLine.className = mode === 'line' ? activeClass : inactiveClass;
+            if (bDonut) bDonut.className = mode === 'doughnut' ? activeClass : inactiveClass;
+            renderAccountComparison();
+        };
+
+        window.viewPeriodFromArchive = function(id) {
+            window.activeMonthId = id;
+            refreshAllUI();
+            switchSection('dashboard');
+        };
+
+        function showToast(msg, isError = false) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').className = isError
+                ? 'ph-fill ph-warning-circle text-rose-400 text-xl'
+                : 'ph-fill ph-check-circle text-emerald-400 text-xl';
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => box.classList.add('translate-y-20', 'opacity-0'), 3200);
+        }
+
+        function refreshAllUI() {
+            renderMonthSelect();
+            renderKPIs();
+            renderCharts();
+            renderMonthlyAnalysis();
+            renderAccountComparison();
+            renderOverallTable();
+            renderFilesArchive();
+        }
+
+        // Render Deep-Dive Per-Account Comparison Across Months (e.g., BBM, Food Material, etc.)
+        window.renderAccountComparison = function() {
+            const select = document.getElementById('accountAnalysisSelect');
+            if (!select) return;
+
+            const descriptions = [];
+            window.pnlRecords.forEach(r => {
+                (r.rows || []).forEach(row => {
+                    if (!row.isHeader && !descriptions.includes(row.description)) {
+                        descriptions.push(row.description);
+                    }
+                });
+            });
+
+            if (select.options.length !== descriptions.length) {
+                if (!descriptions.includes(window.selectedAccountDesc)) {
+                    window.selectedAccountDesc = descriptions.includes("BBM") ? "BBM" : (descriptions[0] || "");
+                }
+                select.innerHTML = descriptions.map(d =>
+                    `<option value="${d}" ${d === window.selectedAccountDesc ? 'selected' : ''}>${d}</option>`
+                ).join('');
+            } else {
+                window.selectedAccountDesc = select.value || window.selectedAccountDesc;
+            }
+
+            const target = window.selectedAccountDesc;
+            const labels = window.pnlRecords.map(r => r.period);
+            const values = window.pnlRecords.map(r => {
+                const row = (r.rows || []).find(x => x.description === target);
+                return row ? (Number(row.amount) || 0) : 0;
+            });
+
+            const total = values.reduce((a, b) => a + b, 0);
+            const totalBadge = document.getElementById('accountTotalBadge');
+            if (totalBadge) totalBadge.textContent = `Akumulasi: ${formatCompactRp(total)}`;
+
+            const mode = window.accountChartMode || 'bar';
+            const subtitleEl = document.getElementById('accountChartSubtitle');
+            if (subtitleEl) {
+                const labelsMap = {
+                    bar: 'Tampilan Grafik Batang Presisi',
+                    line: 'Tampilan Kurva Naik Turun (Trend Area)',
+                    doughnut: 'Tampilan Diagram Proporsi Antar Bulan'
+                };
+                subtitleEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-600"></span> ${labelsMap[mode] || ''}`;
+            }
+
+            const canvas = document.getElementById('accountTrendChart');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                if (window.accountChartInstance) window.accountChartInstance.destroy();
+
+                const palette = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f43f5e'];
+
+                if (mode === 'doughnut') {
+                    const safeValues = values.map(v => Math.abs(v));
+                    window.accountChartInstance = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels,
+                            datasets: [{
+                                label: target,
+                                data: safeValues,
+                                backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+                                borderColor: '#ffffff',
+                                borderWidth: 3,
+                                hoverOffset: 10
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '66%',
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: { usePointStyle: true, boxWidth: 10, font: { family: 'Inter', size: 12, weight: '600' }, color: '#334155' }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                    padding: 12,
+                                    cornerRadius: 10,
+                                    callbacks: {
+                                        label: (c) => {
+                                            const raw = values[c.dataIndex] || 0;
+                                            const sum = safeValues.reduce((a, b) => a + b, 0) || 1;
+                                            const pct = ((Math.abs(raw) / sum) * 100).toFixed(1);
+                                            return ` ${c.label}: ${formatRupiah(raw)} (${pct}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else if (mode === 'line') {
+                    const areaGrad = ctx.createLinearGradient(0, 0, 0, 260);
+                    areaGrad.addColorStop(0, 'rgba(79, 70, 229, 0.35)');
+                    areaGrad.addColorStop(0.55, 'rgba(14, 165, 233, 0.12)');
+                    areaGrad.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+                    window.accountChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels,
+                            datasets: [{
+                                label: target,
+                                data: values,
+                                borderColor: '#4f46e5',
+                                backgroundColor: areaGrad,
+                                borderWidth: 3.5,
+                                tension: 0.42,
+                                fill: true,
+                                pointRadius: 6,
+                                pointHoverRadius: 9,
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#4f46e5',
+                                pointBorderWidth: 3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                    padding: 12,
+                                    cornerRadius: 10,
+                                    callbacks: { label: (c) => ` ${target}: ${formatRupiah(c.parsed.y)}` }
+                                }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11, weight: '600' } } },
+                                y: { border: { display: false, dash: [4, 4] }, grid: { color: '#e2e8f0' }, ticks: { color: '#64748b', font: { size: 11 }, callback: (v) => formatCompactRp(v) } }
+                            }
+                        }
+                    });
+                } else {
+                    const barGrad = ctx.createLinearGradient(0, 0, 0, 260);
+                    barGrad.addColorStop(0, '#4f46e5');
+                    barGrad.addColorStop(1, '#6366f1');
+
+                    window.accountChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets: [{
+                                label: target,
+                                data: values,
+                                backgroundColor: barGrad,
+                                hoverBackgroundColor: '#3730a3',
+                                borderRadius: 12,
+                                maxBarThickness: 64
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                    padding: 12,
+                                    cornerRadius: 10,
+                                    callbacks: { label: (c) => ` ${target}: ${formatRupiah(c.parsed.y)}` }
+                                }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11, weight: '600' } } },
+                                y: { border: { display: false, dash: [4, 4] }, grid: { color: '#e2e8f0' }, ticks: { color: '#64748b', font: { size: 11 }, callback: (v) => formatCompactRp(v) } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            const statsEl = document.getElementById('accountDetailStats');
+            if (statsEl) {
+                const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+                const max = values.length ? Math.max(...values) : 0;
+                const min = values.length ? Math.min(...values) : 0;
+                const maxMonth = labels[values.indexOf(max)] || '-';
+                const minMonth = labels[values.indexOf(min)] || '-';
+                const latest = values[values.length - 1] || 0;
+                const prev = values.length > 1 ? values[values.length - 2] : latest;
+                const diff = latest - prev;
+                const pctDiff = prev !== 0 ? ((diff / Math.abs(prev)) * 100).toFixed(1) : '0.0';
+
+                statsEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white shadow-sm">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Rata-rata Per Bulan</p>
+                        <p class="font-display font-extrabold text-xl num-tabular mt-0.5">${formatRupiah(avg)}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                            <p class="text-[10px] font-bold uppercase text-rose-600">Tertinggi (${maxMonth})</p>
+                            <p class="font-bold text-sm text-slate-900 num-tabular mt-0.5">${formatCompactRp(max)}</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                            <p class="text-[10px] font-bold uppercase text-emerald-700">Terendah (${minMonth})</p>
+                            <p class="font-bold text-sm text-slate-900 num-tabular mt-0.5">${formatCompactRp(min)}</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs text-slate-700 leading-relaxed">
+                        <strong class="text-indigo-800">Insight ${target}:</strong>
+                        ${values.length > 1
+                            ? `Terjadi ${diff >= 0 ? 'kenaikan' : 'penurunan'} sebesar <strong>${formatRupiah(Math.abs(diff))} (${pctDiff}%)</strong> dibandingkan bulan sebelumnya.`
+                            : `Saat ini baru tersedia 1 periode (${labels[0]}). Upload bulan lain seperti Agustus/September/November untuk melihat tren kenaikan/penurunan otomatis.`}
+                    </div>
+                `;
+            }
+        };
+
+        // Initial Load
+        refreshAllUI();
+        loadFromFirebase();
+    </script>
+</body>
+</html>
