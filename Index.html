@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>H7W // CYBER COMMAND PORTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020806;
+      --panel: rgba(5, 18, 12, 0.88);
+      --green: #00ff66;
+      --cyan: #00f0ff;
+      --green-dim: rgba(0, 255, 102, 0.16);
+      --border: rgba(0, 255, 102, 0.35);
+      --text: #d6ffe6;
+      --muted: #68b88a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      overflow: hidden;
+    }
+
+    /* Matrix Rain Background */
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.28;
+    }
+
+    /* CRT Scanlines */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* SIDEBAR HACKER MENU */
+    .sidebar {
+      width: 280px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 14px;
+      box-shadow: 8px 0 32px rgba(0, 255, 102, 0.08);
+      transition: transform 0.25s ease;
+    }
+
+    /* Brand Header: Guy Fawkes Mask + H7W Glitch Logo */
+    .brand-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 10px 18px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 14px;
+    }
+
+    .mask-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1.5px solid var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(0,255,102,0.18), rgba(0,0,0,0.9));
+      box-shadow: 0 0 22px rgba(0, 255, 102, 0.35), inset 0 0 14px rgba(0, 240, 255, 0.25);
+      margin-bottom: 10px;
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(0, 255, 102, 0.35); }
+      50% { box-shadow: 0 0 32px rgba(0, 240, 255, 0.55); }
+    }
+
+    .h7w-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      color: var(--green);
+      text-shadow: 2px 0 var(--cyan), -2px 0 #ff0055, 0 0 14px var(--green);
+      animation: glitchText 3s infinite;
+    }
+
+    @keyframes glitchText {
+      0%, 92%, 100% { transform: skew(0deg); text-shadow: 2px 0 var(--cyan), -2px 0 #ff0055; }
+      94% { transform: skew(-8deg); text-shadow: -3px 0 var(--cyan), 3px 0 #ff0055; }
+      96% { transform: skew(6deg); text-shadow: 3px 0 #ff0055, -3px 0 var(--cyan); }
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      margin-top: 4px;
+    }
+
+    /* Navigation Menu */
+    .menu-label {
+      font-size: 10px;
+      color: var(--cyan);
+      letter-spacing: 0.18em;
+      padding: 6px 8px;
+      opacity: 0.85;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: rgba(0, 255, 102, 0.04);
+      border: 1px solid rgba(0, 255, 102, 0.2);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 6px;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn .prefix {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .nav-btn:hover {
+      background: rgba(0, 255, 102, 0.14);
+      border-color: var(--green);
+      transform: translateX(4px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(0, 255, 102, 0.24), rgba(0, 240, 255, 0.08));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(0, 255, 102, 0.25);
+    }
+
+    /* Footer Status */
+    .status-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status-online {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* MAIN VIEWPORT */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 52px;
+      background: rgba(2, 12, 8, 0.92);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .terminal-path {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .btn-open-tab {
+      color: #000;
+      background: var(--green);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 4px;
+      transition: opacity 0.2s;
+    }
+    .btn-open-tab:hover { opacity: 0.85; }
+
+    .viewer {
+      flex: 1;
+      border: none;
+      width: 100%;
+      height: 100%;
+      background: #020806;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 20;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+  <div class="scanlines"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="brand-box">
+          <!-- Guy Fawkes Stylized Mask SVG -->
+          <div class="mask-wrap" title="H7W Anonymous Core">
+            <svg viewBox="0 0 100 100" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Face Outline -->
+              <path d="M22 30C22 16 34 10 50 10C66 10 78 16 78 30V54C78 73 64 88 50 92C36 88 22 73 22 54V30Z" stroke="#00ff66" stroke-width="2.6" fill="rgba(0,255,102,0.06)"/>
+              <!-- Eyebrows -->
+              <path d="M30 34C35 28 42 29 46 33" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M70 34C65 28 58 29 54 33" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- Eyes -->
+              <ellipse cx="38" cy="42" rx="7" ry="3.2" fill="#00ff66"/>
+              <ellipse cx="62" cy="42" rx="7" ry="3.2" fill="#00ff66"/>
+              <!-- Nose -->
+              <path d="M50 44L47 58H53L50 44Z" stroke="#00f0ff" stroke-width="1.8" fill="none"/>
+              <!-- Mustache -->
+              <path d="M29 66C36 58 45 60 50 65C55 60 64 58 71 66C64 66 57 67 50 69C43 67 36 66 29 66Z" fill="#00ff66"/>
+              <!-- Goatee / Smile -->
+              <path d="M36 72C42 78 58 78 64 72" stroke="#00f0ff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M46 77L50 88L54 77Z" fill="#00ff66"/>
+            </svg>
+          </div>
+          <div class="h7w-logo">H7W</div>
+          <div class="brand-sub">[ ROOT // UNIFIED PORTAL ]</div>
+        </div>
+
+        <div class="menu-label">&gt;_ MODULES.DIR</div>
+        <nav class="nav-list">
+          <button class="nav-btn active" onclick="loadModule('Simulasi Rute Data.html', this)">
+            <span class="prefix">[01]</span>
+            <span>Simulasi Rute Data</span>
+          </button>
+          <button class="nav-btn" onclick="loadModule('Analisa P&L Site PAMA BRCB.html', this)">
+            <span class="prefix">[02]</span>
+            <span>Analisa P&amp;L PAMA BRCB</span>
+          </button>
+          <button class="nav-btn" onclick="loadModule('Rekapan Laundry.html', this)">
+            <span class="prefix">[03]</span>
+            <span>Rekapan Laundry</span>
+          </button>
+          <button class="nav-btn" onclick="loadModule('HRD Laundry Command Center.html', this)">
+            <span class="prefix">[04]</span>
+            <span>HRD Command Center</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="status-box">
+        <div>NODE: <span class="status-online">ONLINE ●</span></div>
+        <div>HOST: GITHUB PAGES READY</div>
+        <div>TIME: <span id="clockWita">--:--:-- WITA</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">[MENU]</button>
+          <span class="terminal-path" id="activePath">root@h7w:~$ ./Simulasi Rute Data.html</span>
+        </div>
+        <a href="Simulasi Rute Data.html" target="_blank" class="btn-open-tab" id="openNewTabBtn">OPEN TAB ↗</a>
+      </header>
+
+      <iframe id="moduleFrame" class="viewer" src="Simulasi Rute Data.html"></iframe>
+    </section>
+  </div>
+
+  <script>
+    // Matrix Rain Effect
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    const chars = 'H7W010101ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*+';
+    let fontSize = 14, columns = 0, drops = [];
+
+    function resizeMatrix() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array(columns).fill(1);
+    }
+    resizeMatrix();
+    window.addEventListener('resize', resizeMatrix);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(2, 8, 6, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff66';
+      ctx.font = fontSize + 'px JetBrains Mono';
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 45);
+
+    // Module Switcher
+    function loadModule(fileName, btnEl) {
+      const encoded = encodeURI(fileName);
+      document.getElementById('moduleFrame').src = encoded;
+      document.getElementById('activePath').textContent = `root@h7w:~$ ./${fileName}`;
+      document.getElementById('openNewTabBtn').href = encoded;
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    // WITA Clock
+    setInterval(() => {
+      const t = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour12: false });
+      document.getElementById('clockWita').textContent = t + ' WITA';
+    }, 1000);
+  </script>
+</body>
+</html>
