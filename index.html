@@ -4,25 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>H7W // CYBER COMMAND PORTAL</title>
+
+  <!-- PWA & Mobile App Meta -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#00ff66" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="H7W Portal" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #020806;
-      --panel: rgba(5, 18, 12, 0.88);
+      --panel: rgba(4, 17, 11, 0.90);
       --green: #00ff66;
       --cyan: #00f0ff;
-      --green-dim: rgba(0, 255, 102, 0.16);
-      --border: rgba(0, 255, 102, 0.35);
-      --text: #d6ffe6;
-      --muted: #68b88a;
+      --crimson: #ff0055;
+      --green-dim: rgba(0, 255, 102, 0.14);
+      --border: rgba(0, 255, 102, 0.34);
+      --text: #d8ffe8;
+      --muted: #66b889;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 80% 10%, rgba(0, 240, 255, 0.06), transparent 38%),
+        radial-gradient(circle at 15% 85%, rgba(0, 255, 102, 0.08), transparent 42%),
+        var(--bg);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
       overflow: hidden;
@@ -33,22 +46,50 @@
       position: fixed;
       inset: 0;
       z-index: 0;
-      opacity: 0.28;
+      opacity: 0.26;
     }
 
-    /* CRT Scanlines */
+    /* CRT Scanlines + Vignette */
     .scanlines {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.22) 0px,
-        rgba(0, 0, 0, 0.22) 1px,
-        transparent 1px,
-        transparent 3px
-      );
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.24) 0px,
+          rgba(0, 0, 0, 0.24) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.72) 100%);
+    }
+
+    /* Subtle HUD Corner Brackets */
+    .hud-corners {
+      position: fixed;
+      inset: 10px;
+      z-index: 3;
+      pointer-events: none;
+      border: 1px solid rgba(0, 255, 102, 0.08);
+    }
+    .hud-corners::before,
+    .hud-corners::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--cyan);
+      opacity: 0.55;
+    }
+    .hud-corners::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid; border-left: 2px solid;
+    }
+    .hud-corners::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid; border-right: 2px solid;
     }
 
     .app-shell {
@@ -59,22 +100,35 @@
       width: 100vw;
     }
 
+    /* Mobile Backdrop */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 18;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(3px);
+    }
+    .sidebar-backdrop.show { display: block; }
+
     /* SIDEBAR HACKER MENU */
     .sidebar {
-      width: 280px;
+      width: 288px;
       background: var(--panel);
       border-right: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 18px 14px;
-      box-shadow: 8px 0 32px rgba(0, 255, 102, 0.08);
-      transition: transform 0.25s ease;
+      box-shadow: 8px 0 36px rgba(0, 255, 102, 0.10), inset -1px 0 0 rgba(0, 240, 255, 0.14);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
     }
 
-    /* Brand Header: Guy Fawkes Mask + H7W Glitch Logo */
+    /* Brand Header */
     .brand-box {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -84,40 +138,52 @@
       margin-bottom: 14px;
     }
 
+    .brand-tag {
+      font-size: 9px;
+      color: var(--cyan);
+      letter-spacing: 0.22em;
+      padding: 2px 8px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(0, 240, 255, 0.06);
+    }
+
     .mask-wrap {
-      width: 78px;
-      height: 78px;
+      position: relative;
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
       border: 1.5px solid var(--green);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, rgba(0,255,102,0.18), rgba(0,0,0,0.9));
-      box-shadow: 0 0 22px rgba(0, 255, 102, 0.35), inset 0 0 14px rgba(0, 240, 255, 0.25);
+      background: radial-gradient(circle, rgba(0,255,102,0.20), rgba(0,0,0,0.94));
+      box-shadow: 0 0 24px rgba(0, 255, 102, 0.35), inset 0 0 16px rgba(0, 240, 255, 0.25);
       margin-bottom: 10px;
       animation: pulseGlow 2.8s ease-in-out infinite;
     }
 
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 18px rgba(0, 255, 102, 0.35); }
-      50% { box-shadow: 0 0 32px rgba(0, 240, 255, 0.55); }
+      50% { box-shadow: 0 0 34px rgba(0, 240, 255, 0.60); }
     }
 
     .h7w-logo {
       font-family: 'Orbitron', sans-serif;
-      font-size: 26px;
+      font-size: 27px;
       font-weight: 900;
       letter-spacing: 0.22em;
       padding-left: 0.22em;
       color: var(--green);
-      text-shadow: 2px 0 var(--cyan), -2px 0 #ff0055, 0 0 14px var(--green);
-      animation: glitchText 3s infinite;
+      text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson), 0 0 16px rgba(0,255,102,0.65);
+      animation: glitchText 3.4s infinite;
     }
 
     @keyframes glitchText {
-      0%, 92%, 100% { transform: skew(0deg); text-shadow: 2px 0 var(--cyan), -2px 0 #ff0055; }
-      94% { transform: skew(-8deg); text-shadow: -3px 0 var(--cyan), 3px 0 #ff0055; }
-      96% { transform: skew(6deg); text-shadow: 3px 0 #ff0055, -3px 0 var(--cyan); }
+      0%, 91%, 100% { transform: skew(0deg); text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson); }
+      93% { transform: skew(-9deg); text-shadow: -3px 0 var(--cyan), 3px 0 var(--crimson); }
+      95% { transform: skew(7deg); text-shadow: 3px 0 var(--crimson), -3px 0 var(--cyan); }
     }
 
     .brand-sub {
@@ -133,7 +199,9 @@
       color: var(--cyan);
       letter-spacing: 0.18em;
       padding: 6px 8px;
-      opacity: 0.85;
+      opacity: 0.9;
+      display: flex;
+      justify-content: space-between;
     }
 
     .nav-list {
@@ -144,9 +212,10 @@
     }
 
     .nav-btn {
+      position: relative;
       width: 100%;
       background: rgba(0, 255, 102, 0.04);
-      border: 1px solid rgba(0, 255, 102, 0.2);
+      border: 1px solid rgba(0, 255, 102, 0.22);
       color: var(--text);
       padding: 11px 12px;
       border-radius: 6px;
@@ -157,7 +226,17 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      overflow: hidden;
       transition: all 0.18s ease;
+    }
+
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: transparent;
+      transition: background 0.18s ease;
     }
 
     .nav-btn .prefix {
@@ -166,17 +245,19 @@
     }
 
     .nav-btn:hover {
-      background: rgba(0, 255, 102, 0.14);
+      background: rgba(0, 255, 102, 0.13);
       border-color: var(--green);
       transform: translateX(4px);
     }
+    .nav-btn:hover::before { background: var(--green); }
 
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(0, 255, 102, 0.24), rgba(0, 240, 255, 0.08));
+      background: linear-gradient(90deg, rgba(0, 255, 102, 0.22), rgba(0, 240, 255, 0.10));
       border-color: var(--cyan);
-      color: #fff;
-      box-shadow: 0 0 14px rgba(0, 255, 102, 0.25);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
     }
+    .nav-btn.active::before { background: var(--cyan); }
 
     /* Footer Status */
     .status-box {
@@ -184,12 +265,25 @@
       padding-top: 12px;
       font-size: 10px;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
     .status-online {
       color: var(--green);
       font-weight: 700;
+      text-shadow: 0 0 8px rgba(0,255,102,0.5);
+    }
+
+    .pwa-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 9px;
+      color: #020806;
+      background: var(--cyan);
+      font-weight: 800;
+      letter-spacing: 0.08em;
     }
 
     /* MAIN VIEWPORT */
@@ -201,12 +295,13 @@
     }
 
     .topbar {
-      height: 52px;
-      background: rgba(2, 12, 8, 0.92);
+      height: 54px;
+      background: rgba(2, 12, 8, 0.94);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 0 16px;
       font-size: 12px;
     }
@@ -214,36 +309,67 @@
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .menu-toggle {
       display: none;
-      background: transparent;
+      background: rgba(0, 255, 102, 0.08);
       border: 1px solid var(--green);
       color: var(--green);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 4px;
       cursor: pointer;
       font-family: inherit;
+      font-weight: 700;
     }
 
     .terminal-path {
       color: var(--cyan);
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-install {
+      display: none;
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-install:hover {
+      background: rgba(0, 240, 255, 0.16);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
     }
 
     .btn-open-tab {
-      color: #000;
+      color: #020806;
       background: var(--green);
       text-decoration: none;
       font-size: 11px;
       font-weight: 800;
       padding: 6px 12px;
       border-radius: 4px;
-      transition: opacity 0.2s;
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.3);
+      transition: transform 0.15s, opacity 0.2s;
     }
-    .btn-open-tab:hover { opacity: 0.85; }
+    .btn-open-tab:hover { opacity: 0.9; transform: translateY(-1px); }
 
     .viewer {
       flex: 1;
@@ -259,7 +385,6 @@
         top: 0;
         left: 0;
         bottom: 0;
-        z-index: 20;
         transform: translateX(-100%);
       }
       .sidebar.open { transform: translateX(0); }
@@ -270,28 +395,24 @@
 <body>
   <canvas id="matrixCanvas"></canvas>
   <div class="scanlines"></div>
+  <div class="hud-corners"></div>
+  <div class="sidebar-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
 
   <div class="app-shell">
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div>
         <div class="brand-box">
-          <!-- Guy Fawkes Stylized Mask SVG -->
+          <div class="brand-tag">SEC-LEVEL // 0x7W</div>
           <div class="mask-wrap" title="H7W Anonymous Core">
             <svg viewBox="0 0 100 100" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Face Outline -->
               <path d="M22 30C22 16 34 10 50 10C66 10 78 16 78 30V54C78 73 64 88 50 92C36 88 22 73 22 54V30Z" stroke="#00ff66" stroke-width="2.6" fill="rgba(0,255,102,0.06)"/>
-              <!-- Eyebrows -->
               <path d="M30 34C35 28 42 29 46 33" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round"/>
               <path d="M70 34C65 28 58 29 54 33" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round"/>
-              <!-- Eyes -->
               <ellipse cx="38" cy="42" rx="7" ry="3.2" fill="#00ff66"/>
               <ellipse cx="62" cy="42" rx="7" ry="3.2" fill="#00ff66"/>
-              <!-- Nose -->
               <path d="M50 44L47 58H53L50 44Z" stroke="#00f0ff" stroke-width="1.8" fill="none"/>
-              <!-- Mustache -->
               <path d="M29 66C36 58 45 60 50 65C55 60 64 58 71 66C64 66 57 67 50 69C43 67 36 66 29 66Z" fill="#00ff66"/>
-              <!-- Goatee / Smile -->
               <path d="M36 72C42 78 58 78 64 72" stroke="#00f0ff" stroke-width="2" stroke-linecap="round"/>
               <path d="M46 77L50 88L54 77Z" fill="#00ff66"/>
             </svg>
@@ -300,7 +421,10 @@
           <div class="brand-sub">[ ROOT // UNIFIED PORTAL ]</div>
         </div>
 
-        <div class="menu-label">&gt;_ MODULES.DIR</div>
+        <div class="menu-label">
+          <span>&gt;_ MODULES.DIR</span>
+          <span>v2.6</span>
+        </div>
         <nav class="nav-list">
           <button class="nav-btn active" onclick="loadModule('Simulasi Rute Data.html', this)">
             <span class="prefix">[01]</span>
@@ -323,8 +447,9 @@
 
       <div class="status-box">
         <div>NODE: <span class="status-online">ONLINE ●</span></div>
-        <div>HOST: GITHUB PAGES READY</div>
+        <div>HOST: GITHUB PAGES // H7W_PORTAL</div>
         <div>TIME: <span id="clockWita">--:--:-- WITA</span></div>
+        <span class="pwa-badge" id="swStatus">SW: INIT</span>
       </div>
     </aside>
 
@@ -332,13 +457,16 @@
     <section class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">[MENU]</button>
+          <button class="menu-toggle" onclick="toggleSidebar()">[MENU]</button>
           <span class="terminal-path" id="activePath">root@h7w:~$ ./Simulasi Rute Data.html</span>
         </div>
-        <a href="Simulasi Rute Data.html" target="_blank" class="btn-open-tab" id="openNewTabBtn">OPEN TAB ↗</a>
+        <div class="topbar-actions">
+          <button class="btn-install" id="installBtn">INSTALL APP</button>
+          <a href="Simulasi%20Rute%20Data.html" target="_blank" class="btn-open-tab" id="openNewTabBtn">OPEN TAB ↗</a>
+        </div>
       </header>
 
-      <iframe id="moduleFrame" class="viewer" src="Simulasi Rute Data.html"></iframe>
+      <iframe id="moduleFrame" class="viewer" src="Simulasi%20Rute%20Data.html"></iframe>
     </section>
   </div>
 
@@ -372,6 +500,15 @@
     }
     setInterval(drawMatrix, 45);
 
+    // Sidebar Toggle (Mobile)
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      const next = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', next);
+      backdrop.classList.toggle('show', next);
+    }
+
     // Module Switcher
     function loadModule(fileName, btnEl) {
       const encoded = encodeURI(fileName);
@@ -381,7 +518,7 @@
 
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
-      document.getElementById('sidebar').classList.remove('open');
+      toggleSidebar(false);
     }
 
     // WITA Clock
@@ -389,6 +526,36 @@
       const t = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour12: false });
       document.getElementById('clockWita').textContent = t + ' WITA';
     }, 1000);
+
+    // PWA Install Prompt
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    // Service Worker Registration for /H7W_Portal/
+    const swStatus = document.getElementById('swStatus');
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          await navigator.serviceWorker.register('./sw.js', { scope: '/H7W_Portal/' });
+          swStatus.textContent = 'SW: ACTIVE';
+        } catch (err) {
+          swStatus.textContent = 'SW: CHECK';
+        }
+      });
+    }
   </script>
 </body>
 </html>
