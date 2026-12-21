@@ -216,10 +216,13 @@
       flex-direction: column;
       gap: 8px;
       flex: 1;
+      position: relative;
+      z-index: 2;
     }
 
     .nav-btn {
       position: relative;
+      z-index: 2;
       width: 100%;
       background: rgba(0, 255, 102, 0.04);
       border: 1px solid rgba(0, 255, 102, 0.22);
@@ -234,6 +237,8 @@
       align-items: center;
       gap: 10px;
       overflow: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(0, 255, 102, 0.2);
       transition: all 0.18s ease;
     }
 
@@ -244,11 +249,17 @@
       width: 3px;
       background: transparent;
       transition: background 0.18s ease;
+      pointer-events: none;
     }
 
     .nav-btn .prefix {
       color: var(--green);
       font-weight: 800;
+      pointer-events: none;
+    }
+
+    .nav-btn span:last-child {
+      pointer-events: none;
     }
 
     .nav-btn:hover {
@@ -331,6 +342,7 @@
       cursor: pointer;
       font-family: inherit;
       font-weight: 700;
+      touch-action: manipulation;
     }
 
     .terminal-path {
@@ -449,20 +461,20 @@
           <span>&gt;_ MODULES.DIR</span>
           <span>v2.6</span>
         </div>
-        <nav class="nav-list">
-          <button type="button" class="nav-btn active" onclick="loadModule('Simulasi Rute Data.html', this)">
+        <nav class="nav-list" id="navList">
+          <button type="button" class="nav-btn active" data-file="Simulasi Rute Data.html">
             <span class="prefix">[01]</span>
             <span>Simulasi Rute Data</span>
           </button>
-          <button type="button" class="nav-btn" onclick="loadModule('Analisa P&L Site PAMA BRCB.html', this)">
+          <button type="button" class="nav-btn" data-file="Analisa P&L Site PAMA BRCB.html">
             <span class="prefix">[02]</span>
             <span>Analisa P&amp;L PAMA BRCB</span>
           </button>
-          <button type="button" class="nav-btn" onclick="loadModule('Rekapan Laundry.html', this)">
+          <button type="button" class="nav-btn" data-file="Rekapan Laundry.html">
             <span class="prefix">[03]</span>
             <span>Rekapan Laundry</span>
           </button>
-          <button type="button" class="nav-btn" onclick="loadModule('HRD Laundry Command Center.html', this)">
+          <button type="button" class="nav-btn" data-file="HRD Laundry Command Center.html">
             <span class="prefix">[04]</span>
             <span>HRD Command Center</span>
           </button>
@@ -537,6 +549,7 @@
     let activeModuleFile = 'Simulasi Rute Data.html';
 
     function loadModule(fileName, btnEl) {
+      if (!fileName) return;
       activeModuleFile = fileName;
       const encoded = encodeURIComponent(fileName).replace(/%2F/g, '/');
       const frame = document.getElementById('moduleFrame');
@@ -546,22 +559,27 @@
       if (pathEl) pathEl.textContent = `root@h7w:~$ loading ./${fileName}...`;
       if (openBtn) openBtn.href = encoded;
 
-      // Paksa reload iframe meski file sama
-      frame.src = 'about:blank';
-      requestAnimationFrame(() => {
-        frame.src = encoded;
-      });
-
       frame.onload = () => {
         if (pathEl && activeModuleFile === fileName) {
           pathEl.textContent = `root@h7w:~$ ./${fileName}`;
         }
       };
+      frame.src = encoded;
 
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       toggleSidebar(false);
     }
+
+    // Delegasi klik agar responsif di HP & mencegah bentrok dengan backdrop
+    const navList = document.getElementById('navList');
+    navList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-btn');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      loadModule(btn.dataset.file, btn);
+    });
 
     // WITA Clock
     function updateClock() {
