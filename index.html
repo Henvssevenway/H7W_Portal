@@ -450,19 +450,19 @@
           <span>v2.6</span>
         </div>
         <nav class="nav-list">
-          <button class="nav-btn active" onclick="loadModule('Simulasi Rute Data.html', this)">
+          <button type="button" class="nav-btn active" onclick="loadModule('Simulasi Rute Data.html', this)">
             <span class="prefix">[01]</span>
             <span>Simulasi Rute Data</span>
           </button>
-          <button class="nav-btn" onclick="loadModule('Analisa P&L Site PAMA BRCB.html', this)">
+          <button type="button" class="nav-btn" onclick="loadModule('Analisa P&L Site PAMA BRCB.html', this)">
             <span class="prefix">[02]</span>
             <span>Analisa P&amp;L PAMA BRCB</span>
           </button>
-          <button class="nav-btn" onclick="loadModule('Rekapan Laundry.html', this)">
+          <button type="button" class="nav-btn" onclick="loadModule('Rekapan Laundry.html', this)">
             <span class="prefix">[03]</span>
             <span>Rekapan Laundry</span>
           </button>
-          <button class="nav-btn" onclick="loadModule('HRD Laundry Command Center.html', this)">
+          <button type="button" class="nav-btn" onclick="loadModule('HRD Laundry Command Center.html', this)">
             <span class="prefix">[04]</span>
             <span>HRD Command Center</span>
           </button>
@@ -481,11 +481,11 @@
     <section class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="menu-toggle" onclick="toggleSidebar()">[MENU]</button>
+          <button type="button" class="menu-toggle" onclick="toggleSidebar()">[MENU]</button>
           <span class="terminal-path" id="activePath">root@h7w:~$ ./Simulasi Rute Data.html</span>
         </div>
         <div class="topbar-actions">
-          <button class="btn-install" id="installBtn">INSTALL APP</button>
+          <button type="button" class="btn-install" id="installBtn">INSTALL APP</button>
           <a href="Simulasi%20Rute%20Data.html" target="_blank" class="btn-open-tab" id="openNewTabBtn">OPEN TAB ↗</a>
         </div>
       </header>
@@ -534,11 +534,29 @@
     }
 
     // Module Switcher
+    let activeModuleFile = 'Simulasi Rute Data.html';
+
     function loadModule(fileName, btnEl) {
+      activeModuleFile = fileName;
       const encoded = encodeURIComponent(fileName).replace(/%2F/g, '/');
-      document.getElementById('moduleFrame').src = encoded;
-      document.getElementById('activePath').textContent = `root@h7w:~$ ./${fileName}`;
-      document.getElementById('openNewTabBtn').href = encoded;
+      const frame = document.getElementById('moduleFrame');
+      const pathEl = document.getElementById('activePath');
+      const openBtn = document.getElementById('openNewTabBtn');
+
+      if (pathEl) pathEl.textContent = `root@h7w:~$ loading ./${fileName}...`;
+      if (openBtn) openBtn.href = encoded;
+
+      // Paksa reload iframe meski file sama
+      frame.src = 'about:blank';
+      requestAnimationFrame(() => {
+        frame.src = encoded;
+      });
+
+      frame.onload = () => {
+        if (pathEl && activeModuleFile === fileName) {
+          pathEl.textContent = `root@h7w:~$ ./${fileName}`;
+        }
+      };
 
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
