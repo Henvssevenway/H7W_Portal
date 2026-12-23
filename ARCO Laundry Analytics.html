@@ -294,7 +294,7 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table class="w-full text-left border-collapse table-auto">
                             <thead id="laundryTableHead" class="bg-slate-100 text-slate-700 text-[10px] uppercase tracking-wider border-b border-slate-200"></thead>
                             <tbody id="laundryTableBody" class="divide-y divide-slate-200 text-[10px]"></tbody>
                             <tfoot id="laundryTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-[10px]"></tfoot>
@@ -991,16 +991,16 @@
                 });
             });
 
-            let hHtml = `<tr><th class="sticky-col px-2.5 py-1.5 font-extrabold text-slate-900 border-r border-slate-200 min-w-[72px]">Mess</th>`;
+            let hHtml = `<tr><th class="sticky-col px-2.5 py-1.5 font-extrabold text-slate-900 border-r border-slate-200 w-[80px] min-w-[72px] max-w-[90px] whitespace-nowrap">Mess</th>`;
             activeDays.forEach(d => {
                 const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
                 const isSunday = dayName === 'Min';
-                hHtml += `<th class="px-1 py-1 text-center border-r border-slate-200/70 min-w-[46px]">
+                hHtml += `<th class="px-1 py-1 text-center border-r border-slate-200/70 min-w-[52px]">
                     <div class="leading-tight">${d}</div>
                     <div class="text-[8px] font-semibold normal-case ${isSunday ? 'text-rose-600' : 'text-slate-500'}">${dayName}</div>
                 </th>`;
             });
-            hHtml += `<th class="px-2 py-1.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[68px]">TOTAL</th></tr>`;
+            hHtml += `<th class="px-2 py-1.5 text-center bg-slate-200/80 text-slate-900 font-extrabold w-[82px] min-w-[72px] whitespace-nowrap">TOTAL</th></tr>`;
             thead.innerHTML = hHtml;
 
             tbody.innerHTML = '';
@@ -1018,20 +1018,20 @@
                     ? 'bg-amber-100 text-amber-800 border-amber-300'
                     : 'bg-sky-50 text-sky-700 border-sky-200';
 
-                let rowHtml = `<td class="sticky-col px-2 py-0.5 border-r border-slate-200">
+                let rowHtml = `<td class="sticky-col px-2.5 py-0.5 border-r border-slate-200 w-[80px] min-w-[72px] max-w-[90px] whitespace-nowrap">
                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${badgeClass}">${mess}</span>
                 </td>`;
 
                 activeDays.forEach(d => {
                     const val = Number(arr[d - 1]) || 0;
-                    rowHtml += `<td class="px-0.5 py-0.5 text-center border-r border-slate-200/60 bg-white">
+                    rowHtml += `<td class="px-1 py-0.5 text-center border-r border-slate-200/60 bg-white">
                         <input type="number" min="0" step="0.1" value="${val}"
                             onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
-                            class="table-input w-11 text-center rounded px-0.5 py-0.5 text-[10px] font-semibold text-slate-800" />
+                            class="table-input w-full min-w-[44px] max-w-[84px] mx-auto block text-center rounded px-1 py-0.5 text-[10px] font-semibold text-slate-800" />
                     </td>`;
                 });
 
-                rowHtml += `<td class="px-1.5 py-0.5 text-center font-extrabold bg-slate-50 text-slate-900 text-[10px]">${rowTotal.toLocaleString('id-ID')}</td>`;
+                rowHtml += `<td class="px-2 py-0.5 text-center font-extrabold bg-slate-50 text-slate-900 text-[10px] w-[82px] min-w-[72px] whitespace-nowrap">${rowTotal.toLocaleString('id-ID')}</td>`;
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50/80 transition-colors';
                 tr.innerHTML = rowHtml;
@@ -1039,7 +1039,7 @@
             });
 
             let belowTargetDays = 0;
-            let fHtml = `<tr><td class="sticky-col px-2 py-1.5 text-slate-900 border-r border-slate-300 text-[9px]">TOTAL</td>`;
+            let fHtml = `<tr><td class="sticky-col px-2.5 py-1.5 text-slate-900 border-r border-slate-300 text-[9px] w-[80px] min-w-[72px] max-w-[90px] whitespace-nowrap">TOTAL</td>`;
             activeDays.forEach(d => {
                 const dt = fullDayTotals[d - 1] || 0;
                 if (dt > maxVal) {
@@ -1054,9 +1054,9 @@
                 }
                 if (dt < TARGET_PER_DAY) belowTargetDays++;
                 const cls = dt < TARGET_PER_DAY ? 'below-target font-extrabold' : 'meet-target font-extrabold';
-                fHtml += `<td class="px-0.5 py-1.5 text-center border-r border-slate-200 text-[9px] ${cls}">${dt.toLocaleString('id-ID')}</td>`;
+                fHtml += `<td class="px-1 py-1.5 text-center border-r border-slate-200 text-[9px] ${cls}">${dt.toLocaleString('id-ID')}</td>`;
             });
-            fHtml += `<td class="px-1.5 py-1.5 text-center bg-slate-200 text-slate-900 text-[10px]">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
+            fHtml += `<td class="px-2 py-1.5 text-center bg-slate-200 text-slate-900 text-[10px] w-[82px] min-w-[72px] whitespace-nowrap">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
             tfoot.innerHTML = fHtml;
 
             const avgDay = activeDays.length ? grandTotal / activeDays.length : 0;
