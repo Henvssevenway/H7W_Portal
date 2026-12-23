@@ -90,6 +90,14 @@
             -webkit-appearance: none;
             margin: 0;
         }
+        /* Auto-Hide Header saat scroll ke bawah */
+        #mainHeader {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        #mainHeader.header-hidden {
+            transform: translateY(-100%);
+        }
         /* Navigasi Sidebar Auto-Hide Elegan & 3D */
         .sidebar-3d {
             position: fixed;
@@ -130,8 +138,8 @@
 </head>
 <body class="antialiased pb-12">
 
-    <!-- Header Utama -->
-    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <!-- Header Utama (Auto-Hide saat scroll ke bawah) -->
+    <header id="mainHeader" class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-600 via-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-sky-500/25">
@@ -411,6 +419,8 @@
                             <p id="pKpiTotalKg" class="text-xs font-bold text-emerald-100 mt-0.5">Estimasi: 0.0 kg</p>
                         </div>
                     </div>
+                </section>
+
                 <!-- Rekap Mingguan Menyatu (C1-C4) - Cut-Off Senin s/d Minggu -->
                 <section class="glass-card rounded-2xl overflow-hidden bg-white">
                     <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-emerald-50/70 via-white to-teal-50/60">
@@ -490,9 +500,7 @@
                     </div>
                 </section>
 
-                <!-- Grid Kurva Cucian Pribadi: Monthly & Yearly -->
-                <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                    <!-- Kurva Monthly Cucian Pribadi (Jan - Des) -->
+                <!-- Kurva Monthly Cucian Pribadi (Jan - Des) -->
                 <section class="glass-card rounded-2xl p-5 bg-white">
                     <div class="flex items-center justify-between mb-4">
                         <div>
@@ -557,12 +565,46 @@
         let personalMonthlyTrend = Array(12).fill(0); // Untuk kurva monthly cucian pribadi
         let sidebarCloseTimer = null;
 
+        // Timer auto-save (debounce) agar setiap data terinput otomatis tersimpan
+        let autoSaveDailyTimer = null;
+        let autoSavePersonalTimer = null;
+
         let dailyChart = null;
         let weeklyChart = null;
         let messChart = null;
         let personalDailyChart = null;
         let personalWeeklyChart = null;
         let personalMonthlyChart = null;
+
+        // Auto-Hide Header saat scroll ke bawah, muncul saat scroll ke atas
+        let lastScrollY = window.scrollY;
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('mainHeader');
+            if (!header) return;
+            const currentScrollY = window.scrollY;
+            if (currentScrollY > lastScrollY && currentScrollY > 70) {
+                header.classList.add('header-hidden');
+            } else {
+                header.classList.remove('header-hidden');
+            }
+            lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+        }, { passive: true });
+
+        function scheduleAutoSaveDaily() {
+            clearTimeout(autoSaveDailyTimer);
+            setDbStatus('saving', 'Menyimpan otomatis...');
+            autoSaveDailyTimer = setTimeout(() => {
+                saveCurrentMonth(true);
+            }, 800);
+        }
+
+        function scheduleAutoSavePersonal() {
+            clearTimeout(autoSavePersonalTimer);
+            setDbStatus('saving', 'Menyimpan otomatis...');
+            autoSavePersonalTimer = setTimeout(() => {
+                savePersonalData(true);
+            }, 800);
+        }
 
         function getDaysInMonth(year, monthIdx) {
             return new Date(year, monthIdx + 1, 0).getDate();
@@ -679,9 +721,9 @@
             renderDailyTable();
         }
 
-        async function saveCurrentMonth() {
+        async function saveCurrentMonth(isAuto = false) {
             const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}`;
-            setDbStatus('saving', 'Menyimpan ke Cloud...');
+            if (!isAuto) setDbStatus('saving', 'Menyimpan ke Cloud...');
             try {
                 await setDoc(doc(db, "arco_laundry_rekap", docId), {
                     year: currentYear,
@@ -690,12 +732,16 @@
                     updatedAt: new Date().toISOString(),
                     dailyData: monthlyDailyData
                 });
-                setDbStatus('connected', 'Tersimpan di ARCO Cloud');
-                showToast('Berhasil!', `Timbangan mess ${MONTH_NAMES[currentMonth]} ${currentYear} tersimpan.`);
+                setDbStatus('connected', isAuto ? 'Tersimpan otomatis' : 'Tersimpan di ARCO Cloud');
+                if (!isAuto) {
+                    showToast('Berhasil!', `Timbangan mess ${MONTH_NAMES[currentMonth]} ${currentYear} tersimpan.`);
+                }
             } catch (err) {
                 console.error(err);
                 setDbStatus('error', 'Gagal Menyimpan');
-                showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
+                if (!isAuto) {
+                    showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
+                }
             }
         }
 
@@ -1024,12 +1070,8 @@
 
                 activeDays.forEach(d => {
                     const val = Number(arr[d - 1]) || 0;
-                    const rowIdx = MESS_LIST.indexOf(mess);
                     rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60 bg-white">
                         <input type="number" min="0" step="0.1" value="${val}"
-                            data-grid="laundry" data-row="${rowIdx}" data-col="${d - 1}"
-                            onfocus="this.select()"
-                            onkeydown="window.appActions.handleExcelKeydown(event, 'laundry', ${rowIdx}, ${d - 1})"
                             onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
                             class="table-input w-12 text-center rounded-md px-1 py-1 text-[11px] font-semibold text-slate-800" />
                     </td>`;
@@ -1475,9 +1517,9 @@
             renderPersonalTable();
         }
 
-        async function savePersonalData() {
+        async function savePersonalData(isAuto = false) {
             const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}_personal`;
-            setDbStatus('saving', 'Menyimpan Cucian Pribadi...');
+            if (!isAuto) setDbStatus('saving', 'Menyimpan Cucian Pribadi...');
             try {
                 await setDoc(doc(db, "arco_laundry_rekap", docId), {
                     year: currentYear,
@@ -1486,12 +1528,16 @@
                     updatedAt: new Date().toISOString(),
                     personalDaily: personalDailyData
                 });
-                setDbStatus('connected', 'Tersimpan di ARCO Cloud');
-                showToast('Berhasil!', `Cucian pribadi harian Mess C1–C4 (${MONTH_NAMES[currentMonth]} ${currentYear}) tersimpan.`);
+                setDbStatus('connected', isAuto ? 'Tersimpan otomatis' : 'Tersimpan di ARCO Cloud');
+                if (!isAuto) {
+                    showToast('Berhasil!', `Cucian pribadi harian Mess C1–C4 (${MONTH_NAMES[currentMonth]} ${currentYear}) tersimpan.`);
+                }
             } catch (err) {
                 console.error(err);
                 setDbStatus('error', 'Gagal Menyimpan');
-                showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
+                if (!isAuto) {
+                    showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
+                }
             }
         }
 
@@ -1528,7 +1574,6 @@
                 { key: 'kaos', label: 'Kaos Mekanik', color: 'text-amber-700' }
             ];
 
-            let personalRowIdx = 0;
             PERSONAL_MESS_LIST.forEach(mess => {
                 const mData = personalDailyData[mess] || {
                     celana: Array(daysInMonth).fill(0),
@@ -1537,7 +1582,6 @@
                 };
 
                 itemsConfig.forEach((item, idx) => {
-                    const currentRowIdx = personalRowIdx++;
                     const arr = mData[item.key] || Array(daysInMonth).fill(0);
                     let rowSum = 0;
 
@@ -1561,9 +1605,6 @@
 
                         rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
                             <input type="number" min="0" step="1" value="${val}"
-                                data-grid="personal" data-row="${currentRowIdx}" data-col="${d - 1}"
-                                onfocus="this.select()"
-                                onkeydown="window.appActions.handleExcelKeydown(event, 'personal', ${currentRowIdx}, ${d - 1})"
                                 onchange="window.appActions.updatePersonalDailyValue('${mess}', '${item.key}', ${d - 1}, this.value)"
                                 class="table-input w-11 text-center rounded-md px-1 py-1 text-[11px] font-medium" />
                         </td>`;
@@ -1615,21 +1656,6 @@
         }
 
         window.appActions = {
-            handleExcelKeydown: (event, grid, row, col) => {
-                if (event.key === 'Enter') {
-                    event.preventDefault();
-                    const nextRow = event.shiftKey ? row - 1 : row + 1;
-                    // Trigger change/re-render terlebih dahulu bila nilai berubah, lalu fokus ke baris berikutnya
-                    event.target.dispatchEvent(new Event('change'));
-                    requestAnimationFrame(() => {
-                        const targetInput = document.querySelector(`input[data-grid="${grid}"][data-row="${nextRow}"][data-col="${col}"]`);
-                        if (targetInput) {
-                            targetInput.focus();
-                            targetInput.select();
-                        }
-                    });
-                }
-            },
             openSidebar: () => {
                 clearTimeout(sidebarCloseTimer);
                 const sb = document.getElementById('appSidebar');
@@ -1703,6 +1729,7 @@
                 }
                 personalDailyData[mess][field][dayIdx] = Math.max(0, Number(val) || 0);
                 renderPersonalTable();
+                scheduleAutoSavePersonal();
             },
             changePeriod: async () => {
                 currentMonth = Number(document.getElementById('monthSelect').value);
@@ -1727,6 +1754,7 @@
                 }
                 monthlyDailyData[mess][dayIdx] = Math.max(0, Number(val) || 0);
                 renderDailyTable();
+                scheduleAutoSaveDaily();
             },
             fillDemoData: () => {
                 const days = getDaysInMonth(currentYear, currentMonth);
