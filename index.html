@@ -432,9 +432,11 @@
   <canvas id="matrixCanvas"></canvas>
   <div class="scanlines"></div>
   <div class="hud-corners"></div>
-  <div class="sidebar-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
 
   <div class="app-shell">
+    <!-- Backdrop dipindahkan ke dalam app-shell agar berada di belakang sidebar (z-index: 40 vs 50) -->
+    <div class="sidebar-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
+
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div>
@@ -459,7 +461,7 @@
 
         <div class="menu-label">
           <span>&gt;_ MODULES.DIR</span>
-          <span>v2.6</span>
+          <span>v2.7</span>
         </div>
         <nav class="nav-list" id="navList">
           <button type="button" class="nav-btn active" data-file="Simulasi Rute Data.html">
@@ -477,6 +479,10 @@
           <button type="button" class="nav-btn" data-file="HRD Laundry Command Center.html">
             <span class="prefix">[04]</span>
             <span>HRD Command Center</span>
+          </button>
+          <button type="button" class="nav-btn" data-file="ARCO Laundry Analytics.html">
+            <span class="prefix">[05]</span>
+            <span>ARCO Laundry Analytics</span>
           </button>
         </nav>
       </div>
