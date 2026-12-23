@@ -90,14 +90,6 @@
             -webkit-appearance: none;
             margin: 0;
         }
-        /* Auto-Hide Header saat scroll ke bawah */
-        #mainHeader {
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
-        }
-        #mainHeader.header-hidden {
-            transform: translateY(-100%);
-        }
         /* Navigasi Sidebar Auto-Hide Elegan & 3D */
         .sidebar-3d {
             position: fixed;
@@ -138,8 +130,8 @@
 </head>
 <body class="antialiased pb-12">
 
-    <!-- Header Utama (Auto-Hide saat scroll ke bawah) -->
-    <header id="mainHeader" class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <!-- Header Utama -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-600 via-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-sky-500/25">
@@ -288,24 +280,24 @@
 
                 <!-- Tabel Utama 14 Mess (Input Harian) -->
                 <section class="glass-card rounded-2xl overflow-hidden bg-white">
-                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+                    <div class="px-4 py-2.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
                         <div>
-                            <h2 class="text-base sm:text-lg font-display font-bold text-slate-900 flex items-center gap-2">
+                            <h2 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-table text-sky-600"></i>
                                 Tabel Timbangan Harian Mess <span id="tablePeriodLabel" class="text-sky-600"></span>
                             </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Input angka per tanggal. Kolom harian akan otomatis <strong class="text-red-600">merah</strong> jika &lt; <strong class="text-slate-800">800 kg/hari</strong>.</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Input angka per tanggal. Kolom harian akan otomatis <strong class="text-red-600">merah</strong> jika &lt; <strong class="text-slate-800">800 kg/hari</strong>.</p>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                             <i class="fa-solid fa-arrows-left-right text-sky-600"></i> Geser ke kanan untuk lihat semua tanggal
                         </span>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
-                            <thead id="laundryTableHead" class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200"></thead>
-                            <tbody id="laundryTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
-                            <tfoot id="laundryTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-xs"></tfoot>
+                            <thead id="laundryTableHead" class="bg-slate-100 text-slate-700 text-[10px] uppercase tracking-wider border-b border-slate-200"></thead>
+                            <tbody id="laundryTableBody" class="divide-y divide-slate-200 text-[10px]"></tbody>
+                            <tfoot id="laundryTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-[10px]"></tfoot>
                         </table>
                     </div>
                 </section>
@@ -419,25 +411,23 @@
                             <p id="pKpiTotalKg" class="text-xs font-bold text-emerald-100 mt-0.5">Estimasi: 0.0 kg</p>
                         </div>
                     </div>
-                </section>
-
                 <!-- Rekap Mingguan Menyatu (C1-C4) - Cut-Off Senin s/d Minggu -->
                 <section class="glass-card rounded-2xl overflow-hidden bg-white">
-                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-emerald-50/70 via-white to-teal-50/60">
+                    <div class="px-4 py-2.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-emerald-50/70 via-white to-teal-50/60">
                         <div>
-                            <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                            <h3 class="text-sm font-display font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-layer-group text-emerald-600"></i>
                                 Tabel Rekap Mingguan Terpadu (C1 – C4) &bull; Cut-Off Senin s/d Minggu
                             </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Menyatu dalam satu tabel lengkap per item pakaian (Celana, Kemeja, Kaos), total pcs, dan estimasi berat <strong>0,5 kg / pcs</strong>.</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Menyatu dalam satu tabel lengkap per item pakaian (Celana, Kemeja, Kaos), total pcs, dan estimasi berat <strong>0,5 kg / pcs</strong>.</p>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                             <i class="fa-solid fa-calendar-week"></i> Cut-Off: Senin – Minggu
                         </span>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead id="personalWeeklyMessHead" class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200"></thead>
+                        <table class="w-full text-left border-collapse text-[10px]">
+                            <thead id="personalWeeklyMessHead" class="bg-slate-100 text-slate-700 text-[10px] uppercase tracking-wider border-b border-slate-200"></thead>
                             <tbody id="personalWeeklyMessBody" class="divide-y divide-slate-200"></tbody>
                             <tfoot id="personalWeeklyMessFoot" class="bg-emerald-50/90 font-bold border-t-2 border-emerald-300 text-slate-900"></tfoot>
                         </table>
@@ -446,23 +436,23 @@
 
                 <!-- Tabel Cucian Pribadi -->
                 <section class="glass-card rounded-2xl overflow-hidden bg-white">
-                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+                    <div class="px-4 py-2.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
                         <div>
-                            <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                            <h3 class="text-sm font-display font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-table text-emerald-600"></i>
                                 Tabel Harian Cucian Pribadi (Tgl 1 – Akhir Bulan)
                             </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Input quantity (pcs) per tanggal untuk <strong>Celana Kerja</strong>, <strong>Kemeja Kerja</strong>, dan <strong>Kaos Mekanik</strong> (Mess C1–C4).</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Input quantity (pcs) per tanggal untuk <strong>Celana Kerja</strong>, <strong>Kemeja Kerja</strong>, dan <strong>Kaos Mekanik</strong> (Mess C1–C4).</p>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <i class="fa-solid fa-arrows-left-right"></i> Geser ke kanan untuk lihat semua tanggal
                         </span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
-                            <thead id="personalTableHead" class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200"></thead>
-                            <tbody id="personalTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
-                            <tfoot id="personalTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-xs"></tfoot>
+                            <thead id="personalTableHead" class="bg-slate-100 text-slate-700 text-[10px] uppercase tracking-wider border-b border-slate-200"></thead>
+                            <tbody id="personalTableBody" class="divide-y divide-slate-200 text-[10px]"></tbody>
+                            <tfoot id="personalTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-[10px]"></tfoot>
                         </table>
                     </div>
                 </section>
@@ -500,7 +490,9 @@
                     </div>
                 </section>
 
-                <!-- Kurva Monthly Cucian Pribadi (Jan - Des) -->
+                <!-- Grid Kurva Cucian Pribadi: Monthly & Yearly -->
+                <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Kurva Monthly Cucian Pribadi (Jan - Des) -->
                 <section class="glass-card rounded-2xl p-5 bg-white">
                     <div class="flex items-center justify-between mb-4">
                         <div>
@@ -565,46 +557,12 @@
         let personalMonthlyTrend = Array(12).fill(0); // Untuk kurva monthly cucian pribadi
         let sidebarCloseTimer = null;
 
-        // Timer auto-save (debounce) agar setiap data terinput otomatis tersimpan
-        let autoSaveDailyTimer = null;
-        let autoSavePersonalTimer = null;
-
         let dailyChart = null;
         let weeklyChart = null;
         let messChart = null;
         let personalDailyChart = null;
         let personalWeeklyChart = null;
         let personalMonthlyChart = null;
-
-        // Auto-Hide Header saat scroll ke bawah, muncul saat scroll ke atas
-        let lastScrollY = window.scrollY;
-        window.addEventListener('scroll', () => {
-            const header = document.getElementById('mainHeader');
-            if (!header) return;
-            const currentScrollY = window.scrollY;
-            if (currentScrollY > lastScrollY && currentScrollY > 70) {
-                header.classList.add('header-hidden');
-            } else {
-                header.classList.remove('header-hidden');
-            }
-            lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
-        }, { passive: true });
-
-        function scheduleAutoSaveDaily() {
-            clearTimeout(autoSaveDailyTimer);
-            setDbStatus('saving', 'Menyimpan otomatis...');
-            autoSaveDailyTimer = setTimeout(() => {
-                saveCurrentMonth(true);
-            }, 800);
-        }
-
-        function scheduleAutoSavePersonal() {
-            clearTimeout(autoSavePersonalTimer);
-            setDbStatus('saving', 'Menyimpan otomatis...');
-            autoSavePersonalTimer = setTimeout(() => {
-                savePersonalData(true);
-            }, 800);
-        }
 
         function getDaysInMonth(year, monthIdx) {
             return new Date(year, monthIdx + 1, 0).getDate();
@@ -721,9 +679,9 @@
             renderDailyTable();
         }
 
-        async function saveCurrentMonth(isAuto = false) {
+        async function saveCurrentMonth() {
             const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}`;
-            if (!isAuto) setDbStatus('saving', 'Menyimpan ke Cloud...');
+            setDbStatus('saving', 'Menyimpan ke Cloud...');
             try {
                 await setDoc(doc(db, "arco_laundry_rekap", docId), {
                     year: currentYear,
@@ -732,16 +690,12 @@
                     updatedAt: new Date().toISOString(),
                     dailyData: monthlyDailyData
                 });
-                setDbStatus('connected', isAuto ? 'Tersimpan otomatis' : 'Tersimpan di ARCO Cloud');
-                if (!isAuto) {
-                    showToast('Berhasil!', `Timbangan mess ${MONTH_NAMES[currentMonth]} ${currentYear} tersimpan.`);
-                }
+                setDbStatus('connected', 'Tersimpan di ARCO Cloud');
+                showToast('Berhasil!', `Timbangan mess ${MONTH_NAMES[currentMonth]} ${currentYear} tersimpan.`);
             } catch (err) {
                 console.error(err);
                 setDbStatus('error', 'Gagal Menyimpan');
-                if (!isAuto) {
-                    showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
-                }
+                showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
             }
         }
 
@@ -1037,16 +991,16 @@
                 });
             });
 
-            let hHtml = `<tr><th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[110px]">Mess</th>`;
+            let hHtml = `<tr><th class="sticky-col px-2.5 py-1.5 font-extrabold text-slate-900 border-r border-slate-200 min-w-[72px]">Mess</th>`;
             activeDays.forEach(d => {
                 const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
                 const isSunday = dayName === 'Min';
-                hHtml += `<th class="px-1.5 py-2 text-center border-r border-slate-200/70 min-w-[56px]">
-                    <div class="leading-tight">Tgl ${d}</div>
-                    <div class="text-[9px] font-semibold normal-case ${isSunday ? 'text-rose-600' : 'text-slate-500'}">${dayName}</div>
+                hHtml += `<th class="px-1 py-1 text-center border-r border-slate-200/70 min-w-[46px]">
+                    <div class="leading-tight">${d}</div>
+                    <div class="text-[8px] font-semibold normal-case ${isSunday ? 'text-rose-600' : 'text-slate-500'}">${dayName}</div>
                 </th>`;
             });
-            hHtml += `<th class="px-3 py-2.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[85px]">TOTAL (kg)</th></tr>`;
+            hHtml += `<th class="px-2 py-1.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[68px]">TOTAL</th></tr>`;
             thead.innerHTML = hHtml;
 
             tbody.innerHTML = '';
@@ -1064,20 +1018,20 @@
                     ? 'bg-amber-100 text-amber-800 border-amber-300'
                     : 'bg-sky-50 text-sky-700 border-sky-200';
 
-                let rowHtml = `<td class="sticky-col px-4 py-2 border-r border-slate-200">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-extrabold border ${badgeClass}">${mess}</span>
+                let rowHtml = `<td class="sticky-col px-2 py-0.5 border-r border-slate-200">
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${badgeClass}">${mess}</span>
                 </td>`;
 
                 activeDays.forEach(d => {
                     const val = Number(arr[d - 1]) || 0;
-                    rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60 bg-white">
+                    rowHtml += `<td class="px-0.5 py-0.5 text-center border-r border-slate-200/60 bg-white">
                         <input type="number" min="0" step="0.1" value="${val}"
                             onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
-                            class="table-input w-12 text-center rounded-md px-1 py-1 text-[11px] font-semibold text-slate-800" />
+                            class="table-input w-11 text-center rounded px-0.5 py-0.5 text-[10px] font-semibold text-slate-800" />
                     </td>`;
                 });
 
-                rowHtml += `<td class="px-3 py-2 text-center font-extrabold bg-slate-50 text-slate-900">${rowTotal.toLocaleString('id-ID')}</td>`;
+                rowHtml += `<td class="px-1.5 py-0.5 text-center font-extrabold bg-slate-50 text-slate-900 text-[10px]">${rowTotal.toLocaleString('id-ID')}</td>`;
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50/80 transition-colors';
                 tr.innerHTML = rowHtml;
@@ -1085,7 +1039,7 @@
             });
 
             let belowTargetDays = 0;
-            let fHtml = `<tr><td class="sticky-col px-4 py-2.5 text-slate-900 border-r border-slate-300">TOTAL (kg)</td>`;
+            let fHtml = `<tr><td class="sticky-col px-2 py-1.5 text-slate-900 border-r border-slate-300 text-[9px]">TOTAL</td>`;
             activeDays.forEach(d => {
                 const dt = fullDayTotals[d - 1] || 0;
                 if (dt > maxVal) {
@@ -1100,9 +1054,9 @@
                 }
                 if (dt < TARGET_PER_DAY) belowTargetDays++;
                 const cls = dt < TARGET_PER_DAY ? 'below-target font-extrabold' : 'meet-target font-extrabold';
-                fHtml += `<td class="px-1.5 py-2.5 text-center border-r border-slate-200 ${cls}">${dt.toLocaleString('id-ID')}</td>`;
+                fHtml += `<td class="px-0.5 py-1.5 text-center border-r border-slate-200 text-[9px] ${cls}">${dt.toLocaleString('id-ID')}</td>`;
             });
-            fHtml += `<td class="px-3 py-2.5 text-center bg-slate-200 text-slate-900">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
+            fHtml += `<td class="px-1.5 py-1.5 text-center bg-slate-200 text-slate-900 text-[10px]">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
             tfoot.innerHTML = fHtml;
 
             const avgDay = activeDays.length ? grandTotal / activeDays.length : 0;
@@ -1163,13 +1117,13 @@
             const weeks = getMonSunWeeks(currentYear, currentMonth);
 
             let hHtml = `<tr>
-                <th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[140px]">Minggu (Sen–Min)</th>
-                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[70px]">Mess</th>
-                <th class="px-3 py-3 text-center border-r border-slate-200 text-sky-700 min-w-[100px]">Celana Kerja</th>
-                <th class="px-3 py-3 text-center border-r border-slate-200 text-indigo-700 min-w-[100px]">Kemeja Kerja</th>
-                <th class="px-3 py-3 text-center border-r border-slate-200 text-amber-700 min-w-[100px]">Kaos Mekanik</th>
-                <th class="px-3 py-3 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[105px]">Total (pcs)</th>
-                <th class="px-3 py-3 text-center bg-emerald-100 text-emerald-900 font-extrabold min-w-[115px]">Est. Berat (kg)</th>
+                <th class="sticky-col px-2.5 py-1.5 font-extrabold text-slate-900 border-r border-slate-200 min-w-[105px]">Minggu (Sen–Min)</th>
+                <th class="px-2 py-1.5 text-center border-r border-slate-200 min-w-[52px]">Mess</th>
+                <th class="px-2 py-1.5 text-center border-r border-slate-200 text-sky-700 min-w-[78px]">Celana Kerja</th>
+                <th class="px-2 py-1.5 text-center border-r border-slate-200 text-indigo-700 min-w-[78px]">Kemeja Kerja</th>
+                <th class="px-2 py-1.5 text-center border-r border-slate-200 text-amber-700 min-w-[78px]">Kaos Mekanik</th>
+                <th class="px-2 py-1.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[78px]">Total (pcs)</th>
+                <th class="px-2 py-1.5 text-center bg-emerald-100 text-emerald-900 font-extrabold min-w-[85px]">Est. Berat (kg)</th>
             </tr>`;
             thead.innerHTML = hHtml;
 
@@ -1202,20 +1156,20 @@
                     const tr = document.createElement('tr');
                     tr.className = 'hover:bg-emerald-50/35 transition-colors';
                     tr.innerHTML = `
-                        <td class="sticky-col px-4 py-2 border-r border-slate-200 whitespace-nowrap">
+                        <td class="sticky-col px-2.5 py-1 border-r border-slate-200 whitespace-nowrap">
                             ${idx === 0
-                                ? `<div class="font-extrabold text-slate-900">${w.key}</div><div class="text-[10px] text-slate-500">${w.range}</div>`
-                                : `<span class="text-[10px] text-slate-300">&nbsp;</span>`
+                                ? `<div class="font-extrabold text-slate-900 leading-tight">${w.key}</div><div class="text-[9px] text-slate-500">${w.range}</div>`
+                                : `<span class="text-[9px] text-slate-300">&nbsp;</span>`
                             }
                         </td>
-                        <td class="px-3 py-2 text-center border-r border-slate-200">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${mess}</span>
+                        <td class="px-2 py-1 text-center border-r border-slate-200">
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${mess}</span>
                         </td>
-                        <td class="px-3 py-2 text-center border-r border-slate-200 font-semibold text-sky-700">${cSum.toLocaleString('id-ID')} pcs</td>
-                        <td class="px-3 py-2 text-center border-r border-slate-200 font-semibold text-indigo-700">${kSum.toLocaleString('id-ID')} pcs</td>
-                        <td class="px-3 py-2 text-center border-r border-slate-200 font-semibold text-amber-700">${kaSum.toLocaleString('id-ID')} pcs</td>
-                        <td class="px-3 py-2 text-center font-bold bg-slate-50 text-slate-900">${rowQty.toLocaleString('id-ID')} pcs</td>
-                        <td class="px-3 py-2 text-center font-extrabold bg-emerald-50/60 text-emerald-700">${rowKg.toFixed(1)} kg</td>
+                        <td class="px-2 py-1 text-center border-r border-slate-200 font-semibold text-sky-700">${cSum.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-2 py-1 text-center border-r border-slate-200 font-semibold text-indigo-700">${kSum.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-2 py-1 text-center border-r border-slate-200 font-semibold text-amber-700">${kaSum.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-2 py-1 text-center font-bold bg-slate-50 text-slate-900">${rowQty.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-2 py-1 text-center font-extrabold bg-emerald-50/60 text-emerald-700">${rowKg.toFixed(1)} kg</td>
                     `;
                     tbody.appendChild(tr);
                 });
@@ -1225,13 +1179,13 @@
                 const subTr = document.createElement('tr');
                 subTr.className = 'bg-slate-100/90 font-bold border-b-2 border-slate-200';
                 subTr.innerHTML = `
-                    <td class="sticky-col px-4 py-2 border-r border-slate-200 text-slate-700">Subtotal ${w.key}</td>
-                    <td class="px-3 py-2 text-center border-r border-slate-200 text-[10px] text-slate-500">C1–C4</td>
-                    <td class="px-3 py-2 text-center border-r border-slate-200 text-sky-800">${weekCelana.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-2 text-center border-r border-slate-200 text-indigo-800">${weekKemeja.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-2 text-center border-r border-slate-200 text-amber-800">${weekKaos.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-2 text-center bg-slate-200/80 text-slate-900">${weekQty.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-2 text-center bg-emerald-100/80 text-emerald-900">${weekKg.toFixed(1)} kg</td>
+                    <td class="sticky-col px-2.5 py-1 border-r border-slate-200 text-slate-700">Subtotal ${w.key}</td>
+                    <td class="px-2 py-1 text-center border-r border-slate-200 text-[9px] text-slate-500">C1–C4</td>
+                    <td class="px-2 py-1 text-center border-r border-slate-200 text-sky-800">${weekCelana.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1 text-center border-r border-slate-200 text-indigo-800">${weekKemeja.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1 text-center border-r border-slate-200 text-amber-800">${weekKaos.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1 text-center bg-slate-200/80 text-slate-900">${weekQty.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1 text-center bg-emerald-100/80 text-emerald-900">${weekKg.toFixed(1)} kg</td>
                 `;
                 tbody.appendChild(subTr);
             });
@@ -1240,13 +1194,13 @@
             const grandKg = grandQty * PERSONAL_WEIGHT_PER_PCS;
             tfoot.innerHTML = `
                 <tr>
-                    <td class="sticky-col px-4 py-3 border-r border-emerald-300 text-emerald-950 font-extrabold">GRAND TOTAL</td>
-                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-[11px] text-emerald-800">ALL</td>
-                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-sky-900">${grandCelana.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-indigo-900">${grandKemeja.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-amber-900">${grandKaos.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-3 text-center bg-slate-200 text-slate-950">${grandQty.toLocaleString('id-ID')} pcs</td>
-                    <td class="px-3 py-3 text-center bg-emerald-200 text-emerald-950">${grandKg.toFixed(1)} kg</td>
+                    <td class="sticky-col px-2.5 py-1.5 border-r border-emerald-300 text-emerald-950 font-extrabold">GRAND TOTAL</td>
+                    <td class="px-2 py-1.5 text-center border-r border-emerald-200 text-[10px] text-emerald-800">ALL</td>
+                    <td class="px-2 py-1.5 text-center border-r border-emerald-200 text-sky-900">${grandCelana.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1.5 text-center border-r border-emerald-200 text-indigo-900">${grandKemeja.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1.5 text-center border-r border-emerald-200 text-amber-900">${grandKaos.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1.5 text-center bg-slate-200 text-slate-950">${grandQty.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-2 py-1.5 text-center bg-emerald-200 text-emerald-950">${grandKg.toFixed(1)} kg</td>
                 </tr>
             `;
         }
@@ -1517,9 +1471,9 @@
             renderPersonalTable();
         }
 
-        async function savePersonalData(isAuto = false) {
+        async function savePersonalData() {
             const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}_personal`;
-            if (!isAuto) setDbStatus('saving', 'Menyimpan Cucian Pribadi...');
+            setDbStatus('saving', 'Menyimpan Cucian Pribadi...');
             try {
                 await setDoc(doc(db, "arco_laundry_rekap", docId), {
                     year: currentYear,
@@ -1528,16 +1482,12 @@
                     updatedAt: new Date().toISOString(),
                     personalDaily: personalDailyData
                 });
-                setDbStatus('connected', isAuto ? 'Tersimpan otomatis' : 'Tersimpan di ARCO Cloud');
-                if (!isAuto) {
-                    showToast('Berhasil!', `Cucian pribadi harian Mess C1–C4 (${MONTH_NAMES[currentMonth]} ${currentYear}) tersimpan.`);
-                }
+                setDbStatus('connected', 'Tersimpan di ARCO Cloud');
+                showToast('Berhasil!', `Cucian pribadi harian Mess C1–C4 (${MONTH_NAMES[currentMonth]} ${currentYear}) tersimpan.`);
             } catch (err) {
                 console.error(err);
                 setDbStatus('error', 'Gagal Menyimpan');
-                if (!isAuto) {
-                    showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
-                }
+                showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
             }
         }
 
@@ -1556,12 +1506,12 @@
 
             // Header per tanggal 1 s/d akhir bulan
             let hHtml = `<tr>
-                <th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[140px]">Mess / Item</th>`;
+                <th class="sticky-col px-2 py-1.5 font-extrabold text-slate-900 border-r border-slate-200 min-w-[115px]">Mess / Item</th>`;
             activeDays.forEach(d => {
-                hHtml += `<th class="px-1.5 py-2.5 text-center border-r border-slate-200/70 min-w-[54px]">Tgl ${d}</th>`;
+                hHtml += `<th class="px-0.5 py-1 text-center border-r border-slate-200/70 min-w-[38px]">${d}</th>`;
             });
-            hHtml += `<th class="px-3 py-2.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[80px]">TOTAL (pcs)</th>
-                      <th class="px-3 py-2.5 text-center bg-emerald-100 text-emerald-900 font-extrabold min-w-[90px]">EST. (kg)</th></tr>`;
+            hHtml += `<th class="px-1.5 py-1.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[58px]">PCS</th>
+                      <th class="px-1.5 py-1.5 text-center bg-emerald-100 text-emerald-900 font-extrabold min-w-[58px]">KG</th></tr>`;
             thead.innerHTML = hHtml;
 
             tbody.innerHTML = '';
@@ -1585,13 +1535,13 @@
                     const arr = mData[item.key] || Array(daysInMonth).fill(0);
                     let rowSum = 0;
 
-                    let rowHtml = `<td class="sticky-col px-3 py-1.5 border-r border-slate-200">
-                        <div class="flex items-center gap-2">
+                    let rowHtml = `<td class="sticky-col px-2 py-0.5 border-r border-slate-200">
+                        <div class="flex items-center gap-1.5">
                             ${idx === 0
-                                ? `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[10px] font-extrabold border bg-emerald-50 text-emerald-700 border-emerald-200">${mess}</span>`
-                                : `<span class="inline-block w-[32px]"></span>`
+                                ? `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[9px] font-extrabold border bg-emerald-50 text-emerald-700 border-emerald-200">${mess}</span>`
+                                : `<span class="inline-block w-[26px]"></span>`
                             }
-                            <span class="text-[11px] font-semibold ${item.color}">${item.label}</span>
+                            <span class="text-[9px] font-semibold ${item.color}">${item.label}</span>
                         </div>
                     </td>`;
 
@@ -1603,16 +1553,16 @@
                         else if (item.key === 'kemeja') sumKemeja += val;
                         else if (item.key === 'kaos') sumKaos += val;
 
-                        rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
+                        rowHtml += `<td class="px-0.5 py-0.5 text-center border-r border-slate-200/60">
                             <input type="number" min="0" step="1" value="${val}"
                                 onchange="window.appActions.updatePersonalDailyValue('${mess}', '${item.key}', ${d - 1}, this.value)"
-                                class="table-input w-11 text-center rounded-md px-1 py-1 text-[11px] font-medium" />
+                                class="table-input w-9 text-center rounded px-0.5 py-0.5 text-[10px] font-medium" />
                         </td>`;
                     });
 
                     const rowKg = rowSum * PERSONAL_WEIGHT_PER_PCS;
-                    rowHtml += `<td class="px-3 py-1.5 text-center font-bold bg-slate-50 text-slate-900">${rowSum.toLocaleString('id-ID')}</td>
-                                <td class="px-3 py-1.5 text-center font-bold bg-emerald-50/70 text-emerald-700">${rowKg.toFixed(1)}</td>`;
+                    rowHtml += `<td class="px-1.5 py-0.5 text-center font-bold bg-slate-50 text-slate-900 text-[10px]">${rowSum.toLocaleString('id-ID')}</td>
+                                <td class="px-1.5 py-0.5 text-center font-bold bg-emerald-50/70 text-emerald-700 text-[10px]">${rowKg.toFixed(1)}</td>`;
 
                     const tr = document.createElement('tr');
                     tr.className = 'hover:bg-slate-50/80 transition-colors';
@@ -1625,12 +1575,12 @@
             const grandKg = grandQty * PERSONAL_WEIGHT_PER_PCS;
 
             // Footer Total Harian
-            let fHtml = `<tr><td class="sticky-col px-4 py-2.5 text-slate-900 border-r border-slate-300">TOTAL (pcs)</td>`;
+            let fHtml = `<tr><td class="sticky-col px-2 py-1.5 text-slate-900 border-r border-slate-300 text-[9px]">TOTAL (pcs)</td>`;
             dayTotals.forEach(dt => {
-                fHtml += `<td class="px-1.5 py-2.5 text-center border-r border-slate-200 text-emerald-700">${dt.toLocaleString('id-ID')}</td>`;
+                fHtml += `<td class="px-0.5 py-1.5 text-center border-r border-slate-200 text-emerald-700 text-[9px]">${dt.toLocaleString('id-ID')}</td>`;
             });
-            fHtml += `<td class="px-3 py-2.5 text-center bg-slate-200 text-slate-900">${grandQty.toLocaleString('id-ID')}</td>
-                      <td class="px-3 py-2.5 text-center bg-emerald-200 text-emerald-900">${grandKg.toFixed(1)}</td></tr>`;
+            fHtml += `<td class="px-1.5 py-1.5 text-center bg-slate-200 text-slate-900 text-[10px]">${grandQty.toLocaleString('id-ID')}</td>
+                      <td class="px-1.5 py-1.5 text-center bg-emerald-200 text-emerald-900 text-[10px]">${grandKg.toFixed(1)}</td></tr>`;
             tfoot.innerHTML = fHtml;
 
             document.getElementById('pKpiCelana').textContent = `${sumCelana.toLocaleString('id-ID')} pcs`;
@@ -1729,7 +1679,6 @@
                 }
                 personalDailyData[mess][field][dayIdx] = Math.max(0, Number(val) || 0);
                 renderPersonalTable();
-                scheduleAutoSavePersonal();
             },
             changePeriod: async () => {
                 currentMonth = Number(document.getElementById('monthSelect').value);
@@ -1754,7 +1703,6 @@
                 }
                 monthlyDailyData[mess][dayIdx] = Math.max(0, Number(val) || 0);
                 renderDailyTable();
-                scheduleAutoSaveDaily();
             },
             fillDemoData: () => {
                 const days = getDaysInMonth(currentYear, currentMonth);
