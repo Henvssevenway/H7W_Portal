@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCO Laundry Analytics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f1f5f9 100%);
+            min-height: 100vh;
+            color: #0f172a;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+        }
+        .table-input {
+            background: transparent;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+        }
+        .table-input:hover {
+            background: rgba(241, 245, 249, 0.8);
+            border-color: #cbd5e1;
+        }
+        .table-input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        .below-target {
+            background-color: #fef2f2 !important;
+            color: #dc2626 !important;
+        }
+        .meet-target {
+            background-color: #f0fdf4 !important;
+            color: #15803d !important;
+        }
+        /* Sticky column shadow */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            background: #ffffff;
+            box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.06);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="antialiased pb-12">
+
+    <!-- Header Utama -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-600 via-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-sky-500/25">
+                    <i class="fa-solid fa-water text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-display font-extrabold tracking-tight text-slate-900">
+                        ARCO <span class="text-sky-600">Laundry Analytics</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500">Rekapitulasi Harian & Monitoring Mingguan Mess (Target 800 Kg / Hari)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btnToggleSidebar" onclick="window.appActions.toggleSidebar()" class="lg:hidden px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-bars text-sky-600"></i> Menu
+                </button>
+                <div id="dbStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>Menghubungkan Cloud...</span>
+                </div>
+                <button onclick="window.appActions.fillDemoData()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Isi Contoh Data
+                </button>
+                <button onclick="window.appActions.saveCurrentMonth()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-sky-500/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke ARCO Cloud
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Utama dengan Sidebar -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 pt-6 flex flex-col lg:flex-row gap-6 items-start">
+
+        <!-- Sidebar Navigasi -->
+        <aside id="appSidebar" class="hidden lg:block w-full lg:w-64 shrink-0 glass-card rounded-2xl p-4 lg:sticky lg:top-[88px] space-y-5 z-20">
+            <div>
+                <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Navigasi Utama</p>
+                <nav class="space-y-1.5">
+                    <button id="navMainLaundry" onclick="window.appActions.switchSection('laundry')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-sky-600 text-white shadow-md shadow-sky-500/20">
+                        <i class="fa-solid fa-scale-balanced w-4 text-center"></i>
+                        <span>Timbangan Mess (All)</span>
+                    </button>
+                    <button id="navPersonalC" onclick="window.appActions.switchSection('personal')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                        <i class="fa-solid fa-shirt w-4 text-center text-emerald-600"></i>
+                        <span>Cucian Pribadi (C1–C4)</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="border-t border-slate-200 pt-4">
+                <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Standar Operasional</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2 text-[11px] text-slate-600">
+                    <div class="flex items-center justify-between">
+                        <span>Target Harian</span>
+                        <span class="font-bold text-rose-600">800 kg / hari</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Asumsi Pribadi</span>
+                        <span class="font-bold text-emerald-700">0,5 kg / pcs</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Mess Pribadi</span>
+                        <span class="font-bold text-slate-800">C1, C2, C3, C4</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Area Konten Utama -->
+        <main class="flex-1 min-w-0 w-full space-y-6">
+
+            <!-- Filter Periode (Berlaku Global) -->
+            <section class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500">Bulan:</label>
+                        <select id="monthSelect" onchange="window.appActions.changePeriod()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500">Tahun:</label>
+                        <select id="yearSelect" onchange="window.appActions.changePeriod()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filter Minggu (Hanya untuk Timbangan Utama) -->
+                <div id="weekFilterGroup" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button data-week="all" onclick="window.appActions.setWeekFilter('all')" class="week-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition">Semua</button>
+                    <button data-week="1" onclick="window.appActions.setWeekFilter('1')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W1 (1–7)</button>
+                    <button data-week="2" onclick="window.appActions.setWeekFilter('2')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W2 (8–14)</button>
+                    <button data-week="3" onclick="window.appActions.setWeekFilter('3')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W3 (15–21)</button>
+                    <button data-week="4" onclick="window.appActions.setWeekFilter('4')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W4 (22–28)</button>
+                    <button data-week="5" onclick="window.appActions.setWeekFilter('5')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W5 (29–31)</button>
+                </div>
+            </section>
+
+            <!-- SECTION 1: TIMBANGAN UTAMA (A1-C4) -->
+            <div id="sectionLaundryMain" class="space-y-6">
+                <!-- KPI Cards -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="glass-card rounded-2xl p-4 relative overflow-hidden border-l-4 border-l-sky-500">
+                        <div class="absolute right-3 top-3 w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 border border-sky-100">
+                            <i class="fa-solid fa-weight-hanging"></i>
+                        </div>
+                        <p class="text-xs font-medium text-slate-500">Total Timbangan</p>
+                        <h3 id="kpiTotal" class="text-2xl font-display font-bold text-slate-900 mt-1">0 kg</h3>
+                        <p class="text-[11px] text-slate-500 mt-1">Sesuai filter aktif</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 relative overflow-hidden border-l-4 border-l-emerald-500">
+                        <div class="absolute right-3 top-3 w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                        <p class="text-xs font-medium text-slate-500">Timbangan Terbanyak</p>
+                        <h3 id="kpiMax" class="text-2xl font-display font-bold text-emerald-700 mt-1">0 kg</h3>
+                        <p id="kpiMaxMess" class="text-[11px] text-slate-500 mt-1">-</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 relative overflow-hidden border-l-4 border-l-amber-500">
+                        <div class="absolute right-3 top-3 w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 border border-amber-100">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                        </div>
+                        <p class="text-xs font-medium text-slate-500">Timbangan Terkecil</p>
+                        <h3 id="kpiMin" class="text-2xl font-display font-bold text-amber-700 mt-1">0 kg</h3>
+                        <p id="kpiMinMess" class="text-[11px] text-slate-500 mt-1">-</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 relative overflow-hidden border-l-4 border-l-rose-500">
+                        <div class="absolute right-3 top-3 w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 border border-rose-100">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <p class="text-xs font-medium text-slate-500">Hari &lt; 800 kg</p>
+                        <h3 id="kpiBelowTarget" class="text-2xl font-display font-bold text-rose-600 mt-1">0</h3>
+                        <p id="kpiAvg" class="text-[11px] text-slate-500 mt-1">Rata-rata: 0 kg/hari</p>
+                    </div>
+                </section>
+
+                <!-- Tabel Utama 14 Mess (Input Harian) -->
+                <section class="glass-card rounded-2xl overflow-hidden bg-white">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-display font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-table text-sky-600"></i>
+                                Tabel Timbangan Harian Mess <span id="tablePeriodLabel" class="text-sky-600"></span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Input angka per tanggal. Kolom harian akan otomatis <strong class="text-red-600">merah</strong> jika &lt; <strong class="text-slate-800">800 kg/hari</strong>.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                            <i class="fa-solid fa-arrows-left-right text-sky-600"></i> Geser ke kanan untuk lihat semua tanggal
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead id="laundryTableHead" class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200"></thead>
+                            <tbody id="laundryTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+                            <tfoot id="laundryTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-xs"></tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Grid Kurva Analitik: Daily, Weekly, & Mess Comparison -->
+                <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Kurva Daily -->
+                    <div class="glass-card rounded-2xl p-5 bg-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-area text-sky-600"></i> Kurva Daily (Harian)
+                                </h3>
+                                <p class="text-[11px] text-slate-500">Total gabungan seluruh mess per hari vs target 800 kg</p>
+                            </div>
+                        </div>
+                        <div class="h-72 relative">
+                            <canvas id="dailyChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Kurva Weekly -->
+                    <div class="glass-card rounded-2xl p-5 bg-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-column text-indigo-600"></i> Kurva Weekly (Mingguan)
+                                </h3>
+                                <p class="text-[11px] text-slate-500">Akumulasi W1–W5 seluruh mess</p>
+                            </div>
+                        </div>
+                        <div class="h-72 relative">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Kurva Perbandingan per Mess -->
+                <section class="glass-card rounded-2xl p-5 bg-white">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-building text-emerald-600"></i> Kurva Perbandingan per Mess (A1 – C4)
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Total timbangan tiap mess pada periode filter yang sedang aktif</p>
+                        </div>
+                    </div>
+                    <div class="h-72 relative">
+                        <canvas id="messChart"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <!-- SECTION 2: CUCIAN PRIBADI PENGHUNI (MESS C1, C2, C3, C4) -->
+            <div id="sectionPersonalC" class="hidden space-y-6">
+                <section class="glass-card rounded-2xl p-5 bg-white">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                        <div>
+                            <h2 class="text-lg font-display font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center">
+                                    <i class="fa-solid fa-shirt"></i>
+                                </span>
+                                Rekap Cucian Pribadi Penghuni (Mess C1 – C4)
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-1">Tanpa batas timbangan — cukup masukkan <strong>quantity (pcs)</strong> pakaian. Estimasi berat dihitung otomatis dengan asumsi <strong>0,5 kg / pcs</strong>.</p>
+                        </div>
+                        <button onclick="window.appActions.savePersonalData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Cucian Pribadi
+                        </button>
+                    </div>
+
+                    <!-- KPI Cucian Pribadi -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                        <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80">
+                            <p class="text-[11px] font-medium text-slate-500">Total Celana Kerja</p>
+                            <h4 id="pKpiCelana" class="text-xl font-display font-bold text-slate-900 mt-1">0 pcs</h4>
+                            <p id="pKpiCelanaKg" class="text-[11px] text-sky-600 font-semibold mt-0.5">0.0 kg</p>
+                        </div>
+                        <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80">
+                            <p class="text-[11px] font-medium text-slate-500">Total Kemeja Kerja</p>
+                            <h4 id="pKpiKemeja" class="text-xl font-display font-bold text-slate-900 mt-1">0 pcs</h4>
+                            <p id="pKpiKemejaKg" class="text-[11px] text-indigo-600 font-semibold mt-0.5">0.0 kg</p>
+                        </div>
+                        <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80">
+                            <p class="text-[11px] font-medium text-slate-500">Total Kaos Mekanik</p>
+                            <h4 id="pKpiKaos" class="text-xl font-display font-bold text-slate-900 mt-1">0 pcs</h4>
+                            <p id="pKpiKaosKg" class="text-[11px] text-amber-600 font-semibold mt-0.5">0.0 kg</p>
+                        </div>
+                        <div class="rounded-xl p-4 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md">
+                            <p class="text-[11px] font-medium text-emerald-100">Total Keseluruhan (Qty / Berat)</p>
+                            <h4 id="pKpiTotalQty" class="text-xl font-display font-bold mt-1">0 pcs</h4>
+                            <p id="pKpiTotalKg" class="text-xs font-bold text-emerald-100 mt-0.5">Estimasi: 0.0 kg</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tabel Cucian Pribadi -->
+                <section class="glass-card rounded-2xl overflow-hidden bg-white">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-table text-emerald-600"></i>
+                                Tabel Harian Cucian Pribadi (Tgl 1 – Akhir Bulan)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Input quantity (pcs) per tanggal untuk <strong>Celana Kerja</strong>, <strong>Kemeja Kerja</strong>, dan <strong>Kaos Mekanik</strong> (Mess C1–C4).</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i class="fa-solid fa-arrows-left-right"></i> Geser ke kanan untuk lihat semua tanggal
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead id="personalTableHead" class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200"></thead>
+                            <tbody id="personalTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
+                            <tfoot id="personalTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-xs"></tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Grid Kurva Cucian Pribadi (Terpisah dari Timbangan Mess) -->
+                <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Kurva Daily Cucian Pribadi -->
+                    <div class="glass-card rounded-2xl p-5 bg-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-area text-emerald-600"></i> Kurva Daily Cucian Pribadi (pcs)
+                                </h3>
+                                <p class="text-[11px] text-slate-500">Distribusi harian estimasi qty cucian pribadi (C1–C4)</p>
+                            </div>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="personalDailyChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Kurva Weekly Cucian Pribadi -->
+                    <div class="glass-card rounded-2xl p-5 bg-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-column text-teal-600"></i> Kurva Weekly Cucian Pribadi (pcs)
+                                </h3>
+                                <p class="text-[11px] text-slate-500">Akumulasi mingguan W1–W5 khusus Mess C1–C4</p>
+                            </div>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="personalWeeklyChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Kurva Monthly Cucian Pribadi (Tahunan) -->
+                <section class="glass-card rounded-2xl p-5 bg-white">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-cyan-600"></i> Kurva Monthly Cucian Pribadi (Jan – Des)
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Tren bulanan total qty (pcs) cucian pribadi sepanjang tahun <span id="personalChartYearLabel" class="font-bold text-slate-700">2026</span></p>
+                        </div>
+                    </div>
+                    <div class="h-72 relative">
+                        <canvas id="personalMonthlyChart"></canvas>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-start gap-3">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+        <div>
+            <p id="toastTitle" class="text-xs font-bold"></p>
+            <p id="toastMsg" class="text-[11px] text-slate-300 mt-0.5"></p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase ARCO
+        const firebaseConfig = {
+            apiKey: "AIzaSyAZF_Jn2A1CQo7Ydt4EyUYwYh2z2oeuZvs",
+            authDomain: "arco-dsp.firebaseapp.com",
+            projectId: "arco-dsp",
+            storageBucket: "arco-dsp.firebasestorage.app",
+            messagingSenderId: "762911811561",
+            appId: "1:762911811561:web:e6398e333ffe0e51854d78",
+            measurementId: "G-26KQMVCXB2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Tambahkan LINEN di bagian paling bawah daftar mess
+        const MESS_LIST = ['A1','A2','A3','A4','B1','B2','B3','B4','B5','B6','C1','C2','C3','C4','LINEN'];
+        const PERSONAL_MESS_LIST = ['C1','C2','C3','C4'];
+        const PERSONAL_WEIGHT_PER_PCS = 0.5;
+        const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const TARGET_PER_DAY = 800;
+
+        let currentYear = 2026;
+        let currentMonth = new Date().getMonth();
+        let selectedWeekFilter = 'all';
+        let monthlyDailyData = {};
+        let personalDailyData = {}; // Struktur: { 'C1': { celana: [...], kemeja: [...], kaos: [...] }, ... }
+        let personalDailyTotals = []; // Untuk kurva daily & weekly cucian pribadi
+        let personalMonthlyTrend = Array(12).fill(0); // Untuk kurva monthly cucian pribadi
+
+        let dailyChart = null;
+        let weeklyChart = null;
+        let messChart = null;
+        let personalDailyChart = null;
+        let personalWeeklyChart = null;
+        let personalMonthlyChart = null;
+
+        function getDaysInMonth(year, monthIdx) {
+            return new Date(year, monthIdx + 1, 0).getDate();
+        }
+
+        function getActiveDays() {
+            const total = getDaysInMonth(currentYear, currentMonth);
+            if (selectedWeekFilter === '1') return [1,2,3,4,5,6,7];
+            if (selectedWeekFilter === '2') return [8,9,10,11,12,13,14];
+            if (selectedWeekFilter === '3') return [15,16,17,18,19,20,21];
+            if (selectedWeekFilter === '4') return [22,23,24,25,26,27,28];
+            if (selectedWeekFilter === '5') {
+                const arr = [];
+                for (let d = 29; d <= total; d++) arr.push(d);
+                return arr.length ? arr : [28];
+            }
+            return Array.from({ length: total }, (_, i) => i + 1);
+        }
+
+        function setDbStatus(type, text) {
+            const el = document.getElementById('dbStatus');
+            if (!el) return;
+            const styles = {
+                connected: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                saving: 'bg-sky-50 text-sky-700 border-sky-200',
+                error: 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+            const dots = {
+                connected: 'bg-emerald-500',
+                saving: 'bg-sky-500 animate-pulse',
+                error: 'bg-rose-500'
+            };
+            el.className = `flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border ${styles[type] || styles.connected}`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dots[type] || dots.connected}"></span><span>${text}</span>`;
+        }
+
+        function showToast(title, msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMsg').textContent = msg;
+            icon.className = type === 'error'
+                ? 'fa-solid fa-circle-xmark text-rose-400 mt-0.5'
+                : 'fa-solid fa-circle-check text-emerald-400 mt-0.5';
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function initEmptyMonthData() {
+            const days = getDaysInMonth(currentYear, currentMonth);
+            monthlyDailyData = {};
+            MESS_LIST.forEach(m => {
+                monthlyDailyData[m] = Array(days).fill(0);
+            });
+        }
+
+        function initEmptyPersonalData() {
+            const days = getDaysInMonth(currentYear, currentMonth);
+            personalDailyData = {};
+            PERSONAL_MESS_LIST.forEach(m => {
+                personalDailyData[m] = {
+                    celana: Array(days).fill(0),
+                    kemeja: Array(days).fill(0),
+                    kaos: Array(days).fill(0)
+                };
+            });
+        }
+
+        function populatePeriodSelectors() {
+            const monthSel = document.getElementById('monthSelect');
+            const yearSel = document.getElementById('yearSelect');
+            if (monthSel && monthSel.options.length === 0) {
+                MONTH_NAMES.forEach((name, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(idx);
+                    opt.textContent = name;
+                    if (idx === currentMonth) opt.selected = true;
+                    monthSel.appendChild(opt);
+                });
+            }
+            if (yearSel && yearSel.options.length === 0) {
+                [2024, 2025, 2026, 2027, 2028].forEach(y => {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    if (y === currentYear) opt.selected = true;
+                    yearSel.appendChild(opt);
+                });
+            }
+        }
+
+        async function loadMonthFromFirebase() {
+            const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}`;
+            setDbStatus('saving', 'Memuat Data...');
+            try {
+                const snap = await getDoc(doc(db, "arco_laundry_rekap", docId));
+                if (snap.exists() && snap.data().dailyData) {
+                    const loaded = snap.data().dailyData;
+                    const days = getDaysInMonth(currentYear, currentMonth);
+                    monthlyDailyData = {};
+                    MESS_LIST.forEach(m => {
+                        const arr = Array.isArray(loaded[m]) ? loaded[m].map(v => Number(v) || 0) : [];
+                        monthlyDailyData[m] = Array.from({ length: days }, (_, i) => arr[i] ?? 0);
+                    });
+                } else {
+                    initEmptyMonthData();
+                }
+                setDbStatus('connected', 'Terhubung ke ARCO Cloud');
+            } catch (err) {
+                console.error(err);
+                initEmptyMonthData();
+                setDbStatus('error', 'Mode Lokal (Offline)');
+            }
+            renderDailyTable();
+        }
+
+        async function saveCurrentMonth() {
+            const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}`;
+            setDbStatus('saving', 'Menyimpan ke Cloud...');
+            try {
+                await setDoc(doc(db, "arco_laundry_rekap", docId), {
+                    year: currentYear,
+                    month: currentMonth + 1,
+                    monthName: MONTH_NAMES[currentMonth],
+                    updatedAt: new Date().toISOString(),
+                    dailyData: monthlyDailyData
+                });
+                setDbStatus('connected', 'Tersimpan di ARCO Cloud');
+                showToast('Berhasil!', `Timbangan mess ${MONTH_NAMES[currentMonth]} ${currentYear} tersimpan.`);
+            } catch (err) {
+                console.error(err);
+                setDbStatus('error', 'Gagal Menyimpan');
+                showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
+            }
+        }
+
+        function renderCharts(dayTotals, messTotals) {
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const labelsDaily = Array.from({ length: daysInMonth }, (_, i) => `Tgl ${i + 1}`);
+            const commonTooltip = {
+                backgroundColor: '#0f172a',
+                titleColor: '#f8fafc',
+                bodyColor: '#e2e8f0',
+                padding: 12,
+                cornerRadius: 10
+            };
+
+            const elD = document.getElementById('dailyChart');
+            if (elD) {
+                const ctxD = elD.getContext('2d');
+                if (dailyChart) dailyChart.destroy();
+                const gradD = ctxD.createLinearGradient(0, 0, 0, 260);
+                gradD.addColorStop(0, 'rgba(2, 132, 199, 0.35)');
+                gradD.addColorStop(1, 'rgba(2, 132, 199, 0.02)');
+                dailyChart = new Chart(ctxD, {
+                    type: 'line',
+                    data: {
+                        labels: labelsDaily,
+                        datasets: [
+                            {
+                                label: 'Total Harian (kg)',
+                                data: dayTotals,
+                                borderColor: '#0284c7',
+                                backgroundColor: gradD,
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: 2.5
+                            },
+                            {
+                                label: 'Target (800 kg)',
+                                data: Array(daysInMonth).fill(TARGET_PER_DAY),
+                                borderColor: '#e11d48',
+                                borderDash: [6, 6],
+                                borderWidth: 2,
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+                        }
+                    }
+                });
+            }
+
+            const weeklyTotals = [0, 0, 0, 0, 0];
+            dayTotals.forEach((v, idx) => {
+                const d = idx + 1;
+                if (d <= 7) weeklyTotals[0] += v;
+                else if (d <= 14) weeklyTotals[1] += v;
+                else if (d <= 21) weeklyTotals[2] += v;
+                else if (d <= 28) weeklyTotals[3] += v;
+                else weeklyTotals[4] += v;
+            });
+
+            const elW = document.getElementById('weeklyChart');
+            if (elW) {
+                const ctxW = elW.getContext('2d');
+                if (weeklyChart) weeklyChart.destroy();
+                weeklyChart = new Chart(ctxW, {
+                    type: 'bar',
+                    data: {
+                        labels: ['W1 (1–7)', 'W2 (8–14)', 'W3 (15–21)', 'W4 (22–28)', 'W5 (29–31)'],
+                        datasets: [{
+                            label: 'Total Mingguan (kg)',
+                            data: weeklyTotals,
+                            backgroundColor: ['#0284c7', '#2563eb', '#4f46e5', '#7c3aed', '#d97706'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            const elM = document.getElementById('messChart');
+            if (elM) {
+                const ctxM = elM.getContext('2d');
+                if (messChart) messChart.destroy();
+                messChart = new Chart(ctxM, {
+                    type: 'bar',
+                    data: {
+                        labels: MESS_LIST,
+                        datasets: [{
+                            label: 'Total per Mess (kg)',
+                            data: MESS_LIST.map(m => messTotals[m] || 0),
+                            backgroundColor: MESS_LIST.map(m => m === 'LINEN' ? '#d97706' : '#0ea5e9'),
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderDailyTable() {
+            const thead = document.getElementById('laundryTableHead');
+            const tbody = document.getElementById('laundryTableBody');
+            const tfoot = document.getElementById('laundryTableFoot');
+            const label = document.getElementById('tablePeriodLabel');
+            if (!thead || !tbody || !tfoot) return;
+
+            if (label) label.textContent = `(${MONTH_NAMES[currentMonth]} ${currentYear})`;
+
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const activeDays = getActiveDays();
+            const fullDayTotals = Array(daysInMonth).fill(0);
+            const messTotals = {};
+
+            MESS_LIST.forEach(m => {
+                if (!Array.isArray(monthlyDailyData[m]) || monthlyDailyData[m].length !== daysInMonth) {
+                    monthlyDailyData[m] = Array(daysInMonth).fill(0);
+                }
+                monthlyDailyData[m].forEach((val, idx) => {
+                    fullDayTotals[idx] += Number(val) || 0;
+                });
+            });
+
+            let hHtml = `<tr><th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[110px]">Mess</th>`;
+            activeDays.forEach(d => {
+                hHtml += `<th class="px-1.5 py-2.5 text-center border-r border-slate-200/70 min-w-[54px]">Tgl ${d}</th>`;
+            });
+            hHtml += `<th class="px-3 py-2.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[85px]">TOTAL (kg)</th></tr>`;
+            thead.innerHTML = hHtml;
+
+            tbody.innerHTML = '';
+            let grandTotal = 0;
+            let maxVal = -Infinity, maxMess = '-';
+            let minVal = Infinity, minMess = '-';
+
+            MESS_LIST.forEach(mess => {
+                const arr = monthlyDailyData[mess];
+                const rowTotal = activeDays.reduce((acc, d) => acc + (Number(arr[d - 1]) || 0), 0);
+                messTotals[mess] = rowTotal;
+                grandTotal += rowTotal;
+
+                if (rowTotal > maxVal) { maxVal = rowTotal; maxMess = mess; }
+                if (rowTotal < minVal) { minVal = rowTotal; minMess = mess; }
+
+                const badgeClass = mess === 'LINEN'
+                    ? 'bg-amber-100 text-amber-800 border-amber-300'
+                    : 'bg-sky-50 text-sky-700 border-sky-200';
+
+                let rowHtml = `<td class="sticky-col px-4 py-2 border-r border-slate-200">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-extrabold border ${badgeClass}">${mess}</span>
+                </td>`;
+
+                activeDays.forEach(d => {
+                    const val = Number(arr[d - 1]) || 0;
+                    const cellClass = val < TARGET_PER_DAY ? 'below-target font-bold' : 'meet-target font-semibold';
+                    rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60 ${cellClass}">
+                        <input type="number" min="0" step="0.1" value="${val}"
+                            onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
+                            class="table-input w-12 text-center rounded-md px-1 py-1 text-[11px] font-semibold" />
+                    </td>`;
+                });
+
+                rowHtml += `<td class="px-3 py-2 text-center font-extrabold bg-slate-50 text-slate-900">${rowTotal.toLocaleString('id-ID')}</td>`;
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition-colors';
+                tr.innerHTML = rowHtml;
+                tbody.appendChild(tr);
+            });
+
+            let belowTargetDays = 0;
+            let fHtml = `<tr><td class="sticky-col px-4 py-2.5 text-slate-900 border-r border-slate-300">TOTAL (kg)</td>`;
+            activeDays.forEach(d => {
+                const dt = fullDayTotals[d - 1] || 0;
+                if (dt < TARGET_PER_DAY) belowTargetDays++;
+                const cls = dt < TARGET_PER_DAY ? 'below-target font-extrabold' : 'meet-target font-extrabold';
+                fHtml += `<td class="px-1.5 py-2.5 text-center border-r border-slate-200 ${cls}">${dt.toLocaleString('id-ID')}</td>`;
+            });
+            fHtml += `<td class="px-3 py-2.5 text-center bg-slate-200 text-slate-900">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
+            tfoot.innerHTML = fHtml;
+
+            const avgDay = activeDays.length ? grandTotal / activeDays.length : 0;
+            document.getElementById('kpiTotal').textContent = `${grandTotal.toLocaleString('id-ID')} kg`;
+            document.getElementById('kpiMax').textContent = `${(maxVal === -Infinity ? 0 : maxVal).toLocaleString('id-ID')} kg`;
+            document.getElementById('kpiMaxMess').textContent = `Tertinggi: ${maxMess}`;
+            document.getElementById('kpiMin').textContent = `${(minVal === Infinity ? 0 : minVal).toLocaleString('id-ID')} kg`;
+            document.getElementById('kpiMinMess').textContent = `Terendah: ${minMess}`;
+            document.getElementById('kpiBelowTarget').textContent = `${belowTargetDays} hari`;
+            document.getElementById('kpiAvg').textContent = `Rata-rata: ${avgDay.toFixed(1)} kg/hari`;
+
+            renderCharts(fullDayTotals, messTotals);
+        }
+
+        function renderPersonalCharts(currentMonthTotalQty) {
+            const pYearLabel = document.getElementById('personalChartYearLabel');
+            if (pYearLabel) pYearLabel.textContent = currentYear;
+
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const labelsDaily = Array.from({ length: daysInMonth }, (_, i) => `Tgl ${i + 1}`);
+
+            // Jika belum ada data harian khusus pribadi, distribusikan rata dari total bulan aktif
+            let dailySeries = personalDailyTotals.length === daysInMonth
+                ? personalDailyTotals
+                : Array.from({ length: daysInMonth }, () =>
+                    currentMonthTotalQty > 0 ? Math.max(1, Math.round(currentMonthTotalQty / daysInMonth)) : 0
+                );
+
+            const weeklySeries = [0, 0, 0, 0, 0];
+            dailySeries.forEach((v, idx) => {
+                const d = idx + 1;
+                if (d <= 7) weeklySeries[0] += v;
+                else if (d <= 14) weeklySeries[1] += v;
+                else if (d <= 21) weeklySeries[2] += v;
+                else if (d <= 28) weeklySeries[3] += v;
+                else weeklySeries[4] += v;
+            });
+
+            // Pastikan bulan aktif pada grafik tahunan mencerminkan total qty terbaru
+            personalMonthlyTrend[currentMonth] = currentMonthTotalQty;
+
+            const commonTooltip = {
+                backgroundColor: '#0f172a',
+                titleColor: '#f8fafc',
+                bodyColor: '#e2e8f0',
+                padding: 12,
+                cornerRadius: 10
+            };
+
+            // 1. Personal Daily Chart
+            const elPD = document.getElementById('personalDailyChart');
+            if (elPD) {
+                const ctxPD = elPD.getContext('2d');
+                if (personalDailyChart) personalDailyChart.destroy();
+                const gradPD = ctxPD.createLinearGradient(0, 0, 0, 240);
+                gradPD.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+                gradPD.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
+                personalDailyChart = new Chart(ctxPD, {
+                    type: 'line',
+                    data: {
+                        labels: labelsDaily,
+                        datasets: [{
+                            label: 'Qty Harian (pcs)',
+                            data: dailySeries,
+                            borderColor: '#059669',
+                            backgroundColor: gradPD,
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 2.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Personal Weekly Chart
+            const elPW = document.getElementById('personalWeeklyChart');
+            if (elPW) {
+                const ctxPW = elPW.getContext('2d');
+                if (personalWeeklyChart) personalWeeklyChart.destroy();
+                personalWeeklyChart = new Chart(ctxPW, {
+                    type: 'bar',
+                    data: {
+                        labels: ['W1 (1–7)', 'W2 (8–14)', 'W3 (15–21)', 'W4 (22–28)', 'W5 (29–31)'],
+                        datasets: [{
+                            label: 'Qty Mingguan (pcs)',
+                            data: weeklySeries,
+                            backgroundColor: ['#10b981', '#14b8a6', '#0d9488', '#0f766e', '#047857'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            // 3. Personal Monthly Chart
+            const elPM = document.getElementById('personalMonthlyChart');
+            if (elPM) {
+                const ctxPM = elPM.getContext('2d');
+                if (personalMonthlyChart) personalMonthlyChart.destroy();
+                const gradPM = ctxPM.createLinearGradient(0, 0, 0, 260);
+                gradPM.addColorStop(0, 'rgba(6, 182, 212, 0.35)');
+                gradPM.addColorStop(1, 'rgba(6, 182, 212, 0.02)');
+                personalMonthlyChart = new Chart(ctxPM, {
+                    type: 'line',
+                    data: {
+                        labels: MONTH_NAMES.map(m => m.slice(0, 3)),
+                        datasets: [{
+                            label: 'Total Bulanan (pcs)',
+                            data: personalMonthlyTrend,
+                            borderColor: '#0891b2',
+                            backgroundColor: gradPM,
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        async function loadPersonalFromFirebase() {
+            const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}_personal`;
+            try {
+                const snap = await getDoc(doc(db, "arco_laundry_rekap", docId));
+                if (snap.exists() && snap.data().personalDaily) {
+                    personalDailyData = snap.data().personalDaily;
+                } else {
+                    initEmptyPersonalData();
+                }
+            } catch (err) {
+                console.error(err);
+                initEmptyPersonalData();
+            }
+            renderPersonalTable();
+        }
+
+        async function savePersonalData() {
+            const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}_personal`;
+            setDbStatus('saving', 'Menyimpan Cucian Pribadi...');
+            try {
+                await setDoc(doc(db, "arco_laundry_rekap", docId), {
+                    year: currentYear,
+                    month: currentMonth + 1,
+                    monthName: MONTH_NAMES[currentMonth],
+                    updatedAt: new Date().toISOString(),
+                    personalDaily: personalDailyData
+                });
+                setDbStatus('connected', 'Tersimpan di ARCO Cloud');
+                showToast('Berhasil!', `Cucian pribadi harian Mess C1–C4 (${MONTH_NAMES[currentMonth]} ${currentYear}) tersimpan.`);
+            } catch (err) {
+                console.error(err);
+                setDbStatus('error', 'Gagal Menyimpan');
+                showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
+            }
+        }
+
+        function renderPersonalTable() {
+            const thead = document.getElementById('personalTableHead');
+            const tbody = document.getElementById('personalTableBody');
+            const tfoot = document.getElementById('personalTableFoot');
+            if (!thead || !tbody || !tfoot) return;
+
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const activeDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+            if (!personalDailyData || !personalDailyData.C1) {
+                initEmptyPersonalData();
+            }
+
+            // Header per tanggal 1 s/d akhir bulan
+            let hHtml = `<tr>
+                <th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[140px]">Mess / Item</th>`;
+            activeDays.forEach(d => {
+                hHtml += `<th class="px-1.5 py-2.5 text-center border-r border-slate-200/70 min-w-[54px]">Tgl ${d}</th>`;
+            });
+            hHtml += `<th class="px-3 py-2.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[80px]">TOTAL (pcs)</th>
+                      <th class="px-3 py-2.5 text-center bg-emerald-100 text-emerald-900 font-extrabold min-w-[90px]">EST. (kg)</th></tr>`;
+            thead.innerHTML = hHtml;
+
+            tbody.innerHTML = '';
+            let sumCelana = 0, sumKemeja = 0, sumKaos = 0;
+            const dayTotals = Array(daysInMonth).fill(0);
+
+            const itemsConfig = [
+                { key: 'celana', label: 'Celana Kerja', color: 'text-sky-700' },
+                { key: 'kemeja', label: 'Kemeja Kerja', color: 'text-indigo-700' },
+                { key: 'kaos', label: 'Kaos Mekanik', color: 'text-amber-700' }
+            ];
+
+            PERSONAL_MESS_LIST.forEach(mess => {
+                const mData = personalDailyData[mess] || {
+                    celana: Array(daysInMonth).fill(0),
+                    kemeja: Array(daysInMonth).fill(0),
+                    kaos: Array(daysInMonth).fill(0)
+                };
+
+                itemsConfig.forEach((item, idx) => {
+                    const arr = mData[item.key] || Array(daysInMonth).fill(0);
+                    let rowSum = 0;
+
+                    let rowHtml = `<td class="sticky-col px-3 py-1.5 border-r border-slate-200">
+                        <div class="flex items-center gap-2">
+                            ${idx === 0
+                                ? `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[10px] font-extrabold border bg-emerald-50 text-emerald-700 border-emerald-200">${mess}</span>`
+                                : `<span class="inline-block w-[32px]"></span>`
+                            }
+                            <span class="text-[11px] font-semibold ${item.color}">${item.label}</span>
+                        </div>
+                    </td>`;
+
+                    activeDays.forEach(d => {
+                        const val = Number(arr[d - 1] || 0);
+                        rowSum += val;
+                        dayTotals[d - 1] += val;
+                        if (item.key === 'celana') sumCelana += val;
+                        else if (item.key === 'kemeja') sumKemeja += val;
+                        else if (item.key === 'kaos') sumKaos += val;
+
+                        rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
+                            <input type="number" min="0" step="1" value="${val}"
+                                onchange="window.appActions.updatePersonalDailyValue('${mess}', '${item.key}', ${d - 1}, this.value)"
+                                class="table-input w-11 text-center rounded-md px-1 py-1 text-[11px] font-medium" />
+                        </td>`;
+                    });
+
+                    const rowKg = rowSum * PERSONAL_WEIGHT_PER_PCS;
+                    rowHtml += `<td class="px-3 py-1.5 text-center font-bold bg-slate-50 text-slate-900">${rowSum.toLocaleString('id-ID')}</td>
+                                <td class="px-3 py-1.5 text-center font-bold bg-emerald-50/70 text-emerald-700">${rowKg.toFixed(1)}</td>`;
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/80 transition-colors';
+                    tr.innerHTML = rowHtml;
+                    tbody.appendChild(tr);
+                });
+            });
+
+            const grandQty = sumCelana + sumKemeja + sumKaos;
+            const grandKg = grandQty * PERSONAL_WEIGHT_PER_PCS;
+
+            // Footer Total Harian
+            let fHtml = `<tr><td class="sticky-col px-4 py-2.5 text-slate-900 border-r border-slate-300">TOTAL (pcs)</td>`;
+            dayTotals.forEach(dt => {
+                fHtml += `<td class="px-1.5 py-2.5 text-center border-r border-slate-200 text-emerald-700">${dt.toLocaleString('id-ID')}</td>`;
+            });
+            fHtml += `<td class="px-3 py-2.5 text-center bg-slate-200 text-slate-900">${grandQty.toLocaleString('id-ID')}</td>
+                      <td class="px-3 py-2.5 text-center bg-emerald-200 text-emerald-900">${grandKg.toFixed(1)}</td></tr>`;
+            tfoot.innerHTML = fHtml;
+
+            document.getElementById('pKpiCelana').textContent = `${sumCelana.toLocaleString('id-ID')} pcs`;
+            document.getElementById('pKpiCelanaKg').textContent = `${(sumCelana * PERSONAL_WEIGHT_PER_PCS).toFixed(1)} kg`;
+            document.getElementById('pKpiKemeja').textContent = `${sumKemeja.toLocaleString('id-ID')} pcs`;
+            document.getElementById('pKpiKemejaKg').textContent = `${(sumKemeja * PERSONAL_WEIGHT_PER_PCS).toFixed(1)} kg`;
+            document.getElementById('pKpiKaos').textContent = `${sumKaos.toLocaleString('id-ID')} pcs`;
+            document.getElementById('pKpiKaosKg').textContent = `${(sumKaos * PERSONAL_WEIGHT_PER_PCS).toFixed(1)} kg`;
+            document.getElementById('pKpiTotalQty').textContent = `${grandQty.toLocaleString('id-ID')} pcs`;
+            document.getElementById('pKpiTotalKg').textContent = `Estimasi: ${grandKg.toFixed(1)} kg`;
+
+            // Update data kurva harian dari input nyata per tanggal
+            personalDailyTotals = dayTotals;
+            renderPersonalCharts(grandQty);
+        }
+
+        function renderAll() {
+            renderDailyTable();
+            renderPersonalTable();
+        }
+
+        window.appActions = {
+            toggleSidebar: () => {
+                const sb = document.getElementById('appSidebar');
+                if (sb) sb.classList.toggle('hidden');
+            },
+            switchSection: (section) => {
+                const mainSec = document.getElementById('sectionLaundryMain');
+                const persSec = document.getElementById('sectionPersonalC');
+                const weekGroup = document.getElementById('weekFilterGroup');
+                const navMain = document.getElementById('navMainLaundry');
+                const navPers = document.getElementById('navPersonalC');
+
+                if (section === 'personal') {
+                    mainSec.classList.add('hidden');
+                    persSec.classList.remove('hidden');
+                    if (weekGroup) weekGroup.classList.add('hidden');
+                    navPers.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-md shadow-emerald-500/20';
+                    navMain.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+                    renderPersonalTable();
+                } else {
+                    persSec.classList.add('hidden');
+                    mainSec.classList.remove('hidden');
+                    if (weekGroup) weekGroup.classList.remove('hidden');
+                    navMain.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-sky-600 text-white shadow-md shadow-sky-500/20';
+                    navPers.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+                    renderDailyTable();
+                }
+            },
+            updatePersonalDailyValue: (mess, field, dayIdx, val) => {
+                const days = getDaysInMonth(currentYear, currentMonth);
+                if (!personalDailyData[mess]) {
+                    personalDailyData[mess] = {
+                        celana: Array(days).fill(0),
+                        kemeja: Array(days).fill(0),
+                        kaos: Array(days).fill(0)
+                    };
+                }
+                personalDailyData[mess][field][dayIdx] = Math.max(0, Number(val) || 0);
+                renderPersonalTable();
+            },
+            changePeriod: async () => {
+                currentMonth = Number(document.getElementById('monthSelect').value);
+                currentYear = Number(document.getElementById('yearSelect').value);
+                await loadMonthFromFirebase();
+                await loadPersonalFromFirebase();
+            },
+            setWeekFilter: (w) => {
+                selectedWeekFilter = w;
+                document.querySelectorAll('.week-btn').forEach(btn => {
+                    if (btn.dataset.week === w) {
+                        btn.className = 'week-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition';
+                    } else {
+                        btn.className = 'week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                    }
+                });
+                renderDailyTable();
+            },
+            updateDailyValue: (mess, dayIdx, val) => {
+                if (!monthlyDailyData[mess]) {
+                    monthlyDailyData[mess] = Array(getDaysInMonth(currentYear, currentMonth)).fill(0);
+                }
+                monthlyDailyData[mess][dayIdx] = Math.max(0, Number(val) || 0);
+                renderDailyTable();
+            },
+            fillDemoData: () => {
+                const days = getDaysInMonth(currentYear, currentMonth);
+                MESS_LIST.forEach(m => {
+                    monthlyDailyData[m] = Array.from({ length: days }, () =>
+                        m === 'LINEN'
+                            ? Math.floor(Math.random() * 400) + 600
+                            : Math.floor(Math.random() * 550) + 550
+                    );
+                });
+                PERSONAL_MESS_LIST.forEach(m => {
+                    personalDailyData[m] = {
+                        celana: Array.from({ length: days }, () => Math.floor(Math.random() * 5) + 1),
+                        kemeja: Array.from({ length: days }, () => Math.floor(Math.random() * 5) + 1),
+                        kaos: Array.from({ length: days }, () => Math.floor(Math.random() * 6) + 2)
+                    };
+                });
+                personalMonthlyTrend = Array.from({ length: 12 }, () => Math.floor(Math.random() * 180) + 120);
+                renderAll();
+                showToast('Contoh Data Terisi', 'Data simulasi Timbangan Mess (termasuk LINEN) & Cucian Pribadi Harian siap dilihat.');
+            },
+            saveCurrentMonth,
+            savePersonalData
+        };
+
+        // Inisialisasi
+        populatePeriodSelectors();
+        initEmptyPersonalData();
+        loadMonthFromFirebase();
+        loadPersonalFromFirebase();
+    </script>
+</body>
+</html>
