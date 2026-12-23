@@ -33,10 +33,10 @@
             color: #0f172a;
         }
         .glass-card {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(226, 232, 240, 0.9);
-            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
         }
         .table-input {
             background: transparent;
@@ -90,6 +90,42 @@
             -webkit-appearance: none;
             margin: 0;
         }
+        /* Navigasi Sidebar Auto-Hide Elegan & 3D */
+        .sidebar-3d {
+            position: fixed;
+            top: 84px;
+            left: 16px;
+            z-index: 40;
+            width: 260px;
+            transform: translateX(calc(-100% - 24px)) perspective(1000px) rotateY(14deg);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.38s ease;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+            backdrop-filter: blur(18px);
+            background: rgba(255, 255, 255, 0.92);
+        }
+        .sidebar-3d.open {
+            transform: translateX(0) perspective(1000px) rotateY(0deg);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sidebar-edge-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 14px;
+            height: 100vh;
+            z-index: 35;
+        }
+        .nav-btn-3d {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            transform: translateZ(0);
+        }
+        .nav-btn-3d:hover {
+            transform: translateY(-2px) translateX(2px);
+            box-shadow: 0 10px 20px -8px rgba(2, 132, 199, 0.35);
+        }
     </style>
 </head>
 <body class="antialiased pb-12">
@@ -110,7 +146,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <button id="btnToggleSidebar" onclick="window.appActions.toggleSidebar()" class="lg:hidden px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm flex items-center gap-1.5">
+                <button id="btnToggleSidebar" onclick="window.appActions.toggleSidebar()" class="px-3.5 py-2 rounded-xl bg-gradient-to-b from-white to-slate-50 hover:from-sky-50 hover:to-white text-slate-800 text-xs font-bold border border-slate-300 shadow-[0_4px_12px_-4px_rgba(15,23,42,0.12)] active:translate-y-0.5 transition flex items-center gap-2">
                     <i class="fa-solid fa-bars text-sky-600"></i> Menu
                 </button>
                 <div id="dbStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
@@ -127,28 +163,38 @@
         </div>
     </header>
 
-    <!-- Layout Utama dengan Sidebar -->
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 pt-6 flex flex-col lg:flex-row gap-6 items-start">
+    <!-- Area Pemicu Hover Tepi Kiri untuk Auto-Hide Sidebar -->
+    <div id="sidebarEdgeTrigger" class="sidebar-edge-trigger hidden lg:block" onmouseenter="window.appActions.openSidebar()"></div>
+    <!-- Backdrop Halus saat Sidebar Terbuka -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/15 backdrop-blur-[1px] z-30 hidden transition-opacity" onclick="window.appActions.closeSidebar()"></div>
 
-        <!-- Sidebar Navigasi -->
-        <aside id="appSidebar" class="hidden lg:block w-full lg:w-64 shrink-0 glass-card rounded-2xl p-4 lg:sticky lg:top-[88px] space-y-5 z-20">
+    <!-- Layout Utama dengan Sidebar Auto-Hide 3D -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 pt-6 flex flex-col gap-6 items-start">
+
+        <!-- Sidebar Navigasi Auto-Hide Elegan & 3D -->
+        <aside id="appSidebar" onmouseleave="window.appActions.scheduleCloseSidebar()" onmouseenter="window.appActions.cancelCloseSidebar()" class="sidebar-3d rounded-3xl p-4 space-y-5">
+            <div class="flex items-center justify-between px-2">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Navigasi Utama</p>
+                <button onclick="window.appActions.closeSidebar()" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition" title="Tutup Menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
             <div>
-                <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Navigasi Utama</p>
-                <nav class="space-y-1.5">
-                    <button id="navMainLaundry" onclick="window.appActions.switchSection('laundry')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-sky-600 text-white shadow-md shadow-sky-500/20">
+                <nav class="space-y-2">
+                    <button id="navMainLaundry" onclick="window.appActions.switchSection('laundry'); window.appActions.closeSidebar();" class="nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-lg shadow-sky-500/30">
                         <i class="fa-solid fa-scale-balanced w-4 text-center"></i>
                         <span>Timbangan Mess (All)</span>
                     </button>
-                    <button id="navPersonalC" onclick="window.appActions.switchSection('personal')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                    <button id="navPersonalC" onclick="window.appActions.switchSection('personal'); window.appActions.closeSidebar();" class="nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 bg-white/80 border border-slate-200/80 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200">
                         <i class="fa-solid fa-shirt w-4 text-center text-emerald-600"></i>
                         <span>Cucian Pribadi (C1–C4)</span>
                     </button>
                 </nav>
             </div>
 
-            <div class="border-t border-slate-200 pt-4">
-                <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Standar Operasional</p>
-                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2 text-[11px] text-slate-600">
+            <div class="border-t border-slate-200/80 pt-4">
+                <p class="px-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Standar Operasional</p>
+                <div class="bg-gradient-to-br from-slate-50 to-white rounded-2xl p-3 border border-slate-200/80 shadow-inner space-y-2 text-[11px] text-slate-600">
                     <div class="flex items-center justify-between">
                         <span>Target Harian</span>
                         <span class="font-bold text-rose-600">800 kg / hari</span>
@@ -158,8 +204,8 @@
                         <span class="font-bold text-emerald-700">0,5 kg / pcs</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span>Mess Pribadi</span>
-                        <span class="font-bold text-slate-800">C1, C2, C3, C4</span>
+                        <span>Cut-Off Mingguan</span>
+                        <span class="font-bold text-slate-800">Senin – Minggu</span>
                     </div>
                 </div>
             </div>
@@ -210,7 +256,7 @@
                         <div class="absolute right-3 top-3 w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
                             <i class="fa-solid fa-arrow-trend-up"></i>
                         </div>
-                        <p class="text-xs font-medium text-slate-500">Timbangan Terbanyak</p>
+                        <p class="text-xs font-medium text-slate-500">Timbangan Terbesar</p>
                         <h3 id="kpiMax" class="text-2xl font-display font-bold text-emerald-700 mt-1">0 kg</h3>
                         <p id="kpiMaxMess" class="text-[11px] text-slate-500 mt-1">-</p>
                     </div>
@@ -253,6 +299,25 @@
                             <tbody id="laundryTableBody" class="divide-y divide-slate-200 text-xs"></tbody>
                             <tfoot id="laundryTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-xs"></tfoot>
                         </table>
+                    </div>
+                </section>
+
+                <!-- Monitoring Average Timbangan Mingguan (Target Wajib 800 kg / hari) -->
+                <section class="glass-card rounded-2xl p-4 sm:p-5 bg-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye text-sky-600"></i>
+                                Average Timbangan per 1 Minggu (Wajib 800 kg)
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Rata-rata timbangan harian dalam setiap minggu dibandingkan dengan target wajib <strong>800 kg / hari</strong>.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                            <i class="fa-solid fa-flag-checkered"></i> Target Wajib: 800 kg/hari
+                        </span>
+                    </div>
+                    <div id="weeklyAvgGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <!-- Diisi otomatis oleh JavaScript -->
                     </div>
                 </section>
 
@@ -346,6 +411,27 @@
                             <p id="pKpiTotalKg" class="text-xs font-bold text-emerald-100 mt-0.5">Estimasi: 0.0 kg</p>
                         </div>
                     </div>
+                <!-- Rekap Mingguan Menyatu (C1-C4) - Cut-Off Senin s/d Minggu -->
+                <section class="glass-card rounded-2xl overflow-hidden bg-white">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-emerald-50/70 via-white to-teal-50/60">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                                Tabel Rekap Mingguan Terpadu (C1 – C4) &bull; Cut-Off Senin s/d Minggu
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Menyatu dalam satu tabel lengkap per item pakaian (Celana, Kemeja, Kaos), total pcs, dan estimasi berat <strong>0,5 kg / pcs</strong>.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <i class="fa-solid fa-calendar-week"></i> Cut-Off: Senin – Minggu
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead id="personalWeeklyMessHead" class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200"></thead>
+                            <tbody id="personalWeeklyMessBody" class="divide-y divide-slate-200"></tbody>
+                            <tfoot id="personalWeeklyMessFoot" class="bg-emerald-50/90 font-bold border-t-2 border-emerald-300 text-slate-900"></tfoot>
+                        </table>
+                    </div>
                 </section>
 
                 <!-- Tabel Cucian Pribadi -->
@@ -371,19 +457,19 @@
                     </div>
                 </section>
 
-                <!-- Grid Kurva Cucian Pribadi (Terpisah dari Timbangan Mess) -->
+                <!-- Grid Kurva Cucian Pribadi: Daily & Weekly -->
                 <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
                     <!-- Kurva Daily Cucian Pribadi -->
                     <div class="glass-card rounded-2xl p-5 bg-white">
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
-                                    <i class="fa-solid fa-chart-area text-emerald-600"></i> Kurva Daily Cucian Pribadi (pcs)
+                                    <i class="fa-solid fa-chart-area text-emerald-600"></i> Kurva Daily Cucian Pribadi
                                 </h3>
-                                <p class="text-[11px] text-slate-500">Distribusi harian estimasi qty cucian pribadi (C1–C4)</p>
+                                <p class="text-[11px] text-slate-500">Distribusi harian (Senin s/d Minggu) total qty (pcs) &amp; estimasi berat (kg) C1–C4</p>
                             </div>
                         </div>
-                        <div class="h-64 relative">
+                        <div class="h-72 relative">
                             <canvas id="personalDailyChart"></canvas>
                         </div>
                     </div>
@@ -393,25 +479,27 @@
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
-                                    <i class="fa-solid fa-chart-column text-teal-600"></i> Kurva Weekly Cucian Pribadi (pcs)
+                                    <i class="fa-solid fa-chart-column text-teal-600"></i> Kurva Weekly Cucian Pribadi
                                 </h3>
-                                <p class="text-[11px] text-slate-500">Akumulasi mingguan W1–W5 khusus Mess C1–C4</p>
+                                <p class="text-[11px] text-slate-500">Akumulasi mingguan Cut-Off <strong>Senin s/d Minggu</strong> (pcs &amp; kg) khusus Mess C1–C4</p>
                             </div>
                         </div>
-                        <div class="h-64 relative">
+                        <div class="h-72 relative">
                             <canvas id="personalWeeklyChart"></canvas>
                         </div>
                     </div>
                 </section>
 
-                <!-- Kurva Monthly Cucian Pribadi (Tahunan) -->
+                <!-- Grid Kurva Cucian Pribadi: Monthly & Yearly -->
+                <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Kurva Monthly Cucian Pribadi (Jan - Des) -->
                 <section class="glass-card rounded-2xl p-5 bg-white">
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-chart-line text-cyan-600"></i> Kurva Monthly Cucian Pribadi (Jan – Des)
                             </h3>
-                            <p class="text-[11px] text-slate-500">Tren bulanan total qty (pcs) cucian pribadi sepanjang tahun <span id="personalChartYearLabel" class="font-bold text-slate-700">2026</span></p>
+                            <p class="text-[11px] text-slate-500">Tren bulanan total qty (pcs) &amp; estimasi kg sepanjang tahun <span id="personalChartYearLabel" class="font-bold text-slate-700">2026</span></p>
                         </div>
                     </div>
                     <div class="h-72 relative">
@@ -456,7 +544,9 @@
         const PERSONAL_MESS_LIST = ['C1','C2','C3','C4'];
         const PERSONAL_WEIGHT_PER_PCS = 0.5;
         const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const DAY_NAMES = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
         const TARGET_PER_DAY = 800;
+        const YEAR_LIST = [2024, 2025, 2026, 2027, 2028];
 
         let currentYear = 2026;
         let currentMonth = new Date().getMonth();
@@ -465,6 +555,7 @@
         let personalDailyData = {}; // Struktur: { 'C1': { celana: [...], kemeja: [...], kaos: [...] }, ... }
         let personalDailyTotals = []; // Untuk kurva daily & weekly cucian pribadi
         let personalMonthlyTrend = Array(12).fill(0); // Untuk kurva monthly cucian pribadi
+        let sidebarCloseTimer = null;
 
         let dailyChart = null;
         let weeklyChart = null;
@@ -472,9 +563,6 @@
         let personalDailyChart = null;
         let personalWeeklyChart = null;
         let personalMonthlyChart = null;
-
-        // Menyimpan posisi fokus terakhir agar saat tabel dirender ulang setelah tekan Enter, fokus pindah ke baris bawahnya di tanggal yang sama
-        let pendingFocus = null;
 
         function getDaysInMonth(year, monthIdx) {
             return new Date(year, monthIdx + 1, 0).getDate();
@@ -556,7 +644,7 @@
                 });
             }
             if (yearSel && yearSel.options.length === 0) {
-                [2024, 2025, 2026, 2027, 2028].forEach(y => {
+                YEAR_LIST.forEach(y => {
                     const opt = document.createElement('option');
                     opt.value = String(y);
                     opt.textContent = String(y);
@@ -611,36 +699,119 @@
             }
         }
 
-        // Helper untuk memindahkan fokus ke baris bawah pada tanggal yang sama (seperti Excel)
-        function applyPendingFocus(tableType) {
-            if (!pendingFocus || pendingFocus.table !== tableType) return;
-            const selector = `input[data-table="${tableType}"][data-row="${pendingFocus.row}"][data-day="${pendingFocus.day}"]`;
-            const targetInput = document.querySelector(selector);
-            if (targetInput) {
-                targetInput.focus();
-                targetInput.select();
-            }
-            pendingFocus = null;
+        function renderWeeklyAverages(dayTotals) {
+            const container = document.getElementById('weeklyAvgGrid');
+            if (!container) return;
+
+            const daysInMonth = dayTotals.length;
+            const weeks = [
+                { key: '1', label: 'W1', range: 'Tgl 1–7', start: 0, end: Math.min(7, daysInMonth) },
+                { key: '2', label: 'W2', range: 'Tgl 8–14', start: 7, end: Math.min(14, daysInMonth) },
+                { key: '3', label: 'W3', range: 'Tgl 15–21', start: 14, end: Math.min(21, daysInMonth) },
+                { key: '4', label: 'W4', range: 'Tgl 22–28', start: 21, end: Math.min(28, daysInMonth) },
+                { key: '5', label: 'W5', range: daysInMonth > 28 ? `Tgl 29–${daysInMonth}` : 'N/A', start: 28, end: daysInMonth }
+            ];
+
+            container.innerHTML = weeks.map(w => {
+                const slice = dayTotals.slice(w.start, w.end);
+                const dayCount = slice.length;
+                const total = slice.reduce((acc, v) => acc + (Number(v) || 0), 0);
+                const avg = dayCount > 0 ? total / dayCount : 0;
+                const isMeet = dayCount > 0 && avg >= TARGET_PER_DAY;
+                const pct = Math.min(100, (avg / TARGET_PER_DAY) * 100);
+                const diff = avg - TARGET_PER_DAY;
+                const isSelected = selectedWeekFilter === w.key;
+
+                const borderClass = isSelected
+                    ? 'ring-2 ring-sky-500 border-sky-400 bg-sky-50/40'
+                    : isMeet
+                        ? 'border-emerald-200 bg-emerald-50/40'
+                        : 'border-rose-200 bg-rose-50/40';
+
+                const badgeClass = isMeet
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-100 text-rose-700 border-rose-200';
+
+                const barClass = isMeet ? 'bg-emerald-500' : 'bg-rose-500';
+                const statusText = dayCount === 0
+                    ? 'Tidak Ada Hari'
+                    : isMeet
+                        ? 'Tercapai'
+                        : 'Di Bawah Target';
+
+                const diffText = dayCount === 0
+                    ? '-'
+                    : diff >= 0
+                        ? `+${diff.toFixed(1)} kg`
+                        : `${diff.toFixed(1)} kg`;
+
+                return `
+                    <div class="rounded-xl p-3.5 border ${borderClass} transition-all flex flex-col justify-between gap-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-extrabold text-slate-900">${w.label} <span class="font-medium text-slate-500">(${w.range})</span></div>
+                                <div class="text-[10px] text-slate-500 mt-0.5">${dayCount} hari • Total ${total.toLocaleString('id-ID')} kg</div>
+                            </div>
+                            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">
+                                ${statusText}
+                            </span>
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <span class="text-lg font-display font-extrabold ${isMeet ? 'text-emerald-700' : 'text-rose-600'}">
+                                    ${avg.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <span class="text-[11px] font-semibold text-slate-500">kg/hr</span>
+                                </span>
+                                <span class="text-[10px] font-bold ${isMeet ? 'text-emerald-600' : 'text-rose-600'}">${diffText}</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden mt-2">
+                                <div class="h-full rounded-full ${barClass} transition-all duration-300" style="width: ${pct.toFixed(1)}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 mt-1">
+                                <span>Target: 800 kg</span>
+                                <span class="font-semibold text-slate-700">${pct.toFixed(0)}%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderCharts(dayTotals, messTotals) {
             const daysInMonth = getDaysInMonth(currentYear, currentMonth);
             const labelsDaily = Array.from({ length: daysInMonth }, (_, i) => `Tgl ${i + 1}`);
             const commonTooltip = {
-                backgroundColor: '#0f172a',
+                backgroundColor: 'rgba(15, 23, 42, 0.94)',
                 titleColor: '#f8fafc',
                 bodyColor: '#e2e8f0',
-                padding: 12,
-                cornerRadius: 10
+                padding: 14,
+                cornerRadius: 12,
+                borderColor: 'rgba(148, 163, 184, 0.25)',
+                borderWidth: 1,
+                titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
+                bodyFont: { family: 'Inter', size: 11 }
+            };
+            const commonLegend = {
+                position: 'top',
+                align: 'end',
+                labels: {
+                    usePointStyle: true,
+                    pointStyle: 'circle',
+                    boxWidth: 8,
+                    boxHeight: 8,
+                    padding: 14,
+                    color: '#334155',
+                    font: { family: 'Inter', size: 11, weight: '600' }
+                }
             };
 
             const elD = document.getElementById('dailyChart');
             if (elD) {
                 const ctxD = elD.getContext('2d');
                 if (dailyChart) dailyChart.destroy();
-                const gradD = ctxD.createLinearGradient(0, 0, 0, 260);
-                gradD.addColorStop(0, 'rgba(2, 132, 199, 0.35)');
-                gradD.addColorStop(1, 'rgba(2, 132, 199, 0.02)');
+                const gradD = ctxD.createLinearGradient(0, 0, 0, 280);
+                gradD.addColorStop(0, 'rgba(2, 132, 199, 0.42)');
+                gradD.addColorStop(0.6, 'rgba(56, 189, 248, 0.12)');
+                gradD.addColorStop(1, 'rgba(255, 255, 255, 0)');
                 dailyChart = new Chart(ctxD, {
                     type: 'line',
                     data: {
@@ -651,17 +822,21 @@
                                 data: dayTotals,
                                 borderColor: '#0284c7',
                                 backgroundColor: gradD,
-                                borderWidth: 2.5,
+                                borderWidth: 3,
                                 fill: true,
-                                tension: 0.35,
-                                pointRadius: 2.5
+                                tension: 0.4,
+                                pointRadius: 3.5,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#0284c7',
+                                pointBorderWidth: 2
                             },
                             {
-                                label: 'Target (800 kg)',
+                                label: 'Target Wajib (800 kg)',
                                 data: Array(daysInMonth).fill(TARGET_PER_DAY),
                                 borderColor: '#e11d48',
-                                borderDash: [6, 6],
-                                borderWidth: 2,
+                                borderDash: [7, 6],
+                                borderWidth: 2.2,
                                 pointRadius: 0,
                                 fill: false
                             }
@@ -670,10 +845,20 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { tooltip: commonTooltip },
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { tooltip: commonTooltip, legend: commonLegend },
                         scales: {
-                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                            x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: { color: 'rgba(203, 213, 225, 0.45)', borderDash: [4, 4] },
+                                ticks: { color: '#64748b', font: { size: 10, weight: '500' } }
+                            },
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: { color: '#475569', font: { size: 9, weight: '600' } }
+                            }
                         }
                     }
                 });
@@ -693,6 +878,18 @@
             if (elW) {
                 const ctxW = elW.getContext('2d');
                 if (weeklyChart) weeklyChart.destroy();
+                const barPalette = [
+                    ['#38bdf8', '#0284c7'],
+                    ['#60a5fa', '#2563eb'],
+                    ['#818cf8', '#4f46e5'],
+                    ['#a78bfa', '#7c3aed'],
+                    ['#fbbf24', '#d97706']
+                ].map(([top, bot]) => {
+                    const g = ctxW.createLinearGradient(0, 0, 0, 280);
+                    g.addColorStop(0, top);
+                    g.addColorStop(1, bot);
+                    return g;
+                });
                 weeklyChart = new Chart(ctxW, {
                     type: 'bar',
                     data: {
@@ -700,8 +897,10 @@
                         datasets: [{
                             label: 'Total Mingguan (kg)',
                             data: weeklyTotals,
-                            backgroundColor: ['#0284c7', '#2563eb', '#4f46e5', '#7c3aed', '#d97706'],
-                            borderRadius: 8
+                            backgroundColor: barPalette,
+                            borderRadius: 12,
+                            borderSkipped: false,
+                            maxBarThickness: 58
                         }]
                     },
                     options: {
@@ -709,8 +908,17 @@
                         maintainAspectRatio: false,
                         plugins: { tooltip: commonTooltip, legend: { display: false } },
                         scales: {
-                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: { color: 'rgba(203, 213, 225, 0.45)', borderDash: [4, 4] },
+                                ticks: { color: '#64748b', font: { size: 10, weight: '500' } }
+                            },
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: { color: '#334155', font: { size: 10, weight: '600' } }
+                            }
                         }
                     }
                 });
@@ -720,6 +928,12 @@
             if (elM) {
                 const ctxM = elM.getContext('2d');
                 if (messChart) messChart.destroy();
+                const gradMess = ctxM.createLinearGradient(0, 0, 0, 280);
+                gradMess.addColorStop(0, '#38bdf8');
+                gradMess.addColorStop(1, '#0284c7');
+                const gradLinen = ctxM.createLinearGradient(0, 0, 0, 280);
+                gradLinen.addColorStop(0, '#fbbf24');
+                gradLinen.addColorStop(1, '#d97706');
                 messChart = new Chart(ctxM, {
                     type: 'bar',
                     data: {
@@ -727,8 +941,9 @@
                         datasets: [{
                             label: 'Total per Mess (kg)',
                             data: MESS_LIST.map(m => messTotals[m] || 0),
-                            backgroundColor: MESS_LIST.map(m => m === 'LINEN' ? '#d97706' : '#0ea5e9'),
-                            borderRadius: 8
+                            backgroundColor: MESS_LIST.map(m => m === 'LINEN' ? gradLinen : gradMess),
+                            borderRadius: 10,
+                            borderSkipped: false
                         }]
                     },
                     options: {
@@ -736,8 +951,17 @@
                         maintainAspectRatio: false,
                         plugins: { tooltip: commonTooltip, legend: { display: false } },
                         scales: {
-                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: { color: 'rgba(203, 213, 225, 0.45)', borderDash: [4, 4] },
+                                ticks: { color: '#64748b', font: { size: 10, weight: '500' } }
+                            },
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: { color: '#334155', font: { size: 10, weight: '700' } }
+                            }
                         }
                     }
                 });
@@ -769,7 +993,12 @@
 
             let hHtml = `<tr><th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[110px]">Mess</th>`;
             activeDays.forEach(d => {
-                hHtml += `<th class="px-1.5 py-2.5 text-center border-r border-slate-200/70 min-w-[54px]">Tgl ${d}</th>`;
+                const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+                const isSunday = dayName === 'Min';
+                hHtml += `<th class="px-1.5 py-2 text-center border-r border-slate-200/70 min-w-[56px]">
+                    <div class="leading-tight">Tgl ${d}</div>
+                    <div class="text-[9px] font-semibold normal-case ${isSunday ? 'text-rose-600' : 'text-slate-500'}">${dayName}</div>
+                </th>`;
             });
             hHtml += `<th class="px-3 py-2.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[85px]">TOTAL (kg)</th></tr>`;
             thead.innerHTML = hHtml;
@@ -779,14 +1008,11 @@
             let maxVal = -Infinity, maxMess = '-';
             let minVal = Infinity, minMess = '-';
 
-            MESS_LIST.forEach((mess, rowIndex) => {
+            MESS_LIST.forEach(mess => {
                 const arr = monthlyDailyData[mess];
                 const rowTotal = activeDays.reduce((acc, d) => acc + (Number(arr[d - 1]) || 0), 0);
                 messTotals[mess] = rowTotal;
                 grandTotal += rowTotal;
-
-                if (rowTotal > maxVal) { maxVal = rowTotal; maxMess = mess; }
-                if (rowTotal < minVal) { minVal = rowTotal; minMess = mess; }
 
                 const badgeClass = mess === 'LINEN'
                     ? 'bg-amber-100 text-amber-800 border-amber-300'
@@ -798,12 +1024,10 @@
 
                 activeDays.forEach(d => {
                     const val = Number(arr[d - 1]) || 0;
-                    rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
+                    rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60 bg-white">
                         <input type="number" min="0" step="0.1" value="${val}"
-                            data-table="laundry" data-row="${rowIndex}" data-day="${d - 1}"
-                            onkeydown="window.appActions.handleTableKeyDown(event, 'laundry', ${rowIndex}, ${d - 1})"
                             onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
-                            class="table-input w-12 text-center rounded-md px-1 py-1 text-[11px] font-semibold" />
+                            class="table-input w-12 text-center rounded-md px-1 py-1 text-[11px] font-semibold text-slate-800" />
                     </td>`;
                 });
 
@@ -818,6 +1042,16 @@
             let fHtml = `<tr><td class="sticky-col px-4 py-2.5 text-slate-900 border-r border-slate-300">TOTAL (kg)</td>`;
             activeDays.forEach(d => {
                 const dt = fullDayTotals[d - 1] || 0;
+                if (dt > maxVal) {
+                    maxVal = dt;
+                    const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+                    maxMess = `Tanggal: ${dayName}, ${d} ${MONTH_NAMES[currentMonth]}`;
+                }
+                if (dt < minVal) {
+                    minVal = dt;
+                    const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+                    minMess = `Tanggal: ${dayName}, ${d} ${MONTH_NAMES[currentMonth]}`;
+                }
                 if (dt < TARGET_PER_DAY) belowTargetDays++;
                 const cls = dt < TARGET_PER_DAY ? 'below-target font-extrabold' : 'meet-target font-extrabold';
                 fHtml += `<td class="px-1.5 py-2.5 text-center border-r border-slate-200 ${cls}">${dt.toLocaleString('id-ID')}</td>`;
@@ -828,14 +1062,147 @@
             const avgDay = activeDays.length ? grandTotal / activeDays.length : 0;
             document.getElementById('kpiTotal').textContent = `${grandTotal.toLocaleString('id-ID')} kg`;
             document.getElementById('kpiMax').textContent = `${(maxVal === -Infinity ? 0 : maxVal).toLocaleString('id-ID')} kg`;
-            document.getElementById('kpiMaxMess').textContent = `Tertinggi: ${maxMess}`;
+            document.getElementById('kpiMaxMess').textContent = maxMess;
             document.getElementById('kpiMin').textContent = `${(minVal === Infinity ? 0 : minVal).toLocaleString('id-ID')} kg`;
-            document.getElementById('kpiMinMess').textContent = `Terendah: ${minMess}`;
+            document.getElementById('kpiMinMess').textContent = minMess;
             document.getElementById('kpiBelowTarget').textContent = `${belowTargetDays} hari`;
-            document.getElementById('kpiAvg').textContent = `Rata-rata: ${avgDay.toFixed(1)} kg/hari`;
+            const kpiAvgEl = document.getElementById('kpiAvg');
+            if (kpiAvgEl) {
+                kpiAvgEl.textContent = `Rata-rata: ${avgDay.toFixed(1)} kg/hari`;
+                kpiAvgEl.className = `text-[11px] font-bold mt-1 ${avgDay >= TARGET_PER_DAY ? 'text-emerald-600' : 'text-rose-600'}`;
+            }
 
+            renderWeeklyAverages(fullDayTotals);
             renderCharts(fullDayTotals, messTotals);
-            applyPendingFocus('laundry');
+        }
+
+        // ====== BAGIAN CUCIAN PRIBADI (C1-C4) ======
+        // Helper: Kelompokkan tanggal dalam bulan aktif berdasarkan cut-off Senin s/d Minggu
+        function getMonSunWeeks(year, monthIdx) {
+            const daysInMonth = getDaysInMonth(year, monthIdx);
+            const weeks = [];
+            let current = null;
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dow = new Date(year, monthIdx, d).getDay(); // 0=Min, 1=Sen, ..., 6=Sab
+                if (!current || dow === 1) {
+                    if (current) weeks.push(current);
+                    current = {
+                        key: `W${weeks.length + 1}`,
+                        start: d - 1, // 0-based index
+                        end: d,       // exclusive
+                        startDay: d,
+                        endDay: d
+                    };
+                } else {
+                    current.end = d;
+                    current.endDay = d;
+                }
+            }
+            if (current) weeks.push(current);
+
+            return weeks.map(w => ({
+                ...w,
+                range: w.startDay === w.endDay ? `Tgl ${w.startDay}` : `Tgl ${w.startDay}–${w.endDay}`
+            }));
+        }
+
+        function renderPersonalWeeklyMessSummary() {
+            const thead = document.getElementById('personalWeeklyMessHead');
+            const tbody = document.getElementById('personalWeeklyMessBody');
+            const tfoot = document.getElementById('personalWeeklyMessFoot');
+            if (!thead || !tbody || !tfoot) return;
+
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const weeks = getMonSunWeeks(currentYear, currentMonth);
+
+            let hHtml = `<tr>
+                <th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[140px]">Minggu (Sen–Min)</th>
+                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[70px]">Mess</th>
+                <th class="px-3 py-3 text-center border-r border-slate-200 text-sky-700 min-w-[100px]">Celana Kerja</th>
+                <th class="px-3 py-3 text-center border-r border-slate-200 text-indigo-700 min-w-[100px]">Kemeja Kerja</th>
+                <th class="px-3 py-3 text-center border-r border-slate-200 text-amber-700 min-w-[100px]">Kaos Mekanik</th>
+                <th class="px-3 py-3 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[105px]">Total (pcs)</th>
+                <th class="px-3 py-3 text-center bg-emerald-100 text-emerald-900 font-extrabold min-w-[115px]">Est. Berat (kg)</th>
+            </tr>`;
+            thead.innerHTML = hHtml;
+
+            tbody.innerHTML = '';
+            let grandCelana = 0, grandKemeja = 0, grandKaos = 0;
+
+            weeks.forEach(w => {
+                let weekCelana = 0, weekKemeja = 0, weekKaos = 0;
+
+                PERSONAL_MESS_LIST.forEach((mess, idx) => {
+                    const mData = personalDailyData[mess] || {
+                        celana: Array(daysInMonth).fill(0),
+                        kemeja: Array(daysInMonth).fill(0),
+                        kaos: Array(daysInMonth).fill(0)
+                    };
+
+                    const cSum = (mData.celana || []).slice(w.start, w.end).reduce((a, b) => a + (Number(b) || 0), 0);
+                    const kSum = (mData.kemeja || []).slice(w.start, w.end).reduce((a, b) => a + (Number(b) || 0), 0);
+                    const kaSum = (mData.kaos || []).slice(w.start, w.end).reduce((a, b) => a + (Number(b) || 0), 0);
+                    const rowQty = cSum + kSum + kaSum;
+                    const rowKg = rowQty * PERSONAL_WEIGHT_PER_PCS;
+
+                    weekCelana += cSum;
+                    weekKemeja += kSum;
+                    weekKaos += kaSum;
+                    grandCelana += cSum;
+                    grandKemeja += kSum;
+                    grandKaos += kaSum;
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-emerald-50/35 transition-colors';
+                    tr.innerHTML = `
+                        <td class="sticky-col px-4 py-2 border-r border-slate-200 whitespace-nowrap">
+                            ${idx === 0
+                                ? `<div class="font-extrabold text-slate-900">${w.key}</div><div class="text-[10px] text-slate-500">${w.range}</div>`
+                                : `<span class="text-[10px] text-slate-300">&nbsp;</span>`
+                            }
+                        </td>
+                        <td class="px-3 py-2 text-center border-r border-slate-200">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${mess}</span>
+                        </td>
+                        <td class="px-3 py-2 text-center border-r border-slate-200 font-semibold text-sky-700">${cSum.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-3 py-2 text-center border-r border-slate-200 font-semibold text-indigo-700">${kSum.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-3 py-2 text-center border-r border-slate-200 font-semibold text-amber-700">${kaSum.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-3 py-2 text-center font-bold bg-slate-50 text-slate-900">${rowQty.toLocaleString('id-ID')} pcs</td>
+                        <td class="px-3 py-2 text-center font-extrabold bg-emerald-50/60 text-emerald-700">${rowKg.toFixed(1)} kg</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                const weekQty = weekCelana + weekKemeja + weekKaos;
+                const weekKg = weekQty * PERSONAL_WEIGHT_PER_PCS;
+                const subTr = document.createElement('tr');
+                subTr.className = 'bg-slate-100/90 font-bold border-b-2 border-slate-200';
+                subTr.innerHTML = `
+                    <td class="sticky-col px-4 py-2 border-r border-slate-200 text-slate-700">Subtotal ${w.key}</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-[10px] text-slate-500">C1–C4</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-sky-800">${weekCelana.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-indigo-800">${weekKemeja.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-amber-800">${weekKaos.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-2 text-center bg-slate-200/80 text-slate-900">${weekQty.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-2 text-center bg-emerald-100/80 text-emerald-900">${weekKg.toFixed(1)} kg</td>
+                `;
+                tbody.appendChild(subTr);
+            });
+
+            const grandQty = grandCelana + grandKemeja + grandKaos;
+            const grandKg = grandQty * PERSONAL_WEIGHT_PER_PCS;
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="sticky-col px-4 py-3 border-r border-emerald-300 text-emerald-950 font-extrabold">GRAND TOTAL</td>
+                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-[11px] text-emerald-800">ALL</td>
+                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-sky-900">${grandCelana.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-indigo-900">${grandKemeja.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-3 text-center border-r border-emerald-200 text-amber-900">${grandKaos.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-3 text-center bg-slate-200 text-slate-950">${grandQty.toLocaleString('id-ID')} pcs</td>
+                    <td class="px-3 py-3 text-center bg-emerald-200 text-emerald-950">${grandKg.toFixed(1)} kg</td>
+                </tr>
+            `;
         }
 
         function renderPersonalCharts(currentMonthTotalQty) {
@@ -843,129 +1210,245 @@
             if (pYearLabel) pYearLabel.textContent = currentYear;
 
             const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-            const labelsDaily = Array.from({ length: daysInMonth }, (_, i) => `Tgl ${i + 1}`);
+            const labelsDaily = Array.from({ length: daysInMonth }, (_, i) => {
+                const d = i + 1;
+                const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+                return `${dayName} ${d}`;
+            });
 
-            // Jika belum ada data harian khusus pribadi, distribusikan rata dari total bulan aktif
-            let dailySeries = personalDailyTotals.length === daysInMonth
+            // Data harian (pcs & kg)
+            const dailySeriesQty = personalDailyTotals.length === daysInMonth
                 ? personalDailyTotals
                 : Array.from({ length: daysInMonth }, () =>
                     currentMonthTotalQty > 0 ? Math.max(1, Math.round(currentMonthTotalQty / daysInMonth)) : 0
                 );
+            const dailySeriesKg = dailySeriesQty.map(q => Number((q * PERSONAL_WEIGHT_PER_PCS).toFixed(1)));
 
-            const weeklySeries = [0, 0, 0, 0, 0];
-            dailySeries.forEach((v, idx) => {
-                const d = idx + 1;
-                if (d <= 7) weeklySeries[0] += v;
-                else if (d <= 14) weeklySeries[1] += v;
-                else if (d <= 21) weeklySeries[2] += v;
-                else if (d <= 28) weeklySeries[3] += v;
-                else weeklySeries[4] += v;
+            // Data mingguan cut-off Senin s/d Minggu (pcs & kg)
+            const monSunWeeks = getMonSunWeeks(currentYear, currentMonth);
+            const weeklyLabels = monSunWeeks.map(w => {
+                const sName = DAY_NAMES[new Date(currentYear, currentMonth, w.startDay).getDay()];
+                const eName = DAY_NAMES[new Date(currentYear, currentMonth, w.endDay).getDay()];
+                return `${w.key} (${sName} ${w.startDay}–${eName} ${w.endDay})`;
             });
+            const weeklySeriesQty = monSunWeeks.map(w =>
+                dailySeriesQty.slice(w.start, w.end).reduce((a, b) => a + (Number(b) || 0), 0)
+            );
+            const weeklySeriesKg = weeklySeriesQty.map(q => Number((q * PERSONAL_WEIGHT_PER_PCS).toFixed(1)));
 
-            // Pastikan bulan aktif pada grafik tahunan mencerminkan total qty terbaru
+            // Update bulan aktif pada tren bulanan
             personalMonthlyTrend[currentMonth] = currentMonthTotalQty;
+            const monthlySeriesKg = personalMonthlyTrend.map(q => Number((q * PERSONAL_WEIGHT_PER_PCS).toFixed(1)));
 
             const commonTooltip = {
-                backgroundColor: '#0f172a',
+                backgroundColor: 'rgba(15, 23, 42, 0.94)',
                 titleColor: '#f8fafc',
                 bodyColor: '#e2e8f0',
-                padding: 12,
-                cornerRadius: 10
+                padding: 14,
+                cornerRadius: 12,
+                borderColor: 'rgba(148, 163, 184, 0.25)',
+                borderWidth: 1,
+                titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
+                bodyFont: { family: 'Inter', size: 11 },
+                mode: 'index',
+                intersect: false
+            };
+            const commonLegend = {
+                position: 'top',
+                align: 'end',
+                labels: {
+                    usePointStyle: true,
+                    pointStyle: 'circle',
+                    boxWidth: 8,
+                    boxHeight: 8,
+                    padding: 14,
+                    color: '#334155',
+                    font: { family: 'Inter', size: 11, weight: '600' }
+                }
             };
 
-            // 1. Personal Daily Chart
+            // 1. Personal Daily Chart (Dual: pcs & kg dengan label Hari Sen–Min)
             const elPD = document.getElementById('personalDailyChart');
             if (elPD) {
                 const ctxPD = elPD.getContext('2d');
                 if (personalDailyChart) personalDailyChart.destroy();
-                const gradPD = ctxPD.createLinearGradient(0, 0, 0, 240);
-                gradPD.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
-                gradPD.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
+                const gradPD = ctxPD.createLinearGradient(0, 0, 0, 260);
+                gradPD.addColorStop(0, 'rgba(16, 185, 129, 0.45)');
+                gradPD.addColorStop(0.65, 'rgba(52, 211, 153, 0.12)');
+                gradPD.addColorStop(1, 'rgba(255, 255, 255, 0)');
                 personalDailyChart = new Chart(ctxPD, {
                     type: 'line',
                     data: {
                         labels: labelsDaily,
-                        datasets: [{
-                            label: 'Qty Harian (pcs)',
-                            data: dailySeries,
-                            borderColor: '#059669',
-                            backgroundColor: gradPD,
-                            borderWidth: 2.5,
-                            fill: true,
-                            tension: 0.35,
-                            pointRadius: 2.5
-                        }]
+                        datasets: [
+                            {
+                                label: 'Qty Harian (pcs)',
+                                data: dailySeriesQty,
+                                borderColor: '#059669',
+                                backgroundColor: gradPD,
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 3.8,
+                                pointHoverRadius: 6.5,
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#059669',
+                                pointBorderWidth: 2.2
+                            },
+                            {
+                                label: 'Estimasi Berat (kg)',
+                                data: dailySeriesKg,
+                                borderColor: '#0284c7',
+                                borderDash: [6, 5],
+                                borderWidth: 2.4,
+                                fill: false,
+                                tension: 0.4,
+                                pointRadius: 2.8,
+                                pointHoverRadius: 5.5,
+                                pointBackgroundColor: '#0284c7'
+                            }
+                        ]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        plugins: { tooltip: commonTooltip, legend: commonLegend },
                         scales: {
-                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                            x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: { color: 'rgba(203, 213, 225, 0.45)', borderDash: [4, 4] },
+                                ticks: { color: '#64748b', font: { size: 10, weight: '500' } }
+                            },
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: {
+                                    font: { size: 9, weight: '700' },
+                                    color: (ctx) => {
+                                        const lbl = ctx.tick && ctx.tick.label ? ctx.tick.label : '';
+                                        if (lbl.startsWith('Min')) return '#e11d48';
+                                        if (lbl.startsWith('Sen')) return '#059669';
+                                        return '#64748b';
+                                    }
+                                }
+                            }
                         }
                     }
                 });
             }
 
-            // 2. Personal Weekly Chart
+            // 2. Personal Weekly Chart (Cut-Off Senin s/d Minggu, Dual: pcs & kg)
             const elPW = document.getElementById('personalWeeklyChart');
             if (elPW) {
                 const ctxPW = elPW.getContext('2d');
                 if (personalWeeklyChart) personalWeeklyChart.destroy();
+                const gradQty = ctxPW.createLinearGradient(0, 0, 0, 260);
+                gradQty.addColorStop(0, '#34d399');
+                gradQty.addColorStop(1, '#047857');
+                const gradKg = ctxPW.createLinearGradient(0, 0, 0, 260);
+                gradKg.addColorStop(0, '#38bdf8');
+                gradKg.addColorStop(1, '#0369a1');
                 personalWeeklyChart = new Chart(ctxPW, {
                     type: 'bar',
                     data: {
-                        labels: ['W1 (1–7)', 'W2 (8–14)', 'W3 (15–21)', 'W4 (22–28)', 'W5 (29–31)'],
-                        datasets: [{
-                            label: 'Qty Mingguan (pcs)',
-                            data: weeklySeries,
-                            backgroundColor: ['#10b981', '#14b8a6', '#0d9488', '#0f766e', '#047857'],
-                            borderRadius: 8
-                        }]
+                        labels: weeklyLabels,
+                        datasets: [
+                            {
+                                label: 'Qty Mingguan (pcs)',
+                                data: weeklySeriesQty,
+                                backgroundColor: gradQty,
+                                borderRadius: 10,
+                                borderSkipped: false
+                            },
+                            {
+                                label: 'Estimasi Berat (kg)',
+                                data: weeklySeriesKg,
+                                backgroundColor: gradKg,
+                                borderRadius: 10,
+                                borderSkipped: false
+                            }
+                        ]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        plugins: { tooltip: commonTooltip, legend: commonLegend },
                         scales: {
-                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: { color: 'rgba(203, 213, 225, 0.45)', borderDash: [4, 4] },
+                                ticks: { color: '#64748b', font: { size: 10, weight: '500' } }
+                            },
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: { font: { size: 9, weight: '700' }, color: '#334155' }
+                            }
                         }
                     }
                 });
             }
 
-            // 3. Personal Monthly Chart
+            // 3. Personal Monthly Chart (Dual: pcs & kg)
             const elPM = document.getElementById('personalMonthlyChart');
             if (elPM) {
                 const ctxPM = elPM.getContext('2d');
                 if (personalMonthlyChart) personalMonthlyChart.destroy();
                 const gradPM = ctxPM.createLinearGradient(0, 0, 0, 260);
-                gradPM.addColorStop(0, 'rgba(6, 182, 212, 0.35)');
-                gradPM.addColorStop(1, 'rgba(6, 182, 212, 0.02)');
+                gradPM.addColorStop(0, 'rgba(6, 182, 212, 0.42)');
+                gradPM.addColorStop(0.65, 'rgba(34, 211, 238, 0.12)');
+                gradPM.addColorStop(1, 'rgba(255, 255, 255, 0)');
                 personalMonthlyChart = new Chart(ctxPM, {
                     type: 'line',
                     data: {
                         labels: MONTH_NAMES.map(m => m.slice(0, 3)),
-                        datasets: [{
-                            label: 'Total Bulanan (pcs)',
-                            data: personalMonthlyTrend,
-                            borderColor: '#0891b2',
-                            backgroundColor: gradPM,
-                            borderWidth: 2.5,
-                            fill: true,
-                            tension: 0.35,
-                            pointRadius: 3
-                        }]
+                        datasets: [
+                            {
+                                label: 'Total Bulanan (pcs)',
+                                data: personalMonthlyTrend,
+                                borderColor: '#0891b2',
+                                backgroundColor: gradPM,
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 3.8,
+                                pointHoverRadius: 6.5,
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#0891b2',
+                                pointBorderWidth: 2.2
+                            },
+                            {
+                                label: 'Estimasi Berat (kg)',
+                                data: monthlySeriesKg,
+                                borderColor: '#6366f1',
+                                borderDash: [6, 5],
+                                borderWidth: 2.4,
+                                fill: false,
+                                tension: 0.4,
+                                pointRadius: 2.8,
+                                pointHoverRadius: 5.5,
+                                pointBackgroundColor: '#6366f1'
+                            }
+                        ]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { tooltip: commonTooltip, legend: { display: false } },
+                        plugins: { tooltip: commonTooltip, legend: commonLegend },
                         scales: {
-                            y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: { color: 'rgba(203, 213, 225, 0.45)', borderDash: [4, 4] },
+                                ticks: { color: '#64748b', font: { size: 10, weight: '500' } }
+                            },
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: { color: '#334155', font: { size: 10, weight: '700' } }
+                            }
                         }
                     }
                 });
@@ -1041,7 +1524,6 @@
                 { key: 'kaos', label: 'Kaos Mekanik', color: 'text-amber-700' }
             ];
 
-            let personalRowIndex = 0;
             PERSONAL_MESS_LIST.forEach(mess => {
                 const mData = personalDailyData[mess] || {
                     celana: Array(daysInMonth).fill(0),
@@ -1050,7 +1532,6 @@
                 };
 
                 itemsConfig.forEach((item, idx) => {
-                    const currentRowIndex = personalRowIndex++;
                     const arr = mData[item.key] || Array(daysInMonth).fill(0);
                     let rowSum = 0;
 
@@ -1074,8 +1555,6 @@
 
                         rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
                             <input type="number" min="0" step="1" value="${val}"
-                                data-table="personal" data-row="${currentRowIndex}" data-day="${d - 1}"
-                                onkeydown="window.appActions.handleTableKeyDown(event, 'personal', ${currentRowIndex}, ${d - 1})"
                                 onchange="window.appActions.updatePersonalDailyValue('${mess}', '${item.key}', ${d - 1}, this.value)"
                                 class="table-input w-11 text-center rounded-md px-1 py-1 text-[11px] font-medium" />
                         </td>`;
@@ -1113,10 +1592,12 @@
             document.getElementById('pKpiTotalQty').textContent = `${grandQty.toLocaleString('id-ID')} pcs`;
             document.getElementById('pKpiTotalKg').textContent = `Estimasi: ${grandKg.toFixed(1)} kg`;
 
+            // Render Rekap Mingguan per Mess (W1-W5)
+            renderPersonalWeeklyMessSummary();
+
             // Update data kurva harian dari input nyata per tanggal
             personalDailyTotals = dayTotals;
             renderPersonalCharts(grandQty);
-            applyPendingFocus('personal');
         }
 
         function renderAll() {
@@ -1125,28 +1606,36 @@
         }
 
         window.appActions = {
-            handleTableKeyDown: (event, tableType, rowIndex, dayIdx) => {
-                if (event.key === 'Enter') {
-                    event.preventDefault();
-                    const nextRow = rowIndex + 1;
-                    pendingFocus = { table: tableType, row: nextRow, day: dayIdx };
-                    // Trigger blur/change agar data tersimpan lalu dirender ulang,
-                    // atau jika nilai tidak berubah, langsung pindah fokus
-                    const nextInput = document.querySelector(`input[data-table="${tableType}"][data-row="${nextRow}"][data-day="${dayIdx}"]`);
-                    if (nextInput) {
-                        event.target.blur();
-                        // Jika blur memicu onchange -> renderTable akan memakai pendingFocus.
-                        // Jika nilai tidak berubah -> pendingFocus masih ada, maka kita pindahkan langsung.
-                        setTimeout(() => applyPendingFocus(tableType), 0);
-                    } else {
-                        pendingFocus = null;
-                        event.target.blur();
-                    }
-                }
+            openSidebar: () => {
+                clearTimeout(sidebarCloseTimer);
+                const sb = document.getElementById('appSidebar');
+                const bd = document.getElementById('sidebarBackdrop');
+                if (sb) sb.classList.add('open');
+                if (bd) bd.classList.remove('hidden');
+            },
+            closeSidebar: () => {
+                clearTimeout(sidebarCloseTimer);
+                const sb = document.getElementById('appSidebar');
+                const bd = document.getElementById('sidebarBackdrop');
+                if (sb) sb.classList.remove('open');
+                if (bd) bd.classList.add('hidden');
+            },
+            scheduleCloseSidebar: () => {
+                clearTimeout(sidebarCloseTimer);
+                sidebarCloseTimer = setTimeout(() => {
+                    window.appActions.closeSidebar();
+                }, 260);
+            },
+            cancelCloseSidebar: () => {
+                clearTimeout(sidebarCloseTimer);
             },
             toggleSidebar: () => {
                 const sb = document.getElementById('appSidebar');
-                if (sb) sb.classList.toggle('hidden');
+                if (sb && sb.classList.contains('open')) {
+                    window.appActions.closeSidebar();
+                } else {
+                    window.appActions.openSidebar();
+                }
             },
             switchSection: (section) => {
                 const mainSec = document.getElementById('sectionLaundryMain');
@@ -1156,18 +1645,26 @@
                 const navPers = document.getElementById('navPersonalC');
 
                 if (section === 'personal') {
-                    mainSec.classList.add('hidden');
-                    persSec.classList.remove('hidden');
+                    if (mainSec) mainSec.classList.add('hidden');
+                    if (persSec) persSec.classList.remove('hidden');
                     if (weekGroup) weekGroup.classList.add('hidden');
-                    navPers.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-md shadow-emerald-500/20';
-                    navMain.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+                    if (navPers) {
+                        navPers.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/30';
+                    }
+                    if (navMain) {
+                        navMain.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 bg-white/80 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200';
+                    }
                     renderPersonalTable();
                 } else {
-                    persSec.classList.add('hidden');
-                    mainSec.classList.remove('hidden');
+                    if (persSec) persSec.classList.add('hidden');
+                    if (mainSec) mainSec.classList.remove('hidden');
                     if (weekGroup) weekGroup.classList.remove('hidden');
-                    navMain.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-sky-600 text-white shadow-md shadow-sky-500/20';
-                    navPers.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+                    if (navMain) {
+                        navMain.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-lg shadow-sky-500/30';
+                    }
+                    if (navPers) {
+                        navPers.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 bg-white/80 border border-slate-200/80 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200';
+                    }
                     renderDailyTable();
                 }
             },
@@ -1225,7 +1722,7 @@
                 });
                 personalMonthlyTrend = Array.from({ length: 12 }, () => Math.floor(Math.random() * 180) + 120);
                 renderAll();
-                showToast('Contoh Data Terisi', 'Data simulasi Timbangan Mess (termasuk LINEN) & Cucian Pribadi Harian siap dilihat.');
+                showToast('Contoh Data Terisi', 'Data simulasi Timbangan Mess (termasuk LINEN) & Cucian Pribadi (cut-off Senin–Minggu) siap dilihat.');
             },
             saveCurrentMonth,
             savePersonalData
