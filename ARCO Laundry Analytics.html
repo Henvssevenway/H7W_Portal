@@ -1024,8 +1024,12 @@
 
                 activeDays.forEach(d => {
                     const val = Number(arr[d - 1]) || 0;
+                    const rowIdx = MESS_LIST.indexOf(mess);
                     rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60 bg-white">
                         <input type="number" min="0" step="0.1" value="${val}"
+                            data-grid="laundry" data-row="${rowIdx}" data-col="${d - 1}"
+                            onfocus="this.select()"
+                            onkeydown="window.appActions.handleExcelKeydown(event, 'laundry', ${rowIdx}, ${d - 1})"
                             onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
                             class="table-input w-12 text-center rounded-md px-1 py-1 text-[11px] font-semibold text-slate-800" />
                     </td>`;
@@ -1524,6 +1528,7 @@
                 { key: 'kaos', label: 'Kaos Mekanik', color: 'text-amber-700' }
             ];
 
+            let personalRowIdx = 0;
             PERSONAL_MESS_LIST.forEach(mess => {
                 const mData = personalDailyData[mess] || {
                     celana: Array(daysInMonth).fill(0),
@@ -1532,6 +1537,7 @@
                 };
 
                 itemsConfig.forEach((item, idx) => {
+                    const currentRowIdx = personalRowIdx++;
                     const arr = mData[item.key] || Array(daysInMonth).fill(0);
                     let rowSum = 0;
 
@@ -1555,6 +1561,9 @@
 
                         rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
                             <input type="number" min="0" step="1" value="${val}"
+                                data-grid="personal" data-row="${currentRowIdx}" data-col="${d - 1}"
+                                onfocus="this.select()"
+                                onkeydown="window.appActions.handleExcelKeydown(event, 'personal', ${currentRowIdx}, ${d - 1})"
                                 onchange="window.appActions.updatePersonalDailyValue('${mess}', '${item.key}', ${d - 1}, this.value)"
                                 class="table-input w-11 text-center rounded-md px-1 py-1 text-[11px] font-medium" />
                         </td>`;
@@ -1606,6 +1615,21 @@
         }
 
         window.appActions = {
+            handleExcelKeydown: (event, grid, row, col) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    const nextRow = event.shiftKey ? row - 1 : row + 1;
+                    // Trigger change/re-render terlebih dahulu bila nilai berubah, lalu fokus ke baris berikutnya
+                    event.target.dispatchEvent(new Event('change'));
+                    requestAnimationFrame(() => {
+                        const targetInput = document.querySelector(`input[data-grid="${grid}"][data-row="${nextRow}"][data-col="${col}"]`);
+                        if (targetInput) {
+                            targetInput.focus();
+                            targetInput.select();
+                        }
+                    });
+                }
+            },
             openSidebar: () => {
                 clearTimeout(sidebarCloseTimer);
                 const sb = document.getElementById('appSidebar');
