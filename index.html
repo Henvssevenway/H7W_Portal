@@ -461,7 +461,7 @@
 
         <div class="menu-label">
           <span>&gt;_ MODULES.DIR</span>
-          <span>v2.7</span>
+          <span>v2.8</span>
         </div>
         <nav class="nav-list" id="navList">
           <button type="button" class="nav-btn active" data-file="Simulasi Rute Data.html">
@@ -480,6 +480,7 @@
             <span class="prefix">[04]</span>
             <span>HRD Command Center</span>
           </button>
+          <!-- Pastikan nama file di GitHub PERSIS "ARCO Laundry Analytics.html" -->
           <button type="button" class="nav-btn" data-file="ARCO Laundry Analytics.html">
             <span class="prefix">[05]</span>
             <span>ARCO Laundry Analytics</span>
@@ -558,6 +559,7 @@
       if (!fileName) return;
       activeModuleFile = fileName;
       const encoded = encodeURIComponent(fileName).replace(/%2F/g, '/');
+      const cacheBust = `?v=${Date.now()}`;
       const frame = document.getElementById('moduleFrame');
       const pathEl = document.getElementById('activePath');
       const openBtn = document.getElementById('openNewTabBtn');
@@ -570,7 +572,7 @@
           pathEl.textContent = `root@h7w:~$ ./${fileName}`;
         }
       };
-      frame.src = encoded;
+      frame.src = encoded + cacheBust;
 
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
