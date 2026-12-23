@@ -473,6 +473,9 @@
         let personalWeeklyChart = null;
         let personalMonthlyChart = null;
 
+        // Menyimpan posisi fokus terakhir agar saat tabel dirender ulang setelah tekan Enter, fokus pindah ke baris bawahnya di tanggal yang sama
+        let pendingFocus = null;
+
         function getDaysInMonth(year, monthIdx) {
             return new Date(year, monthIdx + 1, 0).getDate();
         }
@@ -606,6 +609,18 @@
                 setDbStatus('error', 'Gagal Menyimpan');
                 showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
             }
+        }
+
+        // Helper untuk memindahkan fokus ke baris bawah pada tanggal yang sama (seperti Excel)
+        function applyPendingFocus(tableType) {
+            if (!pendingFocus || pendingFocus.table !== tableType) return;
+            const selector = `input[data-table="${tableType}"][data-row="${pendingFocus.row}"][data-day="${pendingFocus.day}"]`;
+            const targetInput = document.querySelector(selector);
+            if (targetInput) {
+                targetInput.focus();
+                targetInput.select();
+            }
+            pendingFocus = null;
         }
 
         function renderCharts(dayTotals, messTotals) {
@@ -764,7 +779,7 @@
             let maxVal = -Infinity, maxMess = '-';
             let minVal = Infinity, minMess = '-';
 
-            MESS_LIST.forEach(mess => {
+            MESS_LIST.forEach((mess, rowIndex) => {
                 const arr = monthlyDailyData[mess];
                 const rowTotal = activeDays.reduce((acc, d) => acc + (Number(arr[d - 1]) || 0), 0);
                 messTotals[mess] = rowTotal;
@@ -783,9 +798,10 @@
 
                 activeDays.forEach(d => {
                     const val = Number(arr[d - 1]) || 0;
-                    const cellClass = val < TARGET_PER_DAY ? 'below-target font-bold' : 'meet-target font-semibold';
-                    rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60 ${cellClass}">
+                    rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
                         <input type="number" min="0" step="0.1" value="${val}"
+                            data-table="laundry" data-row="${rowIndex}" data-day="${d - 1}"
+                            onkeydown="window.appActions.handleTableKeyDown(event, 'laundry', ${rowIndex}, ${d - 1})"
                             onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
                             class="table-input w-12 text-center rounded-md px-1 py-1 text-[11px] font-semibold" />
                     </td>`;
@@ -819,6 +835,7 @@
             document.getElementById('kpiAvg').textContent = `Rata-rata: ${avgDay.toFixed(1)} kg/hari`;
 
             renderCharts(fullDayTotals, messTotals);
+            applyPendingFocus('laundry');
         }
 
         function renderPersonalCharts(currentMonthTotalQty) {
@@ -1024,6 +1041,7 @@
                 { key: 'kaos', label: 'Kaos Mekanik', color: 'text-amber-700' }
             ];
 
+            let personalRowIndex = 0;
             PERSONAL_MESS_LIST.forEach(mess => {
                 const mData = personalDailyData[mess] || {
                     celana: Array(daysInMonth).fill(0),
@@ -1032,6 +1050,7 @@
                 };
 
                 itemsConfig.forEach((item, idx) => {
+                    const currentRowIndex = personalRowIndex++;
                     const arr = mData[item.key] || Array(daysInMonth).fill(0);
                     let rowSum = 0;
 
@@ -1055,6 +1074,8 @@
 
                         rowHtml += `<td class="px-1 py-1 text-center border-r border-slate-200/60">
                             <input type="number" min="0" step="1" value="${val}"
+                                data-table="personal" data-row="${currentRowIndex}" data-day="${d - 1}"
+                                onkeydown="window.appActions.handleTableKeyDown(event, 'personal', ${currentRowIndex}, ${d - 1})"
                                 onchange="window.appActions.updatePersonalDailyValue('${mess}', '${item.key}', ${d - 1}, this.value)"
                                 class="table-input w-11 text-center rounded-md px-1 py-1 text-[11px] font-medium" />
                         </td>`;
@@ -1095,6 +1116,7 @@
             // Update data kurva harian dari input nyata per tanggal
             personalDailyTotals = dayTotals;
             renderPersonalCharts(grandQty);
+            applyPendingFocus('personal');
         }
 
         function renderAll() {
@@ -1103,6 +1125,25 @@
         }
 
         window.appActions = {
+            handleTableKeyDown: (event, tableType, rowIndex, dayIdx) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    const nextRow = rowIndex + 1;
+                    pendingFocus = { table: tableType, row: nextRow, day: dayIdx };
+                    // Trigger blur/change agar data tersimpan lalu dirender ulang,
+                    // atau jika nilai tidak berubah, langsung pindah fokus
+                    const nextInput = document.querySelector(`input[data-table="${tableType}"][data-row="${nextRow}"][data-day="${dayIdx}"]`);
+                    if (nextInput) {
+                        event.target.blur();
+                        // Jika blur memicu onchange -> renderTable akan memakai pendingFocus.
+                        // Jika nilai tidak berubah -> pendingFocus masih ada, maka kita pindahkan langsung.
+                        setTimeout(() => applyPendingFocus(tableType), 0);
+                    } else {
+                        pendingFocus = null;
+                        event.target.blur();
+                    }
+                }
+            },
             toggleSidebar: () => {
                 const sb = document.getElementById('appSidebar');
                 if (sb) sb.classList.toggle('hidden');
