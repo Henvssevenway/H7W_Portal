@@ -1026,7 +1026,9 @@
                     const val = Number(arr[d - 1]) || 0;
                     rowHtml += `<td class="px-1 py-0.5 text-center border-r border-slate-200/60 bg-white">
                         <input type="number" min="0" step="0.1" value="${val}"
+                            data-grid="laundry" data-mess="${mess}" data-day="${d - 1}"
                             onchange="window.appActions.updateDailyValue('${mess}', ${d - 1}, this.value)"
+                            onkeydown="window.appActions.handleTableKeydown(event, 'laundry', '${mess}', ${d - 1})"
                             class="table-input w-full min-w-[44px] max-w-[84px] mx-auto block text-center rounded px-1 py-0.5 text-[10px] font-semibold text-slate-800" />
                     </td>`;
                 });
@@ -1555,7 +1557,9 @@
 
                         rowHtml += `<td class="px-0.5 py-0.5 text-center border-r border-slate-200/60">
                             <input type="number" min="0" step="1" value="${val}"
+                                data-grid="personal" data-mess="${mess}" data-field="${item.key}" data-day="${d - 1}"
                                 onchange="window.appActions.updatePersonalDailyValue('${mess}', '${item.key}', ${d - 1}, this.value)"
+                                onkeydown="window.appActions.handleTableKeydown(event, 'personal', '${mess}', ${d - 1}, '${item.key}')"
                                 class="table-input w-9 text-center rounded px-0.5 py-0.5 text-[10px] font-medium" />
                         </td>`;
                     });
@@ -1703,6 +1707,58 @@
                 }
                 monthlyDailyData[mess][dayIdx] = Math.max(0, Number(val) || 0);
                 renderDailyTable();
+            },
+            handleTableKeydown: (e, grid, mess, dayIdx, field = null) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+
+                // Simpan nilai terbaru terlebih dahulu sebelum pindah fokus
+                const currentVal = Math.max(0, Number(e.target.value) || 0);
+                let nextSelector = null;
+
+                if (grid === 'laundry') {
+                    if (!monthlyDailyData[mess]) {
+                        monthlyDailyData[mess] = Array(getDaysInMonth(currentYear, currentMonth)).fill(0);
+                    }
+                    monthlyDailyData[mess][dayIdx] = currentVal;
+                    const currIdx = MESS_LIST.indexOf(mess);
+                    if (currIdx !== -1 && currIdx < MESS_LIST.length - 1) {
+                        const nextMess = MESS_LIST[currIdx + 1];
+                        nextSelector = `input[data-grid="laundry"][data-mess="${nextMess}"][data-day="${dayIdx}"]`;
+                    }
+                    renderDailyTable();
+                } else if (grid === 'personal') {
+                    const days = getDaysInMonth(currentYear, currentMonth);
+                    if (!personalDailyData[mess]) {
+                        personalDailyData[mess] = {
+                            celana: Array(days).fill(0),
+                            kemeja: Array(days).fill(0),
+                            kaos: Array(days).fill(0)
+                        };
+                    }
+                    personalDailyData[mess][field][dayIdx] = currentVal;
+                    const fields = ['celana', 'kemeja', 'kaos'];
+                    const mIdx = PERSONAL_MESS_LIST.indexOf(mess);
+                    const fIdx = fields.indexOf(field);
+                    if (fIdx < fields.length - 1) {
+                        nextSelector = `input[data-grid="personal"][data-mess="${mess}"][data-field="${fields[fIdx + 1]}"][data-day="${dayIdx}"]`;
+                    } else if (mIdx !== -1 && mIdx < PERSONAL_MESS_LIST.length - 1) {
+                        const nextMess = PERSONAL_MESS_LIST[mIdx + 1];
+                        nextSelector = `input[data-grid="personal"][data-mess="${nextMess}"][data-field="celana"][data-day="${dayIdx}"]`;
+                    }
+                    renderPersonalTable();
+                }
+
+                // Fokus & select input pada baris di bawahnya dengan tanggal yang sama
+                if (nextSelector) {
+                    setTimeout(() => {
+                        const nextInput = document.querySelector(nextSelector);
+                        if (nextInput) {
+                            nextInput.focus();
+                            nextInput.select();
+                        }
+                    }, 0);
+                }
             },
             fillDemoData: () => {
                 const days = getDaysInMonth(currentYear, currentMonth);
