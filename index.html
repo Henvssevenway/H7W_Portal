@@ -7,7 +7,7 @@
 
   <!-- PWA & Mobile App Meta -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="theme-color" content="#00ff66" />
+  <meta name="theme-color" content="#00ff5e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,7 +22,7 @@
     :root {
       --bg: #000101;
       --bg-deep: #000000;
-      --panel: rgba(1, 5, 3, 0.97);
+      --panel: rgba(1, 5, 3, 0.96);
       --panel-mobile: #010403;
       --green: #00ff5e;
       --green-soft: rgba(0, 255, 94, 0.14);
@@ -30,7 +30,7 @@
       --cyan-soft: rgba(0, 234, 255, 0.12);
       --crimson: #ff0044;
       --border: rgba(0, 255, 94, 0.24);
-      --border-strong: rgba(0, 234, 255, 0.42);
+      --border-strong: rgba(0, 234, 255, 0.44);
       --text: #dcffeb;
       --muted: #3e8762;
     }
@@ -41,8 +41,8 @@
       height: 100%;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 82% 8%, rgba(0, 234, 255, 0.05), transparent 34%),
-        radial-gradient(circle at 12% 88%, rgba(0, 255, 94, 0.06), transparent 38%),
+        radial-gradient(circle at 82% 8%, rgba(0, 234, 255, 0.06), transparent 34%),
+        radial-gradient(circle at 12% 88%, rgba(0, 255, 94, 0.07), transparent 38%),
         linear-gradient(180deg, #000000 0%, #000201 50%, #000000 100%);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
@@ -56,11 +56,11 @@
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(rgba(0, 255, 94, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 94, 0.025) 1px, transparent 1px);
+        linear-gradient(rgba(0, 255, 94, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 94, 0.028) 1px, transparent 1px);
       background-size: 36px 36px;
-      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85), transparent 95%);
-      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85), transparent 95%);
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.88), transparent 96%);
+      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.88), transparent 96%);
     }
 
     /* Matrix Rain Background */
@@ -81,66 +81,12 @@
       background:
         repeating-linear-gradient(
           0deg,
-          rgba(0, 0, 0, 0.44) 0px,
-          rgba(0, 0, 0, 0.44) 1px,
+          rgba(0, 0, 0, 0.42) 0px,
+          rgba(0, 0, 0, 0.42) 1px,
           transparent 1px,
           transparent 3px
         ),
         radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.94) 100%);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      height: 100%;
-      min-height: 100dvh;
-      background:
-        radial-gradient(circle at 82% 8%, rgba(0, 240, 255, 0.08), transparent 36%),
-        radial-gradient(circle at 12% 88%, rgba(0, 255, 102, 0.09), transparent 40%),
-        linear-gradient(180deg, #000302 0%, #010604 50%, #000201 100%);
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      overflow: hidden;
-    }
-
-    /* Subtle Cyber Grid Overlay */
-    .cyber-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(0, 255, 102, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 102, 0.03) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85), transparent 95%);
-      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85), transparent 95%);
-    }
-
-    /* Matrix Rain Background */
-    #matrixCanvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      opacity: 0.30;
-      pointer-events: none;
-    }
-
-    /* CRT Scanlines + Deep Vignette */
-    .scanlines {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(0, 0, 0, 0.32) 0px,
-          rgba(0, 0, 0, 0.32) 1px,
-          transparent 1px,
-          transparent 3px
-        ),
-        radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.85) 100%);
     }
 
     /* HUD Corner Brackets */
@@ -149,17 +95,17 @@
       inset: 8px;
       z-index: 3;
       pointer-events: none;
-      border: 1px solid rgba(0, 255, 102, 0.07);
+      border: 1px solid rgba(0, 255, 94, 0.08);
     }
     .hud-corners::before,
     .hud-corners::after {
       content: '';
       position: absolute;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-color: var(--cyan);
-      opacity: 0.65;
-      filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.55));
+      opacity: 0.72;
+      filter: drop-shadow(0 0 8px rgba(0, 234, 255, 0.6));
     }
     .hud-corners::before {
       top: -1px; left: -1px;
@@ -184,24 +130,24 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
     }
     .sidebar-backdrop.show { display: block; }
 
     /* SIDEBAR HACKER COMMAND PANEL */
     .sidebar {
-      width: 306px;
+      width: 308px;
       background: var(--panel);
       border-right: 1px solid var(--border);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 16px 14px;
       box-shadow:
-        10px 0 44px rgba(0, 0, 0, 0.78),
-        4px 0 28px rgba(0, 255, 102, 0.08),
-        inset -1px 0 0 rgba(0, 240, 255, 0.16);
+        12px 0 48px rgba(0, 0, 0, 0.85),
+        4px 0 28px rgba(0, 255, 94, 0.07),
+        inset -1px 0 0 rgba(0, 234, 255, 0.16);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 50;
       overflow-y: auto;
@@ -210,7 +156,7 @@
 
     .sidebar::-webkit-scrollbar { width: 4px; }
     .sidebar::-webkit-scrollbar-track { background: transparent; }
-    .sidebar::-webkit-scrollbar-thumb { background: rgba(0, 255, 102, 0.25); border-radius: 99px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(0, 255, 94, 0.28); border-radius: 99px; }
 
     /* Brand Header */
     .brand-box {
@@ -219,57 +165,67 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 12px 10px 16px;
-      border: 1px solid rgba(0, 255, 102, 0.16);
-      border-radius: 10px;
+      padding: 14px 10px 16px;
+      border: 1px solid rgba(0, 255, 94, 0.20);
+      border-radius: 12px;
       background:
-        radial-gradient(circle at 50% 20%, rgba(0, 255, 102, 0.09), rgba(0, 0, 0, 0.65) 75%);
-      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.75);
-      margin-bottom: 14px;
+        radial-gradient(circle at 50% 24%, rgba(0, 255, 94, 0.10), rgba(0, 0, 0, 0.78) 76%);
+      box-shadow:
+        0 0 24px rgba(0, 255, 94, 0.05),
+        inset 0 0 26px rgba(0, 0, 0, 0.85);
+      margin-bottom: 16px;
     }
 
     .brand-box::before,
     .brand-box::after {
       content: '';
       position: absolute;
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border-color: var(--green);
-      opacity: 0.75;
+      opacity: 0.82;
     }
-    .brand-box::before { top: 4px; left: 4px; border-top: 2px solid; border-left: 2px solid; }
-    .brand-box::after { bottom: 4px; right: 4px; border-bottom: 2px solid; border-right: 2px solid; }
+    .brand-box::before { top: 5px; left: 5px; border-top: 2px solid; border-left: 2px solid; }
+    .brand-box::after { bottom: 5px; right: 5px; border-bottom: 2px solid; border-right: 2px solid; }
 
     .brand-tag {
       font-size: 9px;
       color: var(--cyan);
-      letter-spacing: 0.20em;
-      padding: 2px 9px;
-      border: 1px solid rgba(0, 240, 255, 0.4);
+      letter-spacing: 0.18em;
+      padding: 3px 10px;
+      border: 1px solid rgba(0, 234, 255, 0.42);
       border-radius: 999px;
-      margin-bottom: 10px;
-      background: rgba(0, 240, 255, 0.08);
-      text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+      margin-bottom: 12px;
+      background: rgba(0, 234, 255, 0.07);
+      text-shadow: 0 0 8px rgba(0, 234, 255, 0.55);
     }
 
-    /* Realistic Guy Fawkes Mask Container */
+    /* H7W Emblem Frame */
     .mask-wrap {
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 118px;
+      height: 118px;
       border-radius: 50%;
-      border: 1.5px solid rgba(0, 255, 102, 0.65);
+      border: 2px solid rgba(0, 255, 94, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 35%, rgba(0, 255, 102, 0.14), rgba(0, 0, 0, 0.98) 72%);
+      background: radial-gradient(circle at 50% 35%, rgba(0, 255, 94, 0.16), #000000 72%);
       box-shadow:
-        0 0 28px rgba(0, 255, 102, 0.28),
-        0 0 12px rgba(0, 240, 255, 0.22),
-        inset 0 0 20px rgba(0, 0, 0, 0.95);
-      margin-bottom: 10px;
+        0 0 30px rgba(0, 255, 94, 0.30),
+        0 0 14px rgba(0, 234, 255, 0.25),
+        inset 0 0 20px rgba(0, 0, 0, 0.96);
+      margin-bottom: 12px;
       overflow: hidden;
       animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    .mask-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
     }
 
     .mask-wrap::after {
@@ -277,37 +233,37 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: linear-gradient(180deg, transparent 0%, rgba(0, 240, 255, 0.18) 50%, transparent 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 234, 255, 0.22) 50%, transparent 100%);
       height: 36%;
-      animation: radarSweep 3.4s linear infinite;
+      animation: radarSweep 3.2s linear infinite;
       pointer-events: none;
     }
 
     @keyframes radarSweep {
       0% { transform: translateY(-100%); opacity: 0; }
-      35% { opacity: 0.7; }
-      100% { transform: translateY(320%); opacity: 0; }
+      35% { opacity: 0.78; }
+      100% { transform: translateY(330%); opacity: 0; }
     }
 
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 22px rgba(0, 255, 102, 0.28), inset 0 0 18px rgba(0,0,0,0.95); }
-      50% { box-shadow: 0 0 38px rgba(0, 240, 255, 0.50), inset 0 0 18px rgba(0,240,255,0.16); }
+      0%, 100% { box-shadow: 0 0 24px rgba(0, 255, 94, 0.28), inset 0 0 18px rgba(0,0,0,0.96); }
+      50% { box-shadow: 0 0 42px rgba(0, 234, 255, 0.52), inset 0 0 18px rgba(0,234,255,0.18); }
     }
 
     .h7w-logo {
       font-family: 'Orbitron', sans-serif;
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
-      letter-spacing: 0.20em;
-      padding-left: 0.20em;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
       color: var(--green);
-      text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson), 0 0 18px rgba(0,255,102,0.75);
+      text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson), 0 0 20px rgba(0, 255, 94, 0.78);
       animation: glitchText 3.8s infinite;
       line-height: 1.05;
     }
 
     @keyframes glitchText {
-      0%, 91%, 100% { transform: skew(0deg); text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson), 0 0 16px rgba(0,255,102,0.65); }
+      0%, 91%, 100% { transform: skew(0deg); text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson), 0 0 18px rgba(0, 255, 94, 0.72); }
       93% { transform: skew(-10deg); text-shadow: -3px 0 var(--cyan), 3px 0 var(--crimson); }
       95% { transform: skew(7deg); text-shadow: 3px 0 var(--crimson), -3px 0 var(--cyan); }
     }
@@ -318,24 +274,24 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       color: #ffffff;
-      margin-top: 4px;
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+      margin-top: 5px;
+      text-shadow: 0 0 12px rgba(0, 234, 255, 0.6);
     }
 
     .brand-role {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 6px;
-      padding: 3px 10px;
+      margin-top: 7px;
+      padding: 3px 11px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.15em;
       color: var(--green);
-      background: rgba(0, 255, 102, 0.10);
-      border: 1px solid rgba(0, 255, 102, 0.38);
-      box-shadow: 0 0 12px rgba(0, 255, 102, 0.16);
+      background: rgba(0, 255, 94, 0.10);
+      border: 1px solid rgba(0, 255, 94, 0.42);
+      box-shadow: 0 0 14px rgba(0, 255, 94, 0.18);
     }
 
     .brand-role-dot {
@@ -344,19 +300,19 @@
       border-radius: 50%;
       background: var(--cyan);
       box-shadow: 0 0 8px var(--cyan);
-      animation: blinkDot 1.4s ease-in-out infinite;
+      animation: blinkDot 1.3s ease-in-out infinite;
     }
 
     @keyframes blinkDot {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
+      50% { opacity: 0.2; }
     }
 
     .brand-sub {
       font-size: 9px;
       color: var(--muted);
       letter-spacing: 0.14em;
-      margin-top: 7px;
+      margin-top: 8px;
     }
 
     /* Navigation Menu */
@@ -365,17 +321,17 @@
       color: var(--cyan);
       letter-spacing: 0.18em;
       padding: 6px 6px 8px;
-      opacity: 0.92;
+      opacity: 0.94;
       display: flex;
       justify-content: space-between;
-      border-bottom: 1px dashed rgba(0, 255, 102, 0.22);
+      border-bottom: 1px dashed rgba(0, 255, 94, 0.24);
       margin-bottom: 10px;
     }
 
     .nav-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       flex: 1;
       position: relative;
       z-index: 2;
@@ -385,22 +341,23 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      background: rgba(0, 255, 102, 0.035);
-      border: 1px solid rgba(0, 255, 102, 0.20);
+      background: rgba(0, 255, 94, 0.03);
+      border: 1px solid rgba(0, 255, 94, 0.20);
       color: var(--text);
-      padding: 10px 11px;
-      border-radius: 6px;
+      padding: 11px 12px;
+      border-radius: 7px;
       text-align: left;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       overflow: hidden;
       touch-action: manipulation;
-      -webkit-tap-highlight-color: rgba(0, 255, 102, 0.2);
-      transition: all 0.18s ease;
+      -webkit-tap-highlight-color: rgba(0, 255, 94, 0.2);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .nav-btn::before {
@@ -409,7 +366,7 @@
       left: 0; top: 0; bottom: 0;
       width: 3px;
       background: transparent;
-      transition: background 0.18s ease;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
       pointer-events: none;
     }
 
@@ -428,31 +385,27 @@
       pointer-events: none;
     }
 
-    .nav-btn .badge-new {
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      padding: 1px 5px;
-      border-radius: 3px;
-      color: #010403;
-      background: var(--cyan);
-      pointer-events: none;
-    }
-
     .nav-btn:hover {
-      background: rgba(0, 255, 102, 0.12);
+      background: rgba(0, 255, 94, 0.11);
       border-color: var(--green);
       transform: translateX(4px);
+      box-shadow: 0 0 14px rgba(0, 255, 94, 0.14);
     }
-    .nav-btn:hover::before { background: var(--green); }
+    .nav-btn:hover::before {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
 
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(0, 255, 102, 0.22), rgba(0, 240, 255, 0.10));
+      background: linear-gradient(90deg, rgba(0, 255, 94, 0.20), rgba(0, 234, 255, 0.10));
       border-color: var(--cyan);
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+      box-shadow: 0 0 20px rgba(0, 234, 255, 0.22);
     }
-    .nav-btn.active::before { background: var(--cyan); }
+    .nav-btn.active::before {
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
 
     /* Footer Status */
     .status-box {
@@ -461,13 +414,13 @@
       margin-top: 14px;
       font-size: 9.5px;
       color: var(--muted);
-      line-height: 1.75;
+      line-height: 1.8;
     }
 
     .status-online {
       color: var(--green);
       font-weight: 700;
-      text-shadow: 0 0 8px rgba(0,255,102,0.55);
+      text-shadow: 0 0 8px rgba(0, 255, 94, 0.6);
     }
 
     .status-row {
@@ -478,14 +431,15 @@
 
     .pwa-badge {
       display: inline-block;
-      margin-top: 6px;
-      padding: 2px 8px;
+      margin-top: 8px;
+      padding: 2px 9px;
       border-radius: 4px;
       font-size: 9px;
-      color: #010403;
+      color: #000201;
       background: var(--cyan);
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.10em;
+      box-shadow: 0 0 10px rgba(0, 234, 255, 0.35);
     }
 
     /* MAIN VIEWPORT */
@@ -498,7 +452,7 @@
 
     .topbar {
       height: 54px;
-      background: rgba(1, 7, 5, 0.96);
+      background: rgba(1, 5, 3, 0.96);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -506,7 +460,7 @@
       gap: 10px;
       padding: 0 16px;
       font-size: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.75);
     }
 
     .topbar-left {
@@ -518,7 +472,7 @@
 
     .menu-toggle {
       display: none;
-      background: rgba(0, 255, 102, 0.08);
+      background: rgba(0, 255, 94, 0.08);
       border: 1px solid var(--green);
       color: var(--green);
       padding: 6px 10px;
@@ -574,19 +528,19 @@
       transition: all 0.2s;
     }
     .btn-install:hover {
-      background: rgba(0, 240, 255, 0.16);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+      background: rgba(0, 234, 255, 0.16);
+      box-shadow: 0 0 12px rgba(0, 234, 255, 0.35);
     }
 
     .btn-open-tab {
-      color: #010403;
+      color: #000201;
       background: var(--green);
       text-decoration: none;
       font-size: 11px;
       font-weight: 800;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 4px;
-      box-shadow: 0 0 14px rgba(0, 255, 102, 0.35);
+      box-shadow: 0 0 14px rgba(0, 255, 94, 0.38);
       transition: transform 0.15s, opacity 0.2s;
     }
     .btn-open-tab:hover { opacity: 0.92; transform: translateY(-1px); }
@@ -596,13 +550,13 @@
       border: none;
       width: 100%;
       height: 100%;
-      background: #010403;
+      background: #000101;
     }
 
     @media (max-width: 860px) {
       .sidebar-backdrop {
         z-index: 40;
-        background: rgba(0, 0, 0, 0.72);
+        background: rgba(0, 0, 0, 0.76);
       }
       .sidebar {
         position: fixed;
@@ -615,7 +569,7 @@
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         transform: translateX(-100%);
-        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.92);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.94);
       }
       .sidebar.open { transform: translateX(0); }
       .menu-toggle { display: inline-block; }
@@ -637,128 +591,12 @@
         <div class="brand-box">
           <div class="brand-tag">[!] ACCESS // 0x7W_OVERDRIVE</div>
 
-          <!-- Realistic High-Detail Guy Fawkes Mask SVG -->
-          <div class="mask-wrap" title="H7W (Henvssevenway) - Pembina HCI">
-            <svg viewBox="0 0 200 220" width="94" height="104" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <!-- Porcelain Face Shading -->
-                <radialGradient id="maskPorcelain" cx="50%" cy="38%" r="58%">
-                  <stop offset="0%" stop-color="#f4fff8" />
-                  <stop offset="48%" stop-color="#d2e4d9" />
-                  <stop offset="82%" stop-color="#7f9689" />
-                  <stop offset="100%" stop-color="#2c3b33" />
-                </radialGradient>
-                <!-- Subtle Cyber Cheek Blush / Glow -->
-                <radialGradient id="cheekShadeLeft" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#00ff66" stop-opacity="0.22" />
-                  <stop offset="100%" stop-color="#00ff66" stop-opacity="0" />
-                </radialGradient>
-                <radialGradient id="cheekShadeRight" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.22" />
-                  <stop offset="100%" stop-color="#00f0ff" stop-opacity="0" />
-                </radialGradient>
-                <!-- Dark Ink Shadow -->
-                <linearGradient id="inkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#050b08" />
-                  <stop offset="100%" stop-color="#0f1f17" />
-                </linearGradient>
-                <!-- Eye Socket Neon -->
-                <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#00ff66" stop-opacity="0.95" />
-                  <stop offset="45%" stop-color="#003818" stop-opacity="0.95" />
-                  <stop offset="100%" stop-color="#020604" />
-                </radialGradient>
-                <filter id="maskGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="2.2" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              <!-- Outer Hood / Shadow Halo -->
-              <path d="M22 110 C18 42, 54 10, 100 10 C146 10, 182 42, 178 110 C175 162, 146 202, 100 212 C54 202, 25 162, 22 110 Z"
-                    fill="#030a07" stroke="rgba(0,255,102,0.45)" stroke-width="1.5"/>
-
-              <!-- Sculpted Guy Fawkes Porcelain Face -->
-              <path d="M36 96
-                       C34 46, 62 22, 100 22
-                       C138 22, 166 46, 164 96
-                       C163 128, 152 158, 134 179
-                       C122 193, 110 202, 100 204
-                       C90 202, 78 193, 66 179
-                       C48 158, 37 128, 36 96 Z"
-                    fill="url(#maskPorcelain)" stroke="#0c1712" stroke-width="2.5"/>
-
-              <!-- Forehead Contour Lines -->
-              <path d="M62 46 Q100 36 138 46" fill="none" stroke="rgba(15,30,22,0.22)" stroke-width="2" stroke-linecap="round"/>
-              <path d="M70 55 Q100 47 130 55" fill="none" stroke="rgba(15,30,22,0.16)" stroke-width="1.5" stroke-linecap="round"/>
-
-              <!-- High Cheekbones Shading -->
-              <ellipse cx="62" cy="116" rx="22" ry="15" fill="url(#cheekShadeLeft)"/>
-              <ellipse cx="138" cy="116" rx="22" ry="15" fill="url(#cheekShadeRight)"/>
-              <path d="M44 122 C54 134, 68 140, 80 142" fill="none" stroke="rgba(10,20,15,0.22)" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M156 122 C146 134, 132 140, 120 142" fill="none" stroke="rgba(10,20,15,0.22)" stroke-width="2.2" stroke-linecap="round"/>
-
-              <!-- Iconic Arched Guy Fawkes Eyebrows -->
-              <path d="M46 78 C58 58, 76 58, 92 72 C84 68, 66 64, 46 78 Z" fill="url(#inkGrad)"/>
-              <path d="M154 78 C142 58, 124 58, 108 72 C116 68, 134 64, 154 78 Z" fill="url(#inkGrad)"/>
-
-              <!-- Upper Eyelid Creases -->
-              <path d="M51 82 C62 72, 78 73, 89 83" fill="none" stroke="#18241e" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M149 82 C138 72, 122 73, 111 83" fill="none" stroke="#18241e" stroke-width="1.6" stroke-linecap="round"/>
-
-              <!-- Narrowed Eye Slits with Deep Socket + Subtle Hacker Glow -->
-              <path d="M52 87 C63 79, 77 80, 88 89 C77 94, 62 94, 52 87 Z" fill="url(#eyeGlow)" stroke="#050a08" stroke-width="2"/>
-              <path d="M148 87 C137 79, 123 80, 112 89 C123 94, 138 94, 148 87 Z" fill="url(#eyeGlow)" stroke="#050a08" stroke-width="2"/>
-
-              <!-- Under-eye Bags / Crow's Feet -->
-              <path d="M56 96 C66 101, 78 100, 85 95" fill="none" stroke="rgba(10,20,15,0.28)" stroke-width="1.6" stroke-linecap="round"/>
-              <path d="M144 96 C134 101, 122 100, 115 95" fill="none" stroke="rgba(10,20,15,0.28)" stroke-width="1.6" stroke-linecap="round"/>
-
-              <!-- Sculpted Nose Bridge & Shadow -->
-              <path d="M94 78 C92 98, 90 112, 85 124 C90 129, 110 129, 115 124 C110 112, 108 98, 106 78"
-                    fill="none" stroke="rgba(10,20,15,0.34)" stroke-width="2.2" stroke-linecap="round"/>
-              <!-- Nose Highlight -->
-              <path d="M98 84 L96 116 C98 119, 102 119, 104 116 L102 84"
-                    fill="rgba(255,255,255,0.55)"/>
-              <!-- Nostrils -->
-              <path d="M89 124 Q94 127 97 124" fill="none" stroke="#111e18" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M111 124 Q106 127 103 124" fill="none" stroke="#111e18" stroke-width="2.2" stroke-linecap="round"/>
-
-              <!-- Iconic Wide Smile Crease -->
-              <path d="M64 148 C78 164, 122 164, 136 148"
-                    fill="none" stroke="#0c1712" stroke-width="3.2" stroke-linecap="round"/>
-              <path d="M74 157 C88 168, 112 168, 126 157"
-                    fill="none" stroke="rgba(10,20,15,0.45)" stroke-width="1.8" stroke-linecap="round"/>
-
-              <!-- Iconic Curled Handlebar Mustache -->
-              <path d="M100 138
-                       C88 128, 70 131, 58 144
-                       C52 150, 44 152, 42 145
-                       C40 138, 48 134, 52 138
-                       C46 139, 46 144, 50 144
-                       C58 142, 68 128, 86 134
-                       C94 136, 98 141, 100 144
-                       C102 141, 106 136, 114 134
-                       C132 128, 142 142, 150 144
-                       C154 144, 154 139, 148 138
-                       C152 134, 160 138, 158 145
-                       C156 152, 148 150, 142 144
-                       C130 131, 112 128, 100 138 Z"
-                    fill="url(#inkGrad)" stroke="#00ff66" stroke-width="0.45" filter="url(#maskGlow)"/>
-
-              <!-- Iconic Pointed Goatee Beard -->
-              <path d="M90 168
-                       C94 166, 106 166, 110 168
           <!-- H7W Cyber Mask Emblem Image -->
           <div class="mask-wrap" title="H7W (Henvssevenway) - Pembina HCI">
             <img
               src="./icon-512.png"
               alt="H7W Cyber Portal Mask"
               onerror="this.onerror=null;this.src='https://placehold.co/220x220/010403/00ff5e?text=H7W';"
-              style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;"
             />
           </div>
 
@@ -773,7 +611,7 @@
 
         <div class="menu-label">
           <span>&gt;_ MODULES.DIR</span>
-          <span>v3.0</span>
+          <span>v3.1</span>
         </div>
         <nav class="nav-list" id="navList">
           <button type="button" class="nav-btn active" data-file="Simulasi Rute Data.html">
@@ -799,7 +637,6 @@
           <button type="button" class="nav-btn" data-file="Arco Tagging Delivery Analytics.html">
             <span class="prefix">[06]</span>
             <span class="label-text">ARCO Tagging Delivery</span>
-            <span class="badge-new">NEW</span>
           </button>
         </nav>
       </div>
@@ -866,7 +703,6 @@
       ctx.font = fontSize + 'px JetBrains Mono';
       for (let i = 0; i < drops.length; i++) {
         const text = chars[Math.floor(Math.random() * chars.length)];
-        // Occasional cyan highlight character for cyber depth
         ctx.fillStyle = Math.random() > 0.94 ? '#00eaff' : '#00ff5e';
         ctx.fillText(text, i * fontSize, drops[i] * fontSize);
         if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
