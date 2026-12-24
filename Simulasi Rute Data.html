@@ -106,13 +106,12 @@
     .cyber-panel {
       position: relative;
       pointer-events: auto;
-      background: var(--panel);
+      background: rgba(2, 10, 18, 0.94);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 13px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), inset 0 0 14px rgba(0, 255, 170, 0.06);
+      /* Dihapus backdrop-filter blur agar tidak lag di atas canvas 60fps */
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
     }
 
     .cyber-panel::before {
@@ -515,7 +514,8 @@
     }
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // Cap DPR agar tetap ringan di layar Retina/4K
+      // Kunci DPR = 1 agar performa canvas super ringan & 60 FPS stabil di semua layar
+      const dpr = 1;
       W = window.innerWidth;
       H = window.innerHeight;
       canvas.width = W * dpr;
@@ -526,14 +526,16 @@
 
       nodes.length = 0;
       nodeDefs.forEach((d, idx) => {
-        nodes.push({ ...d, x: W * d.rx, y: H * d.ry, pulse: 0, idx });
+        ctx.font = "800 9.5px 'Orbitron', sans-serif";
+        const lw = ctx.measureText(d.label).width;
+        nodes.push({ ...d, x: W * d.rx, y: H * d.ry, pulse: 0, idx, lw });
       });
 
       gridPoints.length = 0;
-      const step = 52;
+      const step = 68;
       for (let x = step / 2; x < W; x += step) {
         for (let y = step / 2; y < H; y += step) {
-          if (Math.random() < 0.08) gridPoints.push({ x, y, phase: Math.random() * Math.PI * 2 });
+          if (Math.random() < 0.06) gridPoints.push({ x, y, phase: Math.random() * Math.PI * 2 });
         }
       }
     }
@@ -749,12 +751,12 @@
         }
         const pt = quadPoint(a, b, p.curve, p.t);
         p.history.push({ x: pt.x, y: pt.y });
-        if (p.history.length > 8) p.history.shift();
+        if (p.history.length > 5) p.history.shift();
 
+        ctx.strokeStyle = p.color;
         for (let k = 1; k < p.history.length; k++) {
-          ctx.strokeStyle = p.color;
-          ctx.globalAlpha = (k / p.history.length) * 0.7;
-          ctx.lineWidth = (k / p.history.length) * 3.0;
+          ctx.globalAlpha = (k / p.history.length) * 0.65;
+          ctx.lineWidth = (k / p.history.length) * 2.6;
           ctx.beginPath();
           ctx.moveTo(p.history[k - 1].x, p.history[k - 1].y);
           ctx.lineTo(p.history[k].x, p.history[k].y);
@@ -805,27 +807,21 @@
         ctx.arc(n.x, n.y, isCore ? 7 : 4.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Label Pill
+        // Label Pill (cached label width agar tidak measureText berulang tiap frame)
         const labelText = n.label;
         const metricText = isFault ? "⚠ LINK SEVERED" : n.metric();
         const py = n.y + r + 15;
-        ctx.textAlign = "center";
-        ctx.font = "800 9.5px 'Orbitron', sans-serif";
-        const lw = ctx.measureText(labelText).width;
-        ctx.font = "600 8.5px 'JetBrains Mono', monospace";
-        const mw = ctx.measureText(metricText).width;
-        const boxW = Math.max(lw, mw) + 14;
+        const boxW = Math.max(n.lw || 90, metricText.length * 5.6) + 14;
 
-        ctx.fillStyle = "rgba(2, 8, 16, 0.88)";
+        ctx.fillStyle = "rgba(2, 8, 16, 0.90)";
         ctx.strokeStyle = nodeColor;
-        ctx.globalAlpha = 0.58;
+        ctx.globalAlpha = 0.65;
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(n.x - boxW / 2, py - 10, boxW, 27, 5) : ctx.rect(n.x - boxW / 2, py - 10, boxW, 27);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillRect(n.x - boxW / 2, py - 10, boxW, 27);
+        ctx.strokeRect(n.x - boxW / 2, py - 10, boxW, 27);
         ctx.globalAlpha = 1;
 
+        ctx.textAlign = "center";
         ctx.fillStyle = "#f2fffb";
         ctx.font = "800 9.5px 'Orbitron', sans-serif";
         ctx.fillText(labelText, n.x, py);
