@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCO Tagging & Delivery Analytics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at 12% 10%, #e0e7ff 0%, #f8fafc 42%, #e0f2fe 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            perspective: 1400px;
+        }
+        .luxury-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.88));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 22px 45px -16px rgba(15, 23, 42, 0.14),
+                0 6px 14px -6px rgba(15, 23, 42, 0.08),
+                0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
+                0 -2px 6px 0 rgba(148, 163, 184, 0.12) inset;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            transform-style: preserve-3d;
+        }
+        .luxury-card:hover {
+            transform: translateY(-4px) rotateX(1deg);
+            box-shadow:
+                0 30px 60px -20px rgba(30, 64, 175, 0.18),
+                0 12px 24px -10px rgba(15, 23, 42, 0.1),
+                0 1px 0 0 rgba(255, 255, 255, 1) inset;
+        }
+        .kpi-icon-3d {
+            box-shadow:
+                0 10px 20px -6px rgba(15, 23, 42, 0.18),
+                0 1px 0 0 rgba(255, 255, 255, 0.85) inset;
+            transform: translateZ(18px);
+        }
+        .group-row-header td {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.92));
+            color: #f8fafc;
+            letter-spacing: 0.06em;
+            box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.35) inset;
+        }
+        .table-time-input {
+            background: transparent;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            cursor: pointer;
+            font-size: 10.5px;
+            letter-spacing: -0.02em;
+            width: 100%;
+            min-width: 48px;
+            padding: 2px 1px;
+        }
+        .table-time-input:hover {
+            background: rgba(241, 245, 249, 0.9);
+            border-color: #cbd5e1;
+        }
+        .table-time-input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .late-cell {
+            background-color: #fef2f2 !important;
+            color: #dc2626 !important;
+            border-color: #fecaca !important;
+        }
+        .late-cell input {
+            color: #dc2626 !important;
+            font-weight: 800 !important;
+        }
+        .ontime-cell {
+            background-color: #f0fdf4 !important;
+            color: #15803d !important;
+        }
+        .ontime-cell input {
+            color: #15803d !important;
+            font-weight: 700 !important;
+        }
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            background: #ffffff;
+            box-shadow: 3px 0 8px -3px rgba(15, 23, 42, 0.08);
+            white-space: nowrap;
+        }
+        /* Custom Scrollbar Elegan */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hilangkan icon clock default yang terlalu besar di beberapa browser */
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            opacity: 0.45;
+            cursor: pointer;
+            padding: 0;
+        /* Hilangkan icon clock default yang memakan ruang kolom agar jam HH:MM tidak terpotong */
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            display: none;
+            -webkit-appearance: none;
+        }
+        /* Mode Compact Full-Width agar 1 tabel muat dalam 1 layar */
+        .compact-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+        .compact-table .table-time-input {
+            font-size: 8.5px;
+            letter-spacing: -0.04em;
+            min-width: 0;
+            width: 100%;
+            padding: 1px 0;
+        }
+    </style>
+</head>
+<body class="antialiased pb-16">
+
+    <!-- Header Mewah & Sticky -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-sm">
+        <div class="w-full max-w-full mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+                <div id="dbStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>Menghubungkan Cloud...</span>
+                </div>
+                <button onclick="window.tdActions.fillDemoData()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm transition flex items-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Isi Contoh Data
+                </button>
+                <button onclick="window.tdActions.saveCurrentMonth()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold shadow-md shadow-indigo-500/25 transition flex items-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke ARCO Cloud
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama (Tanpa Navigasi Sidebar) -->
+    <main class="w-full max-w-full mx-auto px-2 sm:px-4 pt-5 space-y-5">
+
+        <!-- Filter Periode & Aturan SLA -->
+        <section class="luxury-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-500">Bulan:</label>
+                    <select id="monthSelect" onchange="window.tdActions.changePeriod()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-500">Tahun:</label>
+                    <select id="yearSelect" onchange="window.tdActions.changePeriod()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </select>
+                </div>
+                <div class="hidden md:flex items-center gap-2 pl-3 border-l border-slate-200 text-[11px] font-medium text-slate-600">
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-bold"><i class="fa-solid fa-tag mr-1"></i>Tagging &le; 11:00</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold"><i class="fa-solid fa-truck-fast mr-1"></i>Zona A (A1–B6) &le; 18:00</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 font-bold"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Zona B (C1–C4) &le; 10:00 +1</span>
+                </div>
+            </div>
+
+            <!-- Filter Minggu -->
+            <div id="weekFilterGroup" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button data-week="all" onclick="window.tdActions.setWeekFilter('all')" class="week-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">Semua</button>
+                <button data-week="1" onclick="window.tdActions.setWeekFilter('1')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W1 (1–7)</button>
+                <button data-week="2" onclick="window.tdActions.setWeekFilter('2')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W2 (8–14)</button>
+                <button data-week="3" onclick="window.tdActions.setWeekFilter('3')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W3 (15–21)</button>
+                <button data-week="4" onclick="window.tdActions.setWeekFilter('4')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W4 (22–28)</button>
+                <button data-week="5" onclick="window.tdActions.setWeekFilter('5')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W5 (29–31)</button>
+            </div>
+        </section>
+
+        <!-- KPI Achievement Cards (Per Bulan / Filter Aktif) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Achiv Tagging -->
+            <div class="luxury-card rounded-2xl p-5 relative overflow-hidden border-l-4 border-l-sky-500">
+                <div class="absolute right-4 top-4 w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 border border-sky-100">
+                    <i class="fa-solid fa-tag text-base"></i>
+                </div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Achiv Tagging</p>
+                <h3 id="kpiTaggingAch" class="text-3xl font-display font-extrabold text-slate-900 mt-1.5">0%</h3>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+                    <div id="barTaggingAch" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="kpiTaggingSub" class="text-[11px] text-slate-500 mt-2">Target &le; 11:00 (0/0 tepat waktu)</p>
+            </div>
+
+            <!-- Achiv Delivery -->
+            <div class="luxury-card rounded-2xl p-5 relative overflow-hidden border-l-4 border-l-indigo-500">
+                <div class="absolute right-4 top-4 w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 border border-indigo-100">
+                    <i class="fa-solid fa-truck-fast text-base"></i>
+                </div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Achiv Delivery</p>
+                <h3 id="kpiDeliveryAch" class="text-3xl font-display font-extrabold text-slate-900 mt-1.5">0%</h3>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+                    <div id="barDeliveryAch" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="kpiDeliverySub" class="text-[11px] text-slate-500 mt-2">Zona A &amp; Zona B (0/0 tepat waktu)</p>
+            </div>
+
+            <!-- Achiv Overall -->
+            <div class="luxury-card rounded-2xl p-5 relative overflow-hidden border-l-4 border-l-emerald-500 bg-gradient-to-br from-white via-white to-emerald-50/40">
+                <div class="absolute right-4 top-4 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-200">
+                    <i class="fa-solid fa-award text-base"></i>
+                </div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Achiv Overall</p>
+                <h3 id="kpiOverallAch" class="text-3xl font-display font-extrabold text-emerald-700 mt-1.5">0%</h3>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+                    <div id="barOverallAch" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="kpiOverallSub" class="text-[11px] text-slate-500 mt-2">Gabungan Tagging &amp; Delivery</p>
+            </div>
+
+            <!-- Total Keterlambatan -->
+            <div class="luxury-card rounded-2xl p-5 relative overflow-hidden border-l-4 border-l-rose-500">
+                <div class="absolute right-4 top-4 w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 border border-rose-100">
+                    <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                </div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Terlambat</p>
+                <h3 id="kpiLateCount" class="text-3xl font-display font-extrabold text-rose-600 mt-1.5">0</h3>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+                    <div id="barLateCount" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="kpiLateSub" class="text-[11px] text-slate-500 mt-2">Sesi melewati batas jam SLA</p>
+            </div>
+        </section>
+
+        <!-- Tabel Utama Tagging & Delivery Harian (Aturan Excel Berlaku) -->
+        <section class="luxury-card rounded-2xl overflow-hidden bg-white">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-slate-50 via-white to-indigo-50/40">
+                <div>
+                    <h2 class="text-base sm:text-lg font-display font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-table-cells text-indigo-600"></i>
+                        Tabel Monitoring Tagging &amp; Delivery <span id="tablePeriodLabel" class="text-indigo-600"></span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Aturan Excel aktif: gunakan <strong>Panah</strong> / <strong>Enter</strong> untuk pindah sel, <strong>Ctrl+Z</strong> untuk Undo. Kolom otomatis <strong class="text-rose-600">MERAH</strong> jika melewati target jam.
+                    </p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shadow-sm">
+                    <i class="fa-solid fa-arrows-left-right text-indigo-600"></i> Geser ke kanan untuk semua tanggal
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="compact-table w-full text-left border-collapse">
+                    <thead id="tdTableHead" class="bg-slate-100 text-slate-700 text-[9px] uppercase tracking-tight border-b border-slate-200"></thead>
+                    <tbody id="tdTableBody" class="divide-y divide-slate-200 text-[10px]"></tbody>
+                    <tfoot id="tdTableFoot" class="bg-slate-100/95 font-extrabold border-t-2 border-slate-300 text-[9px] tabular-nums"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pencapaian Per Minggu (W1 – W5) -->
+        <section class="luxury-card rounded-2xl p-4 sm:p-5 bg-white">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
+                <div>
+                    <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-week text-indigo-600"></i>
+                        Pencapaian SLA per Minggu (W1 – W5)
+                    </h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Rincian <strong>Achiv Tagging</strong>, <strong>Achiv Delivery</strong>, dan <strong>Achiv Overall</strong> mingguan (Target 100%).</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <i class="fa-solid fa-bullseye"></i> Target: 100% Tepat Waktu
+                </span>
+            </div>
+            <div id="weeklyAchGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <!-- Diisi otomatis oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- 4 Jenis Kurva Analitik Mewah -->
+        <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- Kurva 1: Area / Line Chart (Daily Achievement) -->
+            <div class="luxury-card rounded-2xl p-5 bg-white">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-area text-sky-600"></i> 1. Kurva Daily Achievement (Line / Area)
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Tren persentase Achiv Tagging, Delivery &amp; Overall per tanggal</p>
+                    </div>
+                </div>
+                <div class="h-72 relative">
+                    <canvas id="dailyAchChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Kurva 2: Grouped Bar Chart (Weekly Achievement) -->
+            <div class="luxury-card rounded-2xl p-5 bg-white">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-indigo-600"></i> 2. Kurva Weekly Achievement (Bar Chart)
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Perbandingan capaian W1–W5 (Tagging vs Delivery vs Overall)</p>
+                    </div>
+                </div>
+                <div class="h-72 relative">
+                    <canvas id="weeklyAchChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Kurva 3: Combo Bar + Line Chart (Monthly Trend Jan–Des) -->
+            <div class="luxury-card rounded-2xl p-5 bg-white">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i> 3. Kurva Monthly Achievement (Combo Chart)
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Tren tahunan <span id="chartYearLabel" class="font-bold text-slate-700">2026</span> (Jan – Des) Achiv Overall vs Target 100%</p>
+                    </div>
+                </div>
+                <div class="h-72 relative">
+                    <canvas id="monthlyAchChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Kurva 4: Doughnut Chart (Distribusi Ketepatan Waktu) -->
+            <div class="luxury-card rounded-2xl p-5 bg-white">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-violet-600"></i> 4. Rasio Tepat Waktu vs Terlambat (Doughnut)
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Proporsi kepatuhan SLA seluruh kategori pada periode filter aktif</p>
+                    </div>
+                </div>
+                <div class="h-72 relative flex items-center justify-center">
+                    <canvas id="statusDoughnutChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-start gap-3">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+        <div>
+            <p id="toastTitle" class="text-xs font-bold"></p>
+            <p id="toastMsg" class="text-[11px] text-slate-300 mt-0.5"></p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase ARCO (Sama seperti sebelumnya)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAZF_Jn2A1CQo7Ydt4EyUYwYh2z2oeuZvs",
+            authDomain: "arco-dsp.firebaseapp.com",
+            projectId: "arco-dsp",
+            storageBucket: "arco-dsp.firebasestorage.app",
+            messagingSenderId: "762911811561",
+            appId: "1:762911811561:web:e6398e333ffe0e51854d78",
+            measurementId: "G-26KQMVCXB2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Definisi Kategori SLA Tagging & Delivery
+        const MESS_ALL = ['A1','A2','A3','A4','B1','B2','B3','B4','B5','B6','C1','C2','C3','C4','LINEN'];
+        const ZONA_A_LIST = ['A1','A2','A3','A4','B1','B2','B3','B4','B5','B6','LINEN'];
+        const ZONA_B_LIST = ['C1','C2','C3','C4'];
+
+        // Struktur rapi: Tagging (per mess) + Delivery Zona A (A1–B6 + LINEN) + Delivery Zona B (C1–C4)
+        const ROWS_CONFIG = [
+            // --- GROUP 1: TAGGING PER MESS (Target ≤ 11:00) ---
+            ...MESS_ALL.map(m => ({
+                key: `tag_${m}`,
+                label: `Tagging ${m}`,
+                sub: 'Tagging • ≤ 11:00',
+                target: '11:00',
+                badge: m === 'LINEN'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-sky-50 text-sky-700 border-sky-200',
+                icon: 'fa-tag',
+                group: 'tagging',
+                section: 'TAGGING'
+            })),
+            // --- GROUP 2: DELIVERY ZONA A (A1 s/d B6 + LINEN, Target ≤ 18:00) ---
+            ...ZONA_A_LIST.map(m => ({
+                key: `delA_${m}`,
+                label: m === 'LINEN' ? 'LINEN' : `Mess ${m}`,
+                sub: 'Zona A • ≤ 18:00',
+                target: '18:00',
+                badge: m === 'LINEN'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                icon: m === 'LINEN' ? 'fa-bed' : 'fa-truck-fast',
+                group: 'delivery',
+                section: 'ZONA_A'
+            })),
+            // --- GROUP 3: DELIVERY ZONA B (C1 s/d C4, Target ≤ 10:00 Esoknya) ---
+            ...ZONA_B_LIST.map(m => ({
+                key: `delB_${m}`,
+                label: `Mess ${m}`,
+                sub: 'Zona B • ≤ 10:00 +1',
+                target: '10:00',
+                badge: 'bg-violet-50 text-violet-700 border-violet-200',
+                icon: 'fa-clock-rotate-left',
+                group: 'delivery',
+                section: 'ZONA_B'
+            }))
+        ];
+
+        const SECTION_META = {
+            TAGGING: {
+                title: 'TAGGING PER MESS (TARGET ≤ 11:00)',
+                desc: '1 tanggal per mess • Merah jika > 11:00',
+                icon: 'fa-tags text-sky-300'
+            },
+            ZONA_A: {
+                title: 'DELIVERY ZONA A — A1 s/d B6 & LINEN (TARGET ≤ 18:00)',
+                desc: 'Jam aktual delivery Zona A dalam satu tanggal',
+                icon: 'fa-truck-fast text-indigo-300'
+            },
+            ZONA_B: {
+                title: 'DELIVERY ZONA B — C1 s/d C4 (TARGET ≤ 10:00 ESOKNYA)',
+                desc: 'Jam aktual delivery Zona B dalam satu tanggal',
+                icon: 'fa-clock-rotate-left text-violet-300'
+            }
+        };
+
+        const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const DAY_NAMES = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+        const YEAR_LIST = [2024, 2025, 2026, 2027, 2028];
+
+        let currentYear = 2026;
+        let currentMonth = new Date().getMonth();
+        let selectedWeekFilter = 'all';
+        let tdData = {};
+        let monthlyTrendOverall = Array(12).fill(0);
+
+        let dailyAchChart = null;
+        let weeklyAchChart = null;
+        let monthlyAchChart = null;
+        let statusDoughnutChart = null;
+
+        const undoStack = [];
+        const MAX_UNDO_STEPS = 50;
+
+        function pushUndo(key, dayIdx, oldVal) {
+            undoStack.push({ key, dayIdx, oldVal });
+            if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+        }
+
+        function performUndo() {
+            if (!undoStack.length) {
+                showToast('Undo Kosong', 'Tidak ada perubahan sebelumnya untuk dibatalkan.', 'error');
+                return;
+            }
+            const last = undoStack.pop();
+            if (tdData[last.key]) {
+                tdData[last.key][last.dayIdx] = last.oldVal;
+                renderAll();
+                showToast('Undo Berhasil', `Nilai dikembalikan ke ${last.oldVal || 'kosong'}.`);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                e.preventDefault();
+                performUndo();
+            }
+        });
+
+        function getDaysInMonth(year, monthIdx) {
+            return new Date(year, monthIdx + 1, 0).getDate();
+        }
+
+        function getActiveDays() {
+            const total = getDaysInMonth(currentYear, currentMonth);
+            if (selectedWeekFilter === '1') return [1,2,3,4,5,6,7];
+            if (selectedWeekFilter === '2') return [8,9,10,11,12,13,14];
+            if (selectedWeekFilter === '3') return [15,16,17,18,19,20,21];
+            if (selectedWeekFilter === '4') return [22,23,24,25,26,27,28];
+            if (selectedWeekFilter === '5') {
+                const arr = [];
+                for (let d = 29; d <= total; d++) arr.push(d);
+                return arr.length ? arr : [28];
+            }
+            return Array.from({ length: total }, (_, i) => i + 1);
+        }
+
+        function timeToMinutes(t) {
+            if (!t || typeof t !== 'string' || !t.includes(':')) return null;
+            const [h, m] = t.split(':').map(Number);
+            if (Number.isNaN(h) || Number.isNaN(m)) return null;
+            return h * 60 + m;
+        }
+
+        function isOnTime(val, target) {
+            const vMin = timeToMinutes(val);
+            const tMin = timeToMinutes(target);
+            if (vMin === null || tMin === null) return null;
+            return vMin <= tMin;
+        }
+
+        function fmtPct(pct) {
+            if (pct === 0 || pct >= 100) return `${Math.floor(pct)}%`;
+            return `${pct.toFixed(1)}%`;
+        }
+
+        function setDbStatus(type, text) {
+            const el = document.getElementById('dbStatus');
+            if (!el) return;
+            const styles = {
+                connected: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                saving: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                error: 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+            const dots = {
+                connected: 'bg-emerald-500',
+                saving: 'bg-indigo-500 animate-pulse',
+                error: 'bg-rose-500'
+            };
+            el.className = `flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border ${styles[type] || styles.connected}`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dots[type] || dots.connected}"></span><span>${text}</span>`;
+        }
+
+        function showToast(title, msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMsg').textContent = msg;
+            icon.className = type === 'error'
+                ? 'fa-solid fa-circle-xmark text-rose-400 mt-0.5'
+                : 'fa-solid fa-circle-check text-emerald-400 mt-0.5';
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function initEmptyData() {
+            const days = getDaysInMonth(currentYear, currentMonth);
+            tdData = {};
+            ROWS_CONFIG.forEach(r => {
+                tdData[r.key] = Array(days).fill('');
+            });
+        }
+
+        function populatePeriodSelectors() {
+            const monthSel = document.getElementById('monthSelect');
+            const yearSel = document.getElementById('yearSelect');
+            if (monthSel && monthSel.options.length === 0) {
+                MONTH_NAMES.forEach((name, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(idx);
+                    opt.textContent = name;
+                    if (idx === currentMonth) opt.selected = true;
+                    monthSel.appendChild(opt);
+                });
+            }
+            if (yearSel && yearSel.options.length === 0) {
+                YEAR_LIST.forEach(y => {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    if (y === currentYear) opt.selected = true;
+                    yearSel.appendChild(opt);
+                });
+            }
+        }
+
+        async function loadFromFirebase() {
+            const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}`;
+            setDbStatus('saving', 'Memuat Data...');
+            try {
+                const snap = await getDoc(doc(db, "arco_tagging_delivery", docId));
+                if (snap.exists() && snap.data().tdData) {
+                    const loaded = snap.data().tdData;
+                    const days = getDaysInMonth(currentYear, currentMonth);
+                    tdData = {};
+                    ROWS_CONFIG.forEach(r => {
+                        tdData[r.key] = Array.from({ length: days }, (_, i) => loaded[r.key]?.[i] ?? '');
+                    });
+                } else {
+                    initEmptyData();
+                }
+                setDbStatus('connected', 'Terhubung ke ARCO Cloud');
+            } catch (err) {
+                console.error(err);
+                initEmptyData();
+                setDbStatus('error', 'Mode Lokal (Offline)');
+            }
+            renderAll();
+        }
+
+        async function saveCurrentMonth() {
+            const docId = `${currentYear}_${String(currentMonth + 1).padStart(2, '0')}`;
+            setDbStatus('saving', 'Menyimpan ke Cloud...');
+            try {
+                await setDoc(doc(db, "arco_tagging_delivery", docId), {
+                    year: currentYear,
+                    month: currentMonth + 1,
+                    monthName: MONTH_NAMES[currentMonth],
+                    updatedAt: new Date().toISOString(),
+                    tdData
+                });
+                setDbStatus('connected', 'Tersimpan di ARCO Cloud');
+                showToast('Berhasil!', `Data Tagging & Delivery ${MONTH_NAMES[currentMonth]} ${currentYear} tersimpan.`);
+            } catch (err) {
+                console.error(err);
+                setDbStatus('error', 'Gagal Menyimpan');
+                showToast('Gagal Menyimpan', 'Periksa koneksi Firestore Anda.', 'error');
+            }
+        }
+
+        // Hitung statistik untuk sekumpulan hari tertentu (index 0-based)
+        function calcStats(dayIndices) {
+            let tagOk = 0, tagTotal = 0;
+            let delOk = 0, delTotal = 0;
+            let lateCount = 0;
+
+            dayIndices.forEach(idx => {
+                ROWS_CONFIG.forEach(row => {
+                    const st = isOnTime(tdData[row.key]?.[idx], row.target);
+                    if (st === null) return;
+                    if (row.group === 'tagging') {
+                        tagTotal++;
+                        if (st) tagOk++; else lateCount++;
+                    } else {
+                        delTotal++;
+                        if (st) delOk++; else lateCount++;
+                    }
+                });
+            });
+
+            const allOk = tagOk + delOk;
+            const allTotal = tagTotal + delTotal;
+
+            return {
+                tagOk, tagTotal, tagPct: tagTotal ? (tagOk / tagTotal) * 100 : 0,
+                delOk, delTotal, delPct: delTotal ? (delOk / delTotal) * 100 : 0,
+                allOk, allTotal, allPct: allTotal ? (allOk / allTotal) * 100 : 0,
+                lateCount
+            };
+        }
+
+        function renderWeeklyCards(daysInMonth) {
+            const container = document.getElementById('weeklyAchGrid');
+            if (!container) return;
+
+            const weeks = [
+                { key: '1', label: 'W1', range: 'Tgl 1–7', start: 0, end: Math.min(7, daysInMonth) },
+                { key: '2', label: 'W2', range: 'Tgl 8–14', start: 7, end: Math.min(14, daysInMonth) },
+                { key: '3', label: 'W3', range: 'Tgl 15–21', start: 14, end: Math.min(21, daysInMonth) },
+                { key: '4', label: 'W4', range: 'Tgl 22–28', start: 21, end: Math.min(28, daysInMonth) },
+                { key: '5', label: 'W5', range: daysInMonth > 28 ? `Tgl 29–${daysInMonth}` : 'N/A', start: 28, end: daysInMonth }
+            ];
+
+            container.innerHTML = weeks.map(w => {
+                const indices = [];
+                for (let i = w.start; i < w.end; i++) indices.push(i);
+                const st = calcStats(indices);
+                const isSelected = selectedWeekFilter === w.key;
+                const isPerfect = st.allTotal > 0 && st.allPct === 100;
+
+                const cardBorder = isSelected
+                    ? 'ring-2 ring-indigo-500 border-indigo-400 bg-indigo-50/40'
+                    : isPerfect
+                        ? 'border-emerald-200 bg-emerald-50/35'
+                        : st.allTotal === 0
+                            ? 'border-slate-200 bg-slate-50/50'
+                            : 'border-rose-200 bg-rose-50/30';
+
+                return `
+                    <div class="rounded-xl p-3.5 border ${cardBorder} transition-all flex flex-col gap-2.5">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-xs font-extrabold text-slate-900">${w.label} <span class="font-medium text-slate-500">(${w.range})</span></div>
+                                <div class="text-[10px] text-slate-500">${indices.length} hari aktif</div>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${isPerfect ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : st.allTotal === 0 ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-rose-100 text-rose-700 border-rose-200'}">
+                                ${st.allTotal === 0 ? 'Kosong' : isPerfect ? '100%!' : fmtPct(st.allPct)}
+                            </span>
+                        </div>
+                        <div class="space-y-1.5 text-[11px]">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600"><i class="fa-solid fa-tag text-sky-500 mr-1"></i>Tagging</span>
+                                <span class="font-bold ${st.tagTotal && st.tagPct === 100 ? 'text-emerald-700' : st.tagTotal ? 'text-rose-600' : 'text-slate-400'}">${fmtPct(st.tagPct)}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600"><i class="fa-solid fa-truck-fast text-indigo-500 mr-1"></i>Delivery</span>
+                                <span class="font-bold ${st.delTotal && st.delPct === 100 ? 'text-emerald-700' : st.delTotal ? 'text-rose-600' : 'text-slate-400'}">${fmtPct(st.delPct)}</span>
+                            </div>
+                            <div class="pt-1.5 border-t border-slate-200/80 flex justify-between items-center">
+                                <span class="font-bold text-slate-800">Overall</span>
+                                <span class="font-extrabold text-sm ${st.allTotal && st.allPct === 100 ? 'text-emerald-700' : st.allTotal ? 'text-indigo-700' : 'text-slate-400'}">${fmtPct(st.allPct)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCharts(activeDays, fullStats) {
+            const chartYearLabel = document.getElementById('chartYearLabel');
+            if (chartYearLabel) chartYearLabel.textContent = currentYear;
+
+            const commonTooltip = {
+                backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                titleColor: '#f8fafc',
+                bodyColor: '#e2e8f0',
+                padding: 12,
+                cornerRadius: 12,
+                mode: 'index',
+                intersect: false
+            };
+            const commonLegend = {
+                position: 'top',
+                align: 'end',
+                labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { family: 'Inter', size: 11, weight: '600' } }
+            };
+
+            // 1. Daily Achievement Chart (Area/Line)
+            const elD = document.getElementById('dailyAchChart');
+            if (elD) {
+                const ctx = elD.getContext('2d');
+                if (dailyAchChart) dailyAchChart.destroy();
+                const tagSeries = [], delSeries = [], ovSeries = [];
+                activeDays.forEach(d => {
+                    const st = calcStats([d - 1]);
+                    tagSeries.push(Number(st.tagPct.toFixed(1)));
+                    delSeries.push(Number(st.delPct.toFixed(1)));
+                    ovSeries.push(Number(st.allPct.toFixed(1)));
+                });
+
+                const gradOv = ctx.createLinearGradient(0, 0, 0, 260);
+                gradOv.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+                gradOv.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+                dailyAchChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: activeDays.map(d => `Tgl ${d}`),
+                        datasets: [
+                            { label: 'Overall (%)', data: ovSeries, borderColor: '#059669', backgroundColor: gradOv, borderWidth: 3, fill: true, tension: 0.35, pointRadius: 3 },
+                            { label: 'Tagging (%)', data: tagSeries, borderColor: '#0284c7', borderWidth: 2, borderDash: [4, 4], tension: 0.35, pointRadius: 2.5 },
+                            { label: 'Delivery (%)', data: delSeries, borderColor: '#4f46e5', borderWidth: 2, tension: 0.35, pointRadius: 2.5 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: commonLegend },
+                        scales: {
+                            y: { min: 0, max: 105, ticks: { callback: v => v + '%', font: { size: 10 } }, grid: { color: 'rgba(203,213,225,0.4)' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 9, weight: '600' } } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Weekly Achievement Chart (Grouped Bar)
+            const elW = document.getElementById('weeklyAchChart');
+            if (elW) {
+                const ctx = elW.getContext('2d');
+                if (weeklyAchChart) weeklyAchChart.destroy();
+                const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+                const weeks = [
+                    { label: 'W1', start: 0, end: Math.min(7, daysInMonth) },
+                    { label: 'W2', start: 7, end: Math.min(14, daysInMonth) },
+                    { label: 'W3', start: 14, end: Math.min(21, daysInMonth) },
+                    { label: 'W4', start: 21, end: Math.min(28, daysInMonth) },
+                    { label: 'W5', start: 28, end: daysInMonth }
+                ];
+                const wTag = [], wDel = [], wOv = [];
+                weeks.forEach(w => {
+                    const idx = [];
+                    for (let i = w.start; i < w.end; i++) idx.push(i);
+                    const st = calcStats(idx);
+                    wTag.push(Number(st.tagPct.toFixed(1)));
+                    wDel.push(Number(st.delPct.toFixed(1)));
+                    wOv.push(Number(st.allPct.toFixed(1)));
+                });
+
+                weeklyAchChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: weeks.map(w => w.label),
+                        datasets: [
+                            { label: 'Tagging (%)', data: wTag, backgroundColor: '#38bdf8', borderRadius: 6 },
+                            { label: 'Delivery (%)', data: wDel, backgroundColor: '#6366f1', borderRadius: 6 },
+                            { label: 'Overall (%)', data: wOv, backgroundColor: '#10b981', borderRadius: 6 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: commonLegend },
+                        scales: {
+                            y: { min: 0, max: 105, ticks: { callback: v => v + '%', font: { size: 10 } }, grid: { color: 'rgba(203,213,225,0.4)' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '700' } } }
+                        }
+                    }
+                });
+            }
+
+            // 3. Monthly Achievement Chart (Combo Bar + Target Line)
+            const elM = document.getElementById('monthlyAchChart');
+            if (elM) {
+                const ctx = elM.getContext('2d');
+                if (monthlyAchChart) monthlyAchChart.destroy();
+                monthlyTrendOverall[currentMonth] = Number(fullStats.allPct.toFixed(1));
+                monthlyAchChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: MONTH_NAMES.map(m => m.slice(0, 3)),
+                        datasets: [
+                            {
+                                type: 'line',
+                                label: 'Target SLA (100%)',
+                                data: Array(12).fill(100),
+                                borderColor: '#e11d48',
+                                borderDash: [6, 5],
+                                borderWidth: 2,
+                                pointRadius: 0
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Achiv Overall (%)',
+                                data: monthlyTrendOverall,
+                                backgroundColor: monthlyTrendOverall.map((_, i) => i === currentMonth ? '#059669' : '#94a3b8'),
+                                borderRadius: 8
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { tooltip: commonTooltip, legend: commonLegend },
+                        scales: {
+                            y: { min: 0, max: 110, ticks: { callback: v => v + '%', font: { size: 10 } }, grid: { color: 'rgba(203,213,225,0.4)' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+                        }
+                    }
+                });
+            }
+
+            // 4. Doughnut Chart (Tepat Waktu vs Terlambat)
+            const elPie = document.getElementById('statusDoughnutChart');
+            if (elPie) {
+                const ctx = elPie.getContext('2d');
+                if (statusDoughnutChart) statusDoughnutChart.destroy();
+                statusDoughnutChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Tepat Waktu (On-Time)', 'Terlambat (Late)'],
+                        datasets: [{
+                            data: [fullStats.allOk, fullStats.lateCount],
+                            backgroundColor: ['#10b981', '#ef4444'],
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16, font: { family: 'Inter', size: 12, weight: '600' } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderAll() {
+            const thead = document.getElementById('tdTableHead');
+            const tbody = document.getElementById('tdTableBody');
+            const tfoot = document.getElementById('tdTableFoot');
+            const label = document.getElementById('tablePeriodLabel');
+            if (!thead || !tbody || !tfoot) return;
+
+            if (label) label.textContent = `(${MONTH_NAMES[currentMonth]} ${currentYear})`;
+
+            const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+            const activeDays = getActiveDays();
+            const activeIndices = activeDays.map(d => d - 1);
+
+            // Header 2 Baris: Tanggal (colspan 2) -> Tag | Del bersebelahan
+            let hRow1 = `<tr>
+                <th rowspan="2" class="sticky-col px-1.5 py-1.5 text-left font-extrabold text-slate-900 border-r border-b border-slate-300 w-[96px]">Mess / Zona</th>`;
+            let hRow2 = `<tr class="text-[7.5px] font-bold">`;
+
+            activeDays.forEach(d => {
+                const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+                const isSunday = dayName === 'Min';
+                hRow1 += `<th colspan="2" class="px-0 py-1 text-center border-r border-b border-slate-300 bg-slate-100/90 whitespace-nowrap">
+                    <div class="leading-none font-extrabold text-slate-800 text-[8.5px]">${d}</div>
+                    <div class="text-[7px] font-semibold normal-case ${isSunday ? 'text-rose-600' : 'text-slate-500'}">${dayName.slice(0,2)}</div>
+                </th>`;
+                hRow2 += `<th class="px-0 py-0.5 text-center border-r border-slate-200 bg-sky-50/90 text-sky-700">T</th>
+                          <th class="px-0 py-0.5 text-center border-r border-slate-300 bg-indigo-50/90 text-indigo-700">D</th>`;
+            });
+
+            hRow1 += `<th rowspan="2" class="px-1 py-1.5 text-center bg-slate-200/90 text-slate-900 font-extrabold border-b border-slate-300 w-[46px] whitespace-nowrap text-[8px]">ACHIV</th></tr>`;
+            hRow2 += `</tr>`;
+            thead.innerHTML = hRow1 + hRow2;
+
+            // Body Tabel: 1 Baris per Mess, Tagging & Delivery Bersebelahan
+            tbody.innerHTML = '';
+            const sections = [
+                {
+                    title: 'ZONA A — MESS A1 s/d B6 & LINEN (Tagging ≤ 11:00 • Delivery ≤ 18:00)',
+                    icon: 'fa-truck-fast text-indigo-300',
+                    messes: ZONA_A_LIST,
+                    delPrefix: 'delA_',
+                    delTarget: '18:00',
+                    delLabel: 'Zona A ≤ 18:00',
+                    badge: (m) => m === 'LINEN' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                },
+                {
+                    title: 'ZONA B — MESS C1 s/d C4 (Tagging ≤ 11:00 • Delivery ≤ 10:00 Esoknya)',
+                    icon: 'fa-clock-rotate-left text-violet-300',
+                    messes: ZONA_B_LIST,
+                    delPrefix: 'delB_',
+                    delTarget: '10:00',
+                    delLabel: 'Zona B ≤ 10:00 +1',
+                    badge: () => 'bg-violet-50 text-violet-700 border-violet-200'
+                }
+            ];
+
+            sections.forEach(sec => {
+                const gTr = document.createElement('tr');
+                gTr.className = 'group-row-header';
+                gTr.innerHTML = `<td colspan="${activeDays.length * 2 + 2}" class="px-4 py-2 text-[11px] font-extrabold uppercase">
+                    <span class="flex items-center gap-2"><i class="fa-solid ${sec.icon}"></i>${sec.title}</span>
+                </td>`;
+                tbody.appendChild(gTr);
+
+                sec.messes.forEach(m => {
+                    const tagKey = `tag_${m}`;
+                    const delKey = `${sec.delPrefix}${m}`;
+                    let okCount = 0, totalFilled = 0;
+
+                    let rowHtml = `<td class="sticky-col px-1.5 py-0.5 border-r border-slate-300">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded border flex items-center justify-center text-[8px] shadow-sm shrink-0 ${sec.badge(m)}">
+                                <i class="fa-solid ${m === 'LINEN' ? 'fa-bed' : 'fa-building'}"></i>
+                            </span>
+                            <div class="leading-tight truncate">
+                                <div class="font-bold text-slate-900 text-[9.5px]">${m === 'LINEN' ? 'LINEN' : 'Mess ' + m}</div>
+                                <div class="text-[7px] text-slate-500 font-medium">${sec.delLabel}</div>
+                            </div>
+                        </div>
+                    </td>`;
+
+                    activeDays.forEach(d => {
+                        const idx = d - 1;
+                        const tVal = tdData[tagKey]?.[idx] || '';
+                        const tSt = isOnTime(tVal, '11:00');
+                        if (tSt !== null) { totalFilled++; if (tSt) okCount++; }
+                        const tCls = tSt === false ? 'late-cell' : tSt === true ? 'ontime-cell' : 'bg-white';
+
+                        const dVal = tdData[delKey]?.[idx] || '';
+                        const dSt = isOnTime(dVal, sec.delTarget);
+                        if (dSt !== null) { totalFilled++; if (dSt) okCount++; }
+                        const dCls = dSt === false ? 'late-cell' : dSt === true ? 'ontime-cell' : 'bg-white';
+
+                        rowHtml += `
+                            <td class="px-0 py-0 text-center border-r border-slate-200/80 ${tCls}">
+                                <input type="time" value="${tVal}"
+                                    data-key="${tagKey}" data-day="${idx}"
+                                    onkeydown="window.tdActions.handleKeyDown(event, this)"
+                                    onchange="window.tdActions.updateTime('${tagKey}', ${idx}, this.value)"
+                                    class="table-time-input rounded" />
+                            </td>
+                            <td class="px-0 py-0 text-center border-r border-slate-300 ${dCls}">
+                                <input type="time" value="${dVal}"
+                                    data-key="${delKey}" data-day="${idx}"
+                                    onkeydown="window.tdActions.handleKeyDown(event, this)"
+                                    onchange="window.tdActions.updateTime('${delKey}', ${idx}, this.value)"
+                                    class="table-time-input rounded" />
+                            </td>`;
+                    });
+
+                    const rowPct = totalFilled ? (okCount / totalFilled) * 100 : 0;
+                    const rowAchCls = totalFilled === 0 ? 'text-slate-400' : rowPct === 100 ? 'text-emerald-700' : 'text-rose-600';
+                    rowHtml += `<td class="px-1 py-0.5 text-center font-extrabold bg-slate-50 text-[9px] whitespace-nowrap ${rowAchCls}">${fmtPct(rowPct)}</td>`;
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/70 transition-colors';
+                    tr.innerHTML = rowHtml;
+                    tbody.appendChild(tr);
+                });
+            });
+
+            // Footer: 2 Baris Achievement per Tanggal (Tagging & Delivery bersebelahan + Overall)
+            const overallStats = calcStats(activeIndices);
+            let fRow1 = `<tr class="border-t-2 border-slate-300 bg-slate-50 text-[8px]">
+                <td class="sticky-col px-1.5 py-1 text-slate-800 border-r border-slate-300 font-bold">ACHIV T / D</td>`;
+            let fRow2 = `<tr class="bg-slate-100/95 text-[8.5px]">
+                <td class="sticky-col px-1.5 py-1.5 text-slate-900 border-r border-slate-300 font-extrabold">OVERALL</td>`;
+
+            activeDays.forEach(d => {
+                const st = calcStats([d - 1]);
+                const tCls = st.tagTotal === 0 ? 'text-slate-400' : st.tagPct === 100 ? 'bg-emerald-50/70 text-emerald-700' : 'bg-rose-50/70 text-rose-600';
+                const dCls = st.delTotal === 0 ? 'text-slate-400' : st.delPct === 100 ? 'bg-emerald-50/70 text-emerald-700' : 'bg-rose-50/70 text-rose-600';
+                const oCls = st.allTotal === 0 ? 'text-slate-400' : st.allPct === 100 ? 'bg-emerald-100/80 text-emerald-800' : 'bg-rose-100/80 text-rose-700';
+
+                fRow1 += `<td class="px-0 py-1 text-center border-r border-slate-200 whitespace-nowrap ${tCls}">${st.tagTotal === 0 ? '-' : Math.round(st.tagPct)}</td>
+                          <td class="px-0 py-1 text-center border-r border-slate-300 whitespace-nowrap ${dCls}">${st.delTotal === 0 ? '-' : Math.round(st.delPct)}</td>`;
+                fRow2 += `<td colspan="2" class="px-0 py-1.5 text-center border-r border-slate-300 font-extrabold whitespace-nowrap ${oCls}">${st.allTotal === 0 ? '-' : fmtPct(st.allPct)}</td>`;
+            });
+
+            fRow1 += `<td class="px-0.5 py-1 text-center bg-slate-200/80 text-slate-800 text-[7.5px] leading-tight whitespace-nowrap">T:${Math.round(overallStats.tagPct)}%<br>D:${Math.round(overallStats.delPct)}%</td></tr>`;
+            fRow2 += `<td class="px-1 py-1.5 text-center bg-slate-200 text-slate-900 font-extrabold text-[8.5px] whitespace-nowrap">${fmtPct(overallStats.allPct)}</td></tr>`;
+            tfoot.innerHTML = fRow1 + fRow2;
+
+            // Update KPI Cards
+            document.getElementById('kpiTaggingAch').textContent = fmtPct(overallStats.tagPct);
+            document.getElementById('barTaggingAch').style.width = `${overallStats.tagPct}%`;
+            document.getElementById('kpiTaggingSub').textContent = `Target ≤ 11:00 (${overallStats.tagOk}/${overallStats.tagTotal} tepat waktu)`;
+
+            document.getElementById('kpiDeliveryAch').textContent = fmtPct(overallStats.delPct);
+            document.getElementById('barDeliveryAch').style.width = `${overallStats.delPct}%`;
+            document.getElementById('kpiDeliverySub').textContent = `Zona A & Zona B (${overallStats.delOk}/${overallStats.delTotal} tepat waktu)`;
+
+            document.getElementById('kpiOverallAch').textContent = fmtPct(overallStats.allPct);
+            document.getElementById('barOverallAch').style.width = `${overallStats.allPct}%`;
+            document.getElementById('kpiOverallSub').textContent = `Gabungan (${overallStats.allOk}/${overallStats.allTotal} tepat waktu)`;
+
+            const latePct = overallStats.allTotal ? (overallStats.lateCount / overallStats.allTotal) * 100 : 0;
+            document.getElementById('kpiLateCount').textContent = String(overallStats.lateCount);
+            document.getElementById('barLateCount').style.width = `${latePct}%`;
+            document.getElementById('kpiLateSub').textContent = `${fmtPct(latePct)} sesi melewati batas SLA`;
+
+            renderWeeklyCards(daysInMonth);
+            renderCharts(activeDays, overallStats);
+        }
+
+        window.tdActions = {
+            changePeriod: async () => {
+                currentMonth = Number(document.getElementById('monthSelect').value);
+                currentYear = Number(document.getElementById('yearSelect').value);
+                await loadFromFirebase();
+            },
+            setWeekFilter: (w) => {
+                selectedWeekFilter = w;
+                document.querySelectorAll('.week-btn').forEach(btn => {
+                    btn.className = btn.dataset.week === w
+                        ? 'week-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition'
+                        : 'week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                });
+                renderAll();
+            },
+            updateTime: (key, dayIdx, val) => {
+                if (!tdData[key]) tdData[key] = Array(getDaysInMonth(currentYear, currentMonth)).fill('');
+                const oldVal = tdData[key][dayIdx] || '';
+                if (oldVal !== val) pushUndo(key, dayIdx, oldVal);
+                tdData[key][dayIdx] = val;
+                renderAll();
+            },
+            handleKeyDown: (e, input) => {
+                const key = e.key;
+                if (!['Enter', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+                const tbody = input.closest('tbody');
+                const tr = input.closest('tr');
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                const rIdx = rows.indexOf(tr);
+                const inputsInRow = Array.from(tr.querySelectorAll('input'));
+                const cIdx = inputsInRow.indexOf(input);
+
+                let nr = rIdx, nc = cIdx;
+                if (key === 'Enter' || key === 'ArrowDown') { e.preventDefault(); nr = e.shiftKey ? rIdx - 1 : rIdx + 1; }
+                else if (key === 'ArrowUp') { e.preventDefault(); nr = rIdx - 1; }
+                else if (key === 'ArrowRight') { nc = cIdx + 1; }
+                else if (key === 'ArrowLeft') { nc = cIdx - 1; }
+
+                if (nr >= 0 && nr < rows.length) {
+                    const targetInputs = Array.from(rows[nr].querySelectorAll('input'));
+                    if (nc >= 0 && nc < targetInputs.length) {
+                        targetInputs[nc].focus();
+                    }
+                }
+            },
+            fillDemoData: () => {
+                const days = getDaysInMonth(currentYear, currentMonth);
+                const randTime = (baseH, maxLateM) => {
+                    const offset = Math.floor(Math.random() * maxLateM) - Math.floor(maxLateM * 0.72);
+                    const totalM = baseH * 60 + offset;
+                    const h = String(Math.floor(totalM / 60)).padStart(2, '0');
+                    const m = String(totalM % 60).padStart(2, '0');
+                    return `${h}:${m}`;
+                };
+                tdData = {};
+                ROWS_CONFIG.forEach(r => {
+                    const baseH = r.target === '11:00' ? 11 : r.target === '18:00' ? 18 : 10;
+                    tdData[r.key] = Array.from({ length: days }, () => randTime(baseH, 55));
+                });
+                monthlyTrendOverall = Array.from({ length: 12 }, () => Math.floor(Math.random() * 25) + 75);
+                renderAll();
+                showToast('Contoh Data Terisi', 'Simulasi waktu Tagging & setiap Mess (A1–C4 + LINEN) siap dievaluasi.');
+            },
+            saveCurrentMonth
+        };
+
+        // Inisialisasi
+        populatePeriodSelectors();
+        loadFromFirebase();
+    </script>
+</body>
+</html>
