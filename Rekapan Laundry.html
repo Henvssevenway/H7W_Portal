@@ -232,7 +232,7 @@
                     </div>
                     <!-- Mini Trend Curve Sparkline -->
                     <div class="pt-0.5">
-                        <div class="text-[9px] font-bold text-platinum-400 mb-1">Kurva Tren 7 Hari</div>
+                        <div class="text-[9px] font-bold text-platinum-400 mb-1">Kurva Selasa &ndash; Senin</div>
                         <div class="relative h-[85px] w-full bg-black/25 rounded-lg p-1.5 border border-white/5">
                             <canvas id="sidebarMiniCurveChart"></canvas>
                         </div>
@@ -713,7 +713,7 @@
                             <h2 class="text-xl font-extrabold text-platinum-950 flex items-center gap-2.5">
                                 <i class="fa-solid fa-chart-line text-emerald-700"></i> Frekuensi Kehadiran & Kurva Performa Karyawan
                             </h2>
-                            <p class="text-xs text-platinum-600 font-medium mt-1">Analisis grafik kurva tren kehadiran, perbandingan status antar personel, dan ekspor laporan PDF eksekutif.</p>
+                            <p class="text-xs text-platinum-600 font-medium mt-1">Analisis grafik kurva tren kehadiran (siklus mingguan Selasa &ndash; Senin), perbandingan status antar personel, dan ekspor laporan PDF eksekutif.</p>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
@@ -733,27 +733,70 @@
                         </div>
                     </div>
 
-                    <!-- 4 KPI SUMMARY CARDS -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="bg-white p-4 rounded-xl border border-platinum-300 shadow-2xs">
-                            <div class="text-[11px] font-extrabold text-platinum-500 uppercase">Tingkat Kehadiran</div>
-                            <div id="kpiAttendanceRate" class="text-2xl font-mono font-extrabold text-emerald-700 mt-1">0%</div>
-                            <div id="kpiRangeSubtitle" class="text-[11px] text-platinum-600 font-semibold mt-1">7 Hari Terakhir</div>
+                    <!-- RINGKASAN UTAMA: TOTAL HADIR, OFF, SAKIT, IZIN & ALPA (BAGIAN PALING ATAS) -->
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-platinum-900">Ringkasan Akumulasi Kehadiran</span>
+                                <span id="kpiRangeSubtitle" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-platinum-200 text-platinum-800 border border-platinum-300">Selasa &ndash; Senin</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs font-bold text-platinum-700 bg-platinum-100 px-3 py-1 rounded-xl border border-platinum-200">
+                                <span>Tingkat Kehadiran:</span>
+                                <span id="kpiAttendanceRate" class="font-mono font-extrabold text-emerald-700 text-sm">0%</span>
+                            </div>
                         </div>
-                        <div class="bg-white p-4 rounded-xl border border-platinum-300 shadow-2xs">
-                            <div class="text-[11px] font-extrabold text-platinum-500 uppercase">Total Kehadiran (Hadir)</div>
-                            <div id="kpiHadirTotal" class="text-2xl font-mono font-extrabold text-platinum-950 mt-1">0 Hari</div>
-                            <div class="text-[11px] text-platinum-600 font-semibold mt-1">Shift Terverifikasi</div>
-                        </div>
-                        <div class="bg-white p-4 rounded-xl border border-platinum-300 shadow-2xs">
-                            <div class="text-[11px] font-extrabold text-platinum-500 uppercase">Total Alpa</div>
-                            <div id="kpiAlpaTotal" class="text-2xl font-mono font-extrabold text-red-700 mt-1">0 Hari</div>
-                            <div class="text-[11px] text-platinum-600 font-semibold mt-1">Tanpa Keterangan</div>
-                        </div>
-                        <div class="bg-white p-4 rounded-xl border border-platinum-300 shadow-2xs">
-                            <div class="text-[11px] font-extrabold text-platinum-500 uppercase">Total Sakit / Izin / Cuti</div>
-                            <div id="kpiSicTotal" class="text-2xl font-mono font-extrabold text-amber-700 mt-1">0 Hari</div>
-                            <div class="text-[11px] text-platinum-600 font-semibold mt-1">Izin & Ketidakhadiran Sah</div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                            <!-- Rata-rata Hadir -->
+                            <div class="luxury-subcard p-4 rounded-xl border-l-4 border-l-emerald-600">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold text-emerald-800 uppercase tracking-wide">Rata-rata Hadir</span>
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                                </div>
+                                <div id="kpiHadirTotal" class="text-2xl font-mono font-extrabold text-platinum-950 mt-2">0 Hari</div>
+                                <div id="kpiHadirSub" class="text-[10px] text-platinum-500 font-semibold mt-0.5">Rata-rata per karyawan</div>
+                            </div>
+
+                            <!-- Rata-rata Off -->
+                            <div class="luxury-subcard p-4 rounded-xl border-l-4 border-l-platinum-600">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold text-platinum-700 uppercase tracking-wide">Rata-rata Off</span>
+                                    <span class="w-7 h-7 rounded-lg bg-platinum-200 text-platinum-700 flex items-center justify-center text-xs"><i class="fa-solid fa-mug-hot"></i></span>
+                                </div>
+                                <div id="kpiOffTotal" class="text-2xl font-mono font-extrabold text-platinum-900 mt-2">0 Hari</div>
+                                <div id="kpiOffSub" class="text-[10px] text-platinum-500 font-semibold mt-0.5">Rata-rata per karyawan</div>
+                            </div>
+
+                            <!-- Total Sakit -->
+                            <div class="luxury-subcard p-4 rounded-xl border-l-4 border-l-amber-500">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wide">Total Sakit</span>
+                                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs"><i class="fa-solid fa-notes-medical"></i></span>
+                                </div>
+                                <div id="kpiSakitTotal" class="text-2xl font-mono font-extrabold text-amber-700 mt-2">0 Hari</div>
+                                <div class="text-[10px] text-platinum-500 font-semibold mt-0.5">Izin Kesehatan</div>
+                            </div>
+
+                            <!-- Total Izin -->
+                            <div class="luxury-subcard p-4 rounded-xl border-l-4 border-l-sky-500">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold text-sky-800 uppercase tracking-wide">Total Izin</span>
+                                    <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs"><i class="fa-solid fa-envelope-open-text"></i></span>
+                                </div>
+                                <div id="kpiIzinTotal" class="text-2xl font-mono font-extrabold text-sky-700 mt-2">0 Hari</div>
+                                <div class="text-[10px] text-platinum-500 font-semibold mt-0.5">Izin Keperluan Sah</div>
+                            </div>
+
+                            <!-- Total Alpa -->
+                            <div class="luxury-subcard p-4 rounded-xl border-l-4 border-l-red-600 col-span-2 sm:col-span-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold text-red-800 uppercase tracking-wide">Total Alpa</span>
+                                    <span class="w-7 h-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center text-xs"><i class="fa-solid fa-circle-xmark"></i></span>
+                                </div>
+                                <div id="kpiAlpaTotal" class="text-2xl font-mono font-extrabold text-red-700 mt-2">0 Hari</div>
+                                <div class="text-[10px] text-platinum-500 font-semibold mt-0.5">Tanpa Keterangan</div>
+                            </div>
                         </div>
                     </div>
 
@@ -762,9 +805,9 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                             <div>
                                 <h3 class="text-sm font-extrabold text-platinum-950">Kurva Frekuensi Kehadiran Harian</h3>
-                                <p class="text-[11px] text-platinum-600 font-medium">Visualisasi kurva jumlah karyawan Hadir vs Alpa/Sakit/Izin per tanggal</p>
+                                <p class="text-[11px] text-platinum-600 font-medium">Visualisasi kurva jumlah karyawan Hadir vs Alpa/Sakit/Izin (Mingguan: Selasa &ndash; Senin)</p>
                             </div>
-                            <span id="chartBadgeLabel" class="text-[10px] font-mono font-extrabold px-2.5 py-1 rounded-lg bg-platinum-200 text-platinum-900 self-start sm:self-auto">MINGGUAN (7 HARI)</span>
+                            <span id="chartBadgeLabel" class="text-[10px] font-mono font-extrabold px-2.5 py-1 rounded-lg bg-platinum-200 text-platinum-900 self-start sm:self-auto">MINGGUAN (SELASA - SENIN)</span>
                         </div>
                         <div class="relative h-[280px] w-full">
                             <canvas id="attendanceCurveChart"></canvas>
@@ -2620,13 +2663,39 @@
             updateAnalyticsView();
         };
 
+        // Helper: Mendapatkan siklus 7 hari Selasa sampai Senin berdasarkan tanggal fokus
+        function getTuesdayToMondayDates(referenceIso) {
+            const [y, m, d] = (referenceIso || getWitaDateIso()).split("-").map(Number);
+            const refDate = new Date(y, (m || 1) - 1, d || 1);
+            // JS getDay(): 0=Min, 1=Sen, 2=Sel, 3=Rab, 4=Kam, 5=Jum, 6=Sab
+            const day = refDate.getDay();
+            // Selisih mundur ke hari Selasa terdekat (<= refDate)
+            const diffToTuesday = (day + 5) % 7;
+            const tuesday = new Date(refDate);
+            tuesday.setDate(refDate.getDate() - diffToTuesday);
+
+            const weekDates = [];
+            for (let i = 0; i < 7; i++) {
+                const curr = new Date(tuesday);
+                curr.setDate(tuesday.getDate() + i);
+                const yyyy = curr.getFullYear();
+                const mm = String(curr.getMonth() + 1).padStart(2, "0");
+                const dd = String(curr.getDate()).padStart(2, "0");
+                weekDates.push({
+                    iso: `${yyyy}-${mm}-${dd}`,
+                    dayNum: dd,
+                    monthShort: curr.toLocaleDateString("id-ID", { month: "short" }),
+                    dayName: curr.toLocaleDateString("id-ID", { weekday: "short" })
+                });
+            }
+            return weekDates;
+        }
+
         function computeAnalyticsDataset(rangeOverride = null, empFilterOverride = null) {
             const useRange = rangeOverride || currentChartRange;
             const selEl = document.getElementById("analyticsEmployeeFilter");
             const selectedEmpId = empFilterOverride || (selEl ? selEl.value : "ALL");
             const activeDateIso = document.getElementById("activeDateSelector")?.value || getWitaDateIso();
-            const activeIdx = periodDates.findIndex(d => d.iso === activeDateIso);
-            const endIdx = activeIdx >= 0 ? activeIdx : Math.min(20, periodDates.length - 1);
 
             let multiplier = 1;
             let targetDates = periodDates;
@@ -2634,10 +2703,11 @@
             let subLabel = "Periode Cutoff Tgl 26";
 
             if (useRange === "weekly") {
-                const startIdx = Math.max(0, endIdx - 6);
-                targetDates = periodDates.slice(startIdx, endIdx + 1);
-                rangeLabel = "MINGGUAN (7 HARI)";
-                subLabel = "7 Hari Terakhir";
+                targetDates = getTuesdayToMondayDates(activeDateIso);
+                const first = targetDates[0];
+                const last = targetDates[targetDates.length - 1];
+                rangeLabel = `MINGGUAN (SELASA - SENIN)`;
+                subLabel = `Selasa, ${first.dayNum} ${first.monthShort} - Senin, ${last.dayNum} ${last.monthShort}`;
             } else if (useRange === "yearly") {
                 multiplier = 12;
                 targetDates = periodDates;
@@ -2680,7 +2750,7 @@
             const totalEffectiveDays = totals.H + totals.A + totals.S + totals.I;
             const rate = totalEffectiveDays > 0 ? Math.round((totals.H / totalEffectiveDays) * 100) : 100;
 
-            const curveLabels = targetDates.map(d => `${d.dayNum} ${d.monthShort}`);
+            const curveLabels = targetDates.map(d => useRange === "weekly" ? `${d.dayName}, ${d.dayNum} ${d.monthShort}` : `${d.dayNum} ${d.monthShort}`);
             const curveHadirSeries = targetDates.map(d => {
                 let sumH = 0;
                 filteredEmployees.forEach(emp => {
@@ -2715,14 +2785,24 @@
 
         window.updateAnalyticsView = function() {
             const ds = computeAnalyticsDataset();
+            const empCount = Math.max(1, ds.filteredEmployees.length);
+            const dayCount = Math.max(1, ds.targetDates.length * (ds.useRange === "yearly" ? 12 : 1));
+            const avgHadir = Math.round(ds.totals.H / dayCount);
+            const avgOff = Math.round(ds.totals.O / empCount);
+            const fmtAvg = (val) => `${val} Hari`;
+            const fmtOrang = (val) => `${val} Orang`;
 
             if (document.getElementById("chartBadgeLabel")) document.getElementById("chartBadgeLabel").innerText = ds.rangeLabel;
             if (document.getElementById("kpiRangeSubtitle")) document.getElementById("kpiRangeSubtitle").innerText = ds.subLabel;
 
             if (document.getElementById("kpiAttendanceRate")) document.getElementById("kpiAttendanceRate").innerText = `${ds.rate}%`;
-            if (document.getElementById("kpiHadirTotal")) document.getElementById("kpiHadirTotal").innerText = `${ds.totals.H} Hari`;
+            if (document.getElementById("kpiHadirTotal")) document.getElementById("kpiHadirTotal").innerText = fmtOrang(avgHadir);
+            if (document.getElementById("kpiHadirSub")) document.getElementById("kpiHadirSub").innerText = `Rata-rata onsite/hari (${ds.totals.H} total)`;
+            if (document.getElementById("kpiOffTotal")) document.getElementById("kpiOffTotal").innerText = fmtAvg(avgOff);
+            if (document.getElementById("kpiOffSub")) document.getElementById("kpiOffSub").innerText = `Rata-rata dari ${ds.totals.O} total off`;
+            if (document.getElementById("kpiSakitTotal")) document.getElementById("kpiSakitTotal").innerText = `${ds.totals.S} Hari`;
+            if (document.getElementById("kpiIzinTotal")) document.getElementById("kpiIzinTotal").innerText = `${ds.totals.I} Hari`;
             if (document.getElementById("kpiAlpaTotal")) document.getElementById("kpiAlpaTotal").innerText = `${ds.totals.A} Hari`;
-            if (document.getElementById("kpiSicTotal")) document.getElementById("kpiSicTotal").innerText = `${ds.totals.S + ds.totals.I + ds.totals.C} Hari`;
 
             if (document.getElementById("sidebarKpiRate")) document.getElementById("sidebarKpiRate").innerText = `${ds.rate}%`;
             if (document.getElementById("sidebarKpiAlpa")) document.getElementById("sidebarKpiAlpa").innerText = `${ds.totals.A} Hr`;
@@ -2930,6 +3010,12 @@
             await waitMs(250);
 
             const ds = computeAnalyticsDataset(targetRange, targetEmp);
+            const empCount = Math.max(1, ds.filteredEmployees.length);
+            const dayCount = Math.max(1, ds.targetDates.length * (ds.useRange === "yearly" ? 12 : 1));
+            const fmtAvg = (val) => `${Math.round(val)} Hari`;
+            const fmtOrang = (val) => `${Math.round(val)} Orang`;
+            const avgHadirPdf = fmtOrang(ds.totals.H / dayCount);
+            const avgOffPdf = fmtAvg(ds.totals.O / empCount);
             const periodLabel = document.getElementById("periodSelector").selectedOptions[0]?.text.replace("Periode: ", "").replace(" (Aktif)", "") || "25 Nov 2026 - 26 Des 2026";
             const printedAt = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }) + " WITA";
 
@@ -2968,7 +3054,7 @@
                     <div>
                         <div style="font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #FBBF24; font-weight: 800;">CREATED BY H7W &bull; EXECUTIVE ATTENDANCE REPORT</div>
                         <h1 style="font-size: 22px; font-weight: 800; margin: 4px 0 2px 0; letter-spacing: -0.02em;">ARCO LAUNDRY | LAPORAN & KURVA KEHADIRAN</h1>
-                        <div style="font-size: 12px; color: #CED4DA;">Periode: <b>${periodLabel}</b> &bull; Filter: <b>${ds.rangeLabel}</b> &bull; Subjek: <b>${subjectTitle}</b></div>
+                        <div style="font-size: 12px; color: #CED4DA;">Periode: <b>${periodLabel}</b> &bull; Filter: <b>${ds.rangeLabel}</b> (${ds.subLabel}) &bull; Subjek: <b>${subjectTitle}</b></div>
                     </div>
                     <div style="text-align: right; font-size: 11px; color: #ADB5BD;">
                         <div style="font-weight: 800; color: #FFFFFF;">DICETAK PADA</div>
@@ -2976,26 +3062,28 @@
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;">
-                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-radius: 12px; padding: 14px;">
-                        <div style="font-size: 10px; font-weight: 800; color: #6C757D; text-transform: uppercase;">Tingkat Kehadiran</div>
-                        <div style="font-size: 24px; font-weight: 800; color: #059669; margin-top: 4px;">${ds.rate}%</div>
-                        <div style="font-size: 10px; color: #495057; margin-top: 2px;">${ds.subLabel}</div>
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px;">
+                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-left: 4px solid #059669; border-radius: 12px; padding: 12px;">
+                        <div style="font-size: 10px; font-weight: 800; color: #059669; text-transform: uppercase;">Rata-rata Hadir</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #121417; margin-top: 4px;">${avgHadirPdf}</div>
+                        <div style="font-size: 9px; color: #6C757D; margin-top: 2px;">Onsite/hari (${ds.totals.H} total)</div>
                     </div>
-                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-radius: 12px; padding: 14px;">
-                        <div style="font-size: 10px; font-weight: 800; color: #6C757D; text-transform: uppercase;">Total Hadir</div>
-                        <div style="font-size: 24px; font-weight: 800; color: #121417; margin-top: 4px;">${ds.totals.H} Hari</div>
-                        <div style="font-size: 10px; color: #495057; margin-top: 2px;">Shift Terverifikasi</div>
+                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-left: 4px solid #495057; border-radius: 12px; padding: 12px;">
+                        <div style="font-size: 10px; font-weight: 800; color: #495057; text-transform: uppercase;">Rata-rata Off</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #121417; margin-top: 4px;">${avgOffPdf}</div>
+                        <div style="font-size: 9px; color: #6C757D; margin-top: 2px;">Dari ${ds.totals.O} total off</div>
                     </div>
-                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-radius: 12px; padding: 14px;">
-                        <div style="font-size: 10px; font-weight: 800; color: #6C757D; text-transform: uppercase;">Total Alpa</div>
-                        <div style="font-size: 24px; font-weight: 800; color: #DC2626; margin-top: 4px;">${ds.totals.A} Hari</div>
-                        <div style="font-size: 10px; color: #495057; margin-top: 2px;">Tanpa Keterangan</div>
+                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-left: 4px solid #D97706; border-radius: 12px; padding: 12px;">
+                        <div style="font-size: 10px; font-weight: 800; color: #D97706; text-transform: uppercase;">Total Sakit</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #D97706; margin-top: 4px;">${ds.totals.S} Hari</div>
                     </div>
-                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-radius: 12px; padding: 14px;">
-                        <div style="font-size: 10px; font-weight: 800; color: #6C757D; text-transform: uppercase;">Sakit / Izin / Cuti / Off</div>
-                        <div style="font-size: 24px; font-weight: 800; color: #D97706; margin-top: 4px;">${ds.totals.S + ds.totals.I + ds.totals.C + ds.totals.O} Hari</div>
-                        <div style="font-size: 10px; color: #495057; margin-top: 2px;">Off: ${ds.totals.O} | Sakit: ${ds.totals.S} | Izin: ${ds.totals.I} | Cuti: ${ds.totals.C}</div>
+                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-left: 4px solid #0284C7; border-radius: 12px; padding: 12px;">
+                        <div style="font-size: 10px; font-weight: 800; color: #0284C7; text-transform: uppercase;">Total Izin</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #0284C7; margin-top: 4px;">${ds.totals.I} Hari</div>
+                    </div>
+                    <div style="background: #FFFFFF; border: 1px solid #DEE2E6; border-left: 4px solid #DC2626; border-radius: 12px; padding: 12px;">
+                        <div style="font-size: 10px; font-weight: 800; color: #DC2626; text-transform: uppercase;">Total Alpa</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #DC2626; margin-top: 4px;">${ds.totals.A} Hari</div>
                     </div>
                 </div>
 
