@@ -210,7 +210,7 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <span>Cut-Off Mingguan</span>
-                        <span class="font-bold text-slate-800">Senin – Minggu</span>
+                        <span class="font-bold text-emerald-700">Selasa – Senin</span>
                     </div>
                 </div>
             </div>
@@ -242,6 +242,11 @@
                     <button data-week="3" onclick="window.appActions.setWeekFilter('3')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W3 (15–21)</button>
                     <button data-week="4" onclick="window.appActions.setWeekFilter('4')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W4 (22–28)</button>
                     <button data-week="5" onclick="window.appActions.setWeekFilter('5')" class="week-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">W5 (29–31)</button>
+                </div>
+
+                <!-- Filter Minggu Khusus Cucian Pribadi Mess C (Cut-Off Selasa s/d Senin) -->
+                <div id="personalWeekFilterGroup" class="hidden flex-wrap items-center gap-1.5 bg-emerald-50/90 p-1.5 rounded-xl border border-emerald-200/90 shadow-inner">
+                    <!-- Tombol filter mingguan Selasa s/d Senin diisi otomatis oleh JavaScript -->
                 </div>
             </section>
 
@@ -387,6 +392,11 @@
                                 Rekap Cucian Pribadi Penghuni (Mess C1 – C4)
                             </h2>
                             <p class="text-xs text-slate-500 mt-1">Tanpa batas timbangan — cukup masukkan <strong>quantity (pcs)</strong> pakaian. Estimasi berat dihitung otomatis dengan asumsi <strong>0,5 kg / pcs</strong>.</p>
+                            <div class="mt-2 inline-flex flex-wrap items-center gap-2">
+                                <span id="personalActiveFilterBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <i class="fa-solid fa-filter text-emerald-600"></i> Semua Minggu (Selasa – Senin)
+                                </span>
+                            </div>
                         </div>
                         <button onclick="window.appActions.savePersonalData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
                             <i class="fa-solid fa-floppy-disk"></i> Simpan Cucian Pribadi
@@ -418,18 +428,18 @@
                     </div>
                 </section>
 
-                <!-- Rekap Mingguan Menyatu (C1-C4) - Cut-Off Senin s/d Minggu -->
+                <!-- Rekap Mingguan Menyatu (C1-C4) - Cut-Off Selasa s/d Senin -->
                 <section class="glass-card rounded-2xl overflow-hidden bg-white">
                     <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-emerald-50/70 via-white to-teal-50/60">
                         <div>
                             <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-layer-group text-emerald-600"></i>
-                                Tabel Rekap Mingguan Terpadu (C1 – C4) &bull; Cut-Off Senin s/d Minggu
+                                Tabel Rekap Mingguan Terpadu (C1 – C4) &bull; Cut-Off Selasa s/d Senin
                             </h3>
                             <p class="text-xs text-slate-500 mt-0.5">Menyatu dalam satu tabel lengkap per item pakaian (Celana, Kemeja, Kaos), total pcs, dan estimasi berat <strong>0,5 kg / pcs</strong>.</p>
                         </div>
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            <i class="fa-solid fa-calendar-week"></i> Cut-Off: Senin – Minggu
+                            <i class="fa-solid fa-calendar-week"></i> Cut-Off: Selasa – Senin
                         </span>
                     </div>
                     <div class="overflow-x-auto">
@@ -447,7 +457,7 @@
                         <div>
                             <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-table text-emerald-600"></i>
-                                Tabel Harian Cucian Pribadi (Tgl 1 – Akhir Bulan)
+                                Tabel Harian Cucian Pribadi <span id="personalTableRangeLabel" class="text-emerald-600">(Tgl 1 – Akhir Bulan)</span>
                             </h3>
                             <p class="text-xs text-slate-500 mt-0.5">Input quantity (pcs) per tanggal untuk <strong>Celana Kerja</strong>, <strong>Kemeja Kerja</strong>, dan <strong>Kaos Mekanik</strong> (Mess C1–C4).</p>
                         </div>
@@ -473,7 +483,7 @@
                                 <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
                                     <i class="fa-solid fa-chart-area text-emerald-600"></i> Kurva Daily Cucian Pribadi
                                 </h3>
-                                <p class="text-[11px] text-slate-500">Distribusi harian (Senin s/d Minggu) total qty (pcs) &amp; estimasi berat (kg) C1–C4</p>
+                                <p class="text-[11px] text-slate-500">Distribusi harian (Selasa s/d Senin) total qty (pcs) &amp; estimasi berat (kg) C1–C4</p>
                             </div>
                         </div>
                         <div class="h-72 relative">
@@ -488,7 +498,7 @@
                                 <h3 class="text-sm sm:text-base font-display font-bold text-slate-900 flex items-center gap-2">
                                     <i class="fa-solid fa-chart-column text-teal-600"></i> Kurva Weekly Cucian Pribadi
                                 </h3>
-                                <p class="text-[11px] text-slate-500">Akumulasi mingguan Cut-Off <strong>Senin s/d Minggu</strong> (pcs &amp; kg) khusus Mess C1–C4</p>
+                                <p class="text-[11px] text-slate-500">Akumulasi mingguan Cut-Off <strong>Selasa s/d Senin</strong> (pcs &amp; kg) khusus Mess C1–C4</p>
                             </div>
                         </div>
                         <div class="h-72 relative">
@@ -556,6 +566,7 @@
         let currentYear = 2026;
         let currentMonth = new Date().getMonth();
         let selectedWeekFilter = 'all';
+        let selectedPersonalWeekFilter = 'all'; // Filter mingguan Selasa s/d Senin khusus Mess C
         let monthlyDailyData = {};
         let personalDailyData = {}; // Struktur: { 'C1': { celana: [...], kemeja: [...], kaos: [...] }, ... }
         let personalDailyTotals = []; // Untuk kurva daily & weekly cucian pribadi
@@ -1137,15 +1148,16 @@
             renderCharts(fullDayTotals, messTotals);
         }
 
-        // ====== BAGIAN CUCIAN PRIBADI (C1-C4) ======
-        function getMonSunWeeks(year, monthIdx) {
+        // ====== BAGIAN CUCIAN PRIBADI (C1-C4) - CUT-OFF SELASA S/D SENIN ======
+        function getTueMonWeeks(year, monthIdx) {
             const daysInMonth = getDaysInMonth(year, monthIdx);
             const weeks = [];
             let current = null;
 
             for (let d = 1; d <= daysInMonth; d++) {
+                // getDay(): 0=Min, 1=Sen, 2=Sel, 3=Rab, 4=Kam, 5=Jum, 6=Sab
                 const dow = new Date(year, monthIdx, d).getDay();
-                if (!current || dow === 1) {
+                if (!current || dow === 2) { // Cut-off dimulai setiap hari Selasa (2)
                     if (current) weeks.push(current);
                     current = {
                         key: `W${weeks.length + 1}`,
@@ -1167,6 +1179,50 @@
             }));
         }
 
+        function renderPersonalWeekFilterButtons() {
+            const container = document.getElementById('personalWeekFilterGroup');
+            if (!container) return;
+
+            const weeks = getTueMonWeeks(currentYear, currentMonth);
+            if (selectedPersonalWeekFilter !== 'all' && !weeks.some(w => w.key === selectedPersonalWeekFilter)) {
+                selectedPersonalWeekFilter = 'all';
+            }
+
+            let html = `<button data-pweek="all" onclick="window.appActions.setPersonalWeekFilter('all')" class="px-3 py-1.5 rounded-lg text-xs transition ${
+                selectedPersonalWeekFilter === 'all'
+                    ? 'font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm'
+                    : 'font-semibold text-emerald-800 hover:bg-emerald-100/80'
+            }">Semua</button>`;
+
+            weeks.forEach(w => {
+                const isActive = selectedPersonalWeekFilter === w.key;
+                const shortRange = w.startDay === w.endDay ? `${w.startDay}` : `${w.startDay}–${w.endDay}`;
+                html += `<button data-pweek="${w.key}" onclick="window.appActions.setPersonalWeekFilter('${w.key}')" class="px-2.5 py-1.5 rounded-lg text-xs transition whitespace-nowrap ${
+                    isActive
+                        ? 'font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm'
+                        : 'font-semibold text-emerald-800 hover:bg-emerald-100/80'
+                }">${w.key} <span class="text-[10px] opacity-85">(${shortRange})</span></button>`;
+            });
+
+            container.innerHTML = html;
+
+            // Update badge informasi filter aktif
+            const badge = document.getElementById('personalActiveFilterBadge');
+            const rangeLbl = document.getElementById('personalTableRangeLabel');
+            if (selectedPersonalWeekFilter === 'all') {
+                if (badge) badge.innerHTML = `<i class="fa-solid fa-calendar-check text-emerald-600"></i> Semua Minggu &bull; Cut-Off Selasa s/d Senin (${MONTH_NAMES[currentMonth]} ${currentYear})`;
+                if (rangeLbl) rangeLbl.textContent = `(Tgl 1 – ${getDaysInMonth(currentYear, currentMonth)} ${MONTH_NAMES[currentMonth]})`;
+            } else {
+                const activeW = weeks.find(w => w.key === selectedPersonalWeekFilter);
+                if (activeW) {
+                    const sName = DAY_NAMES[new Date(currentYear, currentMonth, activeW.startDay).getDay()];
+                    const eName = DAY_NAMES[new Date(currentYear, currentMonth, activeW.endDay).getDay()];
+                    if (badge) badge.innerHTML = `<i class="fa-solid fa-filter text-emerald-600"></i> Filter Aktif: ${activeW.key} (${sName} ${activeW.startDay} – ${eName} ${activeW.endDay} ${MONTH_NAMES[currentMonth]})`;
+                    if (rangeLbl) rangeLbl.textContent = `(${activeW.key}: ${sName} ${activeW.startDay} – ${eName} ${activeW.endDay})`;
+                }
+            }
+        }
+
         function renderPersonalWeeklyMessSummary() {
             const thead = document.getElementById('personalWeeklyMessHead');
             const tbody = document.getElementById('personalWeeklyMessBody');
@@ -1174,10 +1230,13 @@
             if (!thead || !tbody || !tfoot) return;
 
             const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-            const weeks = getMonSunWeeks(currentYear, currentMonth);
+            const allWeeks = getTueMonWeeks(currentYear, currentMonth);
+            const weeks = selectedPersonalWeekFilter === 'all'
+                ? allWeeks
+                : allWeeks.filter(w => w.key === selectedPersonalWeekFilter);
 
             let hHtml = `<tr>
-                <th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[140px]">Minggu (Sen–Min)</th>
+                <th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[140px]">Minggu (Sel–Sen)</th>
                 <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[70px]">Mess</th>
                 <th class="px-3 py-3 text-center border-r border-slate-200 text-sky-700 min-w-[100px]">Celana Kerja</th>
                 <th class="px-3 py-3 text-center border-r border-slate-200 text-indigo-700 min-w-[100px]">Kemeja Kerja</th>
@@ -1254,7 +1313,7 @@
             const grandKg = grandQty * PERSONAL_WEIGHT_PER_PCS;
             tfoot.innerHTML = `
                 <tr>
-                    <td class="sticky-col px-4 py-3 border-r border-emerald-300 text-emerald-950 font-extrabold">GRAND TOTAL</td>
+                    <td class="sticky-col px-4 py-3 border-r border-emerald-300 text-emerald-950 font-extrabold">${selectedPersonalWeekFilter === 'all' ? 'GRAND TOTAL' : `TOTAL ${selectedPersonalWeekFilter}`}</td>
                     <td class="px-3 py-3 text-center border-r border-emerald-200 text-[11px] text-emerald-800">ALL</td>
                     <td class="px-3 py-3 text-center border-r border-emerald-200 text-sky-900">${grandCelana.toLocaleString('id-ID')} pcs</td>
                     <td class="px-3 py-3 text-center border-r border-emerald-200 text-indigo-900">${grandKemeja.toLocaleString('id-ID')} pcs</td>
@@ -1265,36 +1324,45 @@
             `;
         }
 
-        function renderPersonalCharts(currentMonthTotalQty) {
+        function renderPersonalCharts(fullMonthTotalQty) {
             const pYearLabel = document.getElementById('personalChartYearLabel');
             if (pYearLabel) pYearLabel.textContent = currentYear;
 
             const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-            const labelsDaily = Array.from({ length: daysInMonth }, (_, i) => {
-                const d = i + 1;
+            const fullDailySeriesQty = personalDailyTotals.length === daysInMonth
+                ? personalDailyTotals
+                : Array.from({ length: daysInMonth }, () =>
+                    fullMonthTotalQty > 0 ? Math.max(1, Math.round(fullMonthTotalQty / daysInMonth)) : 0
+                );
+
+            const allTueMonWeeks = getTueMonWeeks(currentYear, currentMonth);
+            const activeWeekObj = selectedPersonalWeekFilter === 'all'
+                ? null
+                : allTueMonWeeks.find(w => w.key === selectedPersonalWeekFilter);
+
+            const visibleDays = activeWeekObj
+                ? Array.from({ length: activeWeekObj.endDay - activeWeekObj.startDay + 1 }, (_, i) => activeWeekObj.startDay + i)
+                : Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+            const labelsDaily = visibleDays.map(d => {
                 const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
                 return `${dayName} ${d}`;
             });
-
-            const dailySeriesQty = personalDailyTotals.length === daysInMonth
-                ? personalDailyTotals
-                : Array.from({ length: daysInMonth }, () =>
-                    currentMonthTotalQty > 0 ? Math.max(1, Math.round(currentMonthTotalQty / daysInMonth)) : 0
-                );
+            const dailySeriesQty = visibleDays.map(d => fullDailySeriesQty[d - 1] || 0);
             const dailySeriesKg = dailySeriesQty.map(q => Number((q * PERSONAL_WEIGHT_PER_PCS).toFixed(1)));
 
-            const monSunWeeks = getMonSunWeeks(currentYear, currentMonth);
-            const weeklyLabels = monSunWeeks.map(w => {
+            const visibleWeeks = activeWeekObj ? [activeWeekObj] : allTueMonWeeks;
+            const weeklyLabels = visibleWeeks.map(w => {
                 const sName = DAY_NAMES[new Date(currentYear, currentMonth, w.startDay).getDay()];
                 const eName = DAY_NAMES[new Date(currentYear, currentMonth, w.endDay).getDay()];
                 return `${w.key} (${sName} ${w.startDay}–${eName} ${w.endDay})`;
             });
-            const weeklySeriesQty = monSunWeeks.map(w =>
-                dailySeriesQty.slice(w.start, w.end).reduce((a, b) => a + (Number(b) || 0), 0)
+            const weeklySeriesQty = visibleWeeks.map(w =>
+                fullDailySeriesQty.slice(w.start, w.end).reduce((a, b) => a + (Number(b) || 0), 0)
             );
             const weeklySeriesKg = weeklySeriesQty.map(q => Number((q * PERSONAL_WEIGHT_PER_PCS).toFixed(1)));
 
-            personalMonthlyTrend[currentMonth] = currentMonthTotalQty;
+            personalMonthlyTrend[currentMonth] = fullMonthTotalQty;
             const monthlySeriesKg = personalMonthlyTrend.map(q => Number((q * PERSONAL_WEIGHT_PER_PCS).toFixed(1)));
 
             const commonTooltip = {
@@ -1383,8 +1451,8 @@
                                     font: { size: 9, weight: '700' },
                                     color: (ctx) => {
                                         const lbl = ctx.tick && ctx.tick.label ? ctx.tick.label : '';
-                                        if (lbl.startsWith('Min')) return '#e11d48';
-                                        if (lbl.startsWith('Sen')) return '#059669';
+                                        if (lbl.startsWith('Sen')) return '#e11d48';
+                                        if (lbl.startsWith('Sel')) return '#059669';
                                         return '#64748b';
                                     }
                                 }
@@ -1414,14 +1482,16 @@
                                 data: weeklySeriesQty,
                                 backgroundColor: gradQty,
                                 borderRadius: 10,
-                                borderSkipped: false
+                                borderSkipped: false,
+                                maxBarThickness: 64
                             },
                             {
                                 label: 'Estimasi Berat (kg)',
                                 data: weeklySeriesKg,
                                 backgroundColor: gradKg,
                                 borderRadius: 10,
-                                borderSkipped: false
+                                borderSkipped: false,
+                                maxBarThickness: 64
                             }
                         ]
                     },
@@ -1552,16 +1622,32 @@
             if (!thead || !tbody || !tfoot) return;
 
             const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-            const activeDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-
             if (!personalDailyData || !personalDailyData.C1) {
                 initEmptyPersonalData();
             }
 
+            // Render tombol filter minggu Selasa s/d Senin
+            renderPersonalWeekFilterButtons();
+
+            const allWeeks = getTueMonWeeks(currentYear, currentMonth);
+            const activeWeekObj = selectedPersonalWeekFilter === 'all'
+                ? null
+                : allTueMonWeeksFallback(allWeeks, selectedPersonalWeekFilter);
+
+            const activeDays = activeWeekObj
+                ? Array.from({ length: activeWeekObj.endDay - activeWeekObj.startDay + 1 }, (_, i) => activeWeekObj.startDay + i)
+                : Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
             let hHtml = `<tr>
                 <th class="sticky-col px-4 py-3 font-extrabold text-slate-900 border-r border-slate-200 min-w-[140px]">Mess / Item</th>`;
             activeDays.forEach(d => {
-                hHtml += `<th class="px-2 py-2.5 text-center border-r border-slate-200/70 min-w-[78px] whitespace-nowrap">Tgl ${d}</th>`;
+                const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+                const isTue = dayName === 'Sel';
+                const isMon = dayName === 'Sen';
+                hHtml += `<th class="px-2 py-2 text-center border-r border-slate-200/70 min-w-[78px] whitespace-nowrap ${isTue ? 'bg-emerald-50/70' : isMon ? 'bg-rose-50/60' : ''}">
+                    <div class="leading-tight">Tgl ${d}</div>
+                    <div class="text-[9px] font-bold normal-case ${isTue ? 'text-emerald-700' : isMon ? 'text-rose-600' : 'text-slate-500'}">${dayName}</div>
+                </th>`;
             });
             hHtml += `<th class="px-3 py-2.5 text-center bg-slate-200/80 text-slate-900 font-extrabold min-w-[95px] whitespace-nowrap">TOTAL (pcs)</th>
                       <th class="px-3 py-2.5 text-center bg-emerald-100 text-emerald-900 font-extrabold min-w-[95px] whitespace-nowrap">EST. (kg)</th></tr>`;
@@ -1569,13 +1655,27 @@
 
             tbody.innerHTML = '';
             let sumCelana = 0, sumKemeja = 0, sumKaos = 0;
-            const dayTotals = Array(daysInMonth).fill(0);
+            let fullMonthTotalQty = 0;
+            const fullDayTotals = Array(daysInMonth).fill(0);
 
             const itemsConfig = [
                 { key: 'celana', label: 'Celana Kerja', color: 'text-sky-700' },
                 { key: 'kemeja', label: 'Kemeja Kerja', color: 'text-indigo-700' },
                 { key: 'kaos', label: 'Kaos Mekanik', color: 'text-amber-700' }
             ];
+
+            // Hitung total harian sebulan penuh untuk kurva weekly & monthly
+            PERSONAL_MESS_LIST.forEach(mess => {
+                const mData = personalDailyData[mess] || {};
+                itemsConfig.forEach(item => {
+                    const arr = mData[item.key] || [];
+                    for (let i = 0; i < daysInMonth; i++) {
+                        const v = Number(arr[i] || 0);
+                        fullDayTotals[i] += v;
+                        fullMonthTotalQty += v;
+                    }
+                });
+            });
 
             PERSONAL_MESS_LIST.forEach(mess => {
                 const mData = personalDailyData[mess] || {
@@ -1601,7 +1701,6 @@
                     activeDays.forEach(d => {
                         const val = Number(arr[d - 1] || 0);
                         rowSum += val;
-                        dayTotals[d - 1] += val;
                         if (item.key === 'celana') sumCelana += val;
                         else if (item.key === 'kemeja') sumKemeja += val;
                         else if (item.key === 'kaos') sumKaos += val;
@@ -1630,7 +1729,8 @@
             const grandKg = grandQty * PERSONAL_WEIGHT_PER_PCS;
 
             let fHtml = `<tr><td class="sticky-col px-4 py-2.5 text-slate-900 border-r border-slate-300">TOTAL (pcs)</td>`;
-            dayTotals.forEach(dt => {
+            activeDays.forEach(d => {
+                const dt = fullDayTotals[d - 1] || 0;
                 fHtml += `<td class="px-2 py-2.5 text-center border-r border-slate-200 text-emerald-700 whitespace-nowrap">${dt.toLocaleString('id-ID')}</td>`;
             });
             fHtml += `<td class="px-3 py-2.5 text-center bg-slate-200 text-slate-900 whitespace-nowrap">${grandQty.toLocaleString('id-ID')}</td>
@@ -1648,8 +1748,12 @@
 
             renderPersonalWeeklyMessSummary();
 
-            personalDailyTotals = dayTotals;
-            renderPersonalCharts(grandQty);
+            personalDailyTotals = fullDayTotals;
+            renderPersonalCharts(fullMonthTotalQty);
+        }
+
+        function allTueMonWeeksFallback(weeks, key) {
+            return weeks.find(w => w.key === key) || null;
         }
 
         function renderAll() {
@@ -1662,21 +1766,29 @@
                 const secMain = document.getElementById('sectionLaundryMain');
                 const secPers = document.getElementById('sectionPersonalC');
                 const weekGrp = document.getElementById('weekFilterGroup');
+                const pWeekGrp = document.getElementById('personalWeekFilterGroup');
                 const navMain = document.getElementById('navMainLaundry');
                 const navPers = document.getElementById('navPersonalC');
                 if (sec === 'personal') {
                     secMain.classList.add('hidden');
                     secPers.classList.remove('hidden');
                     if (weekGrp) weekGrp.classList.add('hidden');
+                    if (pWeekGrp) { pWeekGrp.classList.remove('hidden'); pWeekGrp.classList.add('flex'); }
                     navMain.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 bg-white/80 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-700';
                     navPers.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/30';
+                    renderPersonalTable();
                 } else {
                     secPers.classList.add('hidden');
                     secMain.classList.remove('hidden');
                     if (weekGrp) weekGrp.classList.remove('hidden');
+                    if (pWeekGrp) { pWeekGrp.classList.add('hidden'); pWeekGrp.classList.remove('flex'); }
                     navMain.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-lg shadow-sky-500/30';
                     navPers.className = 'nav-btn-3d w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-700 bg-white/80 border border-slate-200/80 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200';
                 }
+            },
+            setPersonalWeekFilter: (wKey) => {
+                selectedPersonalWeekFilter = wKey;
+                renderPersonalTable();
             },
             openSidebar: () => {
                 clearTimeout(sidebarCloseTimer);
@@ -1784,6 +1896,7 @@
             changePeriod: async () => {
                 currentMonth = Number(document.getElementById('monthSelect').value);
                 currentYear = Number(document.getElementById('yearSelect').value);
+                selectedPersonalWeekFilter = 'all';
                 await loadMonthFromFirebase();
                 await loadPersonalFromFirebase();
             },
@@ -1834,7 +1947,7 @@
                 });
                 personalMonthlyTrend = Array.from({ length: 12 }, () => Math.floor(Math.random() * 180) + 120);
                 renderAll();
-                showToast('Contoh Data Terisi', 'Data simulasi Timbangan Mess (termasuk LINEN) & Cucian Pribadi (cut-off Senin–Minggu) siap dilihat.');
+                showToast('Contoh Data Terisi', 'Data simulasi Timbangan Mess (termasuk LINEN) & Cucian Pribadi (cut-off Selasa–Senin) siap dilihat.');
             },
             saveCurrentMonth,
             savePersonalData
