@@ -22,15 +22,15 @@
     :root {
       --bg: #000101;
       --bg-deep: #000000;
-      --panel: rgba(1, 5, 3, 0.96);
-      --panel-mobile: #010403;
+      --panel: rgba(1, 6, 4, 0.94);
+      --panel-mobile: #010503;
       --green: #00ff5e;
       --green-soft: rgba(0, 255, 94, 0.14);
       --cyan: #00eaff;
       --cyan-soft: rgba(0, 234, 255, 0.12);
       --crimson: #ff0044;
       --border: rgba(0, 255, 94, 0.24);
-      --border-strong: rgba(0, 234, 255, 0.44);
+      --border-strong: rgba(0, 234, 255, 0.48);
       --text: #dcffeb;
       --muted: #3e8762;
     }
@@ -41,9 +41,9 @@
       height: 100%;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 82% 8%, rgba(0, 234, 255, 0.06), transparent 34%),
-        radial-gradient(circle at 12% 88%, rgba(0, 255, 94, 0.07), transparent 38%),
-        linear-gradient(180deg, #000000 0%, #000201 50%, #000000 100%);
+        radial-gradient(circle at 82% 8%, rgba(0, 234, 255, 0.08), transparent 36%),
+        radial-gradient(circle at 12% 88%, rgba(0, 255, 94, 0.08), transparent 40%),
+        linear-gradient(180deg, #000000 0%, #000302 50%, #000000 100%);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
       overflow: hidden;
@@ -56,11 +56,11 @@
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(rgba(0, 255, 94, 0.028) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 94, 0.028) 1px, transparent 1px);
+        linear-gradient(rgba(0, 255, 94, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 94, 0.035) 1px, transparent 1px);
       background-size: 36px 36px;
-      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.88), transparent 96%);
-      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.88), transparent 96%);
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.9), transparent 96%);
+      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.9), transparent 96%);
     }
 
     /* Matrix Rain Background */
@@ -68,8 +68,29 @@
       position: fixed;
       inset: 0;
       z-index: 0;
-      opacity: 0.34;
+      opacity: 0.36;
       pointer-events: none;
+    }
+
+    /* Moving Laser Scanline Bar */
+    .laser-scan {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+      box-shadow: 0 0 18px var(--cyan), 0 0 8px var(--green);
+      opacity: 0.35;
+      animation: verticalScan 7s linear infinite;
+    }
+
+    @keyframes verticalScan {
+      0% { top: -2%; opacity: 0; }
+      10% { opacity: 0.38; }
+      90% { opacity: 0.38; }
+      100% { top: 102%; opacity: 0; }
     }
 
     /* CRT Scanlines + Deep Vignette */
@@ -101,11 +122,11 @@
     .hud-corners::after {
       content: '';
       position: absolute;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-color: var(--cyan);
-      opacity: 0.72;
-      filter: drop-shadow(0 0 8px rgba(0, 234, 255, 0.6));
+      opacity: 0.78;
+      filter: drop-shadow(0 0 8px rgba(0, 234, 255, 0.7));
     }
     .hud-corners::before {
       top: -1px; left: -1px;
@@ -130,13 +151,14 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.76);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
     }
     .sidebar-backdrop.show { display: block; }
 
     /* SIDEBAR HACKER COMMAND PANEL */
     .sidebar {
-      width: 308px;
+      width: 312px;
       background: var(--panel);
       border-right: 1px solid var(--border);
       backdrop-filter: blur(18px);
@@ -145,10 +167,10 @@
       justify-content: space-between;
       padding: 16px 14px;
       box-shadow:
-        12px 0 48px rgba(0, 0, 0, 0.85),
-        4px 0 28px rgba(0, 255, 94, 0.07),
-        inset -1px 0 0 rgba(0, 234, 255, 0.16);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        12px 0 48px rgba(0, 0, 0, 0.88),
+        4px 0 28px rgba(0, 255, 94, 0.09),
+        inset -1px 0 0 rgba(0, 234, 255, 0.22);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 50;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -156,7 +178,7 @@
 
     .sidebar::-webkit-scrollbar { width: 4px; }
     .sidebar::-webkit-scrollbar-track { background: transparent; }
-    .sidebar::-webkit-scrollbar-thumb { background: rgba(0, 255, 94, 0.28); border-radius: 99px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(0, 255, 94, 0.32); border-radius: 99px; }
 
     /* Brand Header */
     .brand-box {
@@ -166,13 +188,13 @@
       align-items: center;
       text-align: center;
       padding: 14px 10px 16px;
-      border: 1px solid rgba(0, 255, 94, 0.20);
+      border: 1px solid rgba(0, 255, 94, 0.24);
       border-radius: 12px;
       background:
-        radial-gradient(circle at 50% 24%, rgba(0, 255, 94, 0.10), rgba(0, 0, 0, 0.78) 76%);
+        radial-gradient(circle at 50% 24%, rgba(0, 255, 94, 0.12), rgba(0, 0, 0, 0.84) 76%);
       box-shadow:
-        0 0 24px rgba(0, 255, 94, 0.05),
-        inset 0 0 26px rgba(0, 0, 0, 0.85);
+        0 0 26px rgba(0, 255, 94, 0.07),
+        inset 0 0 28px rgba(0, 0, 0, 0.88);
       margin-bottom: 16px;
     }
 
@@ -183,7 +205,7 @@
       width: 12px;
       height: 12px;
       border-color: var(--green);
-      opacity: 0.82;
+      opacity: 0.88;
     }
     .brand-box::before { top: 5px; left: 5px; border-top: 2px solid; border-left: 2px solid; }
     .brand-box::after { bottom: 5px; right: 5px; border-bottom: 2px solid; border-right: 2px solid; }
@@ -193,11 +215,11 @@
       color: var(--cyan);
       letter-spacing: 0.18em;
       padding: 3px 10px;
-      border: 1px solid rgba(0, 234, 255, 0.42);
+      border: 1px solid rgba(0, 234, 255, 0.44);
       border-radius: 999px;
       margin-bottom: 12px;
-      background: rgba(0, 234, 255, 0.07);
-      text-shadow: 0 0 8px rgba(0, 234, 255, 0.55);
+      background: rgba(0, 234, 255, 0.08);
+      text-shadow: 0 0 8px rgba(0, 234, 255, 0.65);
     }
 
     /* H7W Emblem Frame */
@@ -206,14 +228,14 @@
       width: 118px;
       height: 118px;
       border-radius: 50%;
-      border: 2px solid rgba(0, 255, 94, 0.72);
+      border: 2px solid rgba(0, 255, 94, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 35%, rgba(0, 255, 94, 0.16), #000000 72%);
+      background: radial-gradient(circle at 50% 35%, rgba(0, 255, 94, 0.18), #000000 72%);
       box-shadow:
-        0 0 30px rgba(0, 255, 94, 0.30),
-        0 0 14px rgba(0, 234, 255, 0.25),
+        0 0 32px rgba(0, 255, 94, 0.34),
+        0 0 16px rgba(0, 234, 255, 0.28),
         inset 0 0 20px rgba(0, 0, 0, 0.96);
       margin-bottom: 12px;
       overflow: hidden;
@@ -233,21 +255,21 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: linear-gradient(180deg, transparent 0%, rgba(0, 234, 255, 0.22) 50%, transparent 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 234, 255, 0.26) 50%, transparent 100%);
       height: 36%;
-      animation: radarSweep 3.2s linear infinite;
+      animation: radarSweep 3s linear infinite;
       pointer-events: none;
     }
 
     @keyframes radarSweep {
       0% { transform: translateY(-100%); opacity: 0; }
-      35% { opacity: 0.78; }
+      35% { opacity: 0.85; }
       100% { transform: translateY(330%); opacity: 0; }
     }
 
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 24px rgba(0, 255, 94, 0.28), inset 0 0 18px rgba(0,0,0,0.96); }
-      50% { box-shadow: 0 0 42px rgba(0, 234, 255, 0.52), inset 0 0 18px rgba(0,234,255,0.18); }
+      0%, 100% { box-shadow: 0 0 24px rgba(0, 255, 94, 0.3), inset 0 0 18px rgba(0,0,0,0.96); }
+      50% { box-shadow: 0 0 46px rgba(0, 234, 255, 0.56), inset 0 0 18px rgba(0,234,255,0.22); }
     }
 
     .h7w-logo {
@@ -257,7 +279,7 @@
       letter-spacing: 0.22em;
       padding-left: 0.22em;
       color: var(--green);
-      text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson), 0 0 20px rgba(0, 255, 94, 0.78);
+      text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson), 0 0 20px rgba(0, 255, 94, 0.82);
       animation: glitchText 3.8s infinite;
       line-height: 1.05;
     }
@@ -275,7 +297,7 @@
       letter-spacing: 0.16em;
       color: #ffffff;
       margin-top: 5px;
-      text-shadow: 0 0 12px rgba(0, 234, 255, 0.6);
+      text-shadow: 0 0 12px rgba(0, 234, 255, 0.65);
     }
 
     .brand-role {
@@ -290,8 +312,8 @@
       letter-spacing: 0.15em;
       color: var(--green);
       background: rgba(0, 255, 94, 0.10);
-      border: 1px solid rgba(0, 255, 94, 0.42);
-      box-shadow: 0 0 14px rgba(0, 255, 94, 0.18);
+      border: 1px solid rgba(0, 255, 94, 0.44);
+      box-shadow: 0 0 14px rgba(0, 255, 94, 0.22);
     }
 
     .brand-role-dot {
@@ -324,14 +346,14 @@
       opacity: 0.94;
       display: flex;
       justify-content: space-between;
-      border-bottom: 1px dashed rgba(0, 255, 94, 0.24);
+      border-bottom: 1px dashed rgba(0, 255, 94, 0.26);
       margin-bottom: 10px;
     }
 
     .nav-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
       position: relative;
       z-index: 2;
@@ -344,16 +366,16 @@
       background: rgba(0, 255, 94, 0.03);
       border: 1px solid rgba(0, 255, 94, 0.20);
       color: var(--text);
-      padding: 11px 12px;
+      padding: 10px 11px;
       border-radius: 7px;
       text-align: left;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       overflow: hidden;
       touch-action: manipulation;
       -webkit-tap-highlight-color: rgba(0, 255, 94, 0.2);
@@ -373,7 +395,7 @@
     .nav-btn .prefix {
       color: var(--green);
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10.5px;
       pointer-events: none;
     }
 
@@ -385,11 +407,24 @@
       pointer-events: none;
     }
 
+    .nav-btn .badge-new {
+      font-size: 8.5px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(0, 234, 255, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 234, 255, 0.5);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      animation: blinkDot 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
     .nav-btn:hover {
-      background: rgba(0, 255, 94, 0.11);
+      background: rgba(0, 255, 94, 0.12);
       border-color: var(--green);
       transform: translateX(4px);
-      box-shadow: 0 0 14px rgba(0, 255, 94, 0.14);
+      box-shadow: 0 0 16px rgba(0, 255, 94, 0.18);
     }
     .nav-btn:hover::before {
       background: var(--green);
@@ -397,10 +432,10 @@
     }
 
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(0, 255, 94, 0.20), rgba(0, 234, 255, 0.10));
+      background: linear-gradient(90deg, rgba(0, 255, 94, 0.22), rgba(0, 234, 255, 0.12));
       border-color: var(--cyan);
       color: #ffffff;
-      box-shadow: 0 0 20px rgba(0, 234, 255, 0.22);
+      box-shadow: 0 0 22px rgba(0, 234, 255, 0.26);
     }
     .nav-btn.active::before {
       background: var(--cyan);
@@ -420,7 +455,7 @@
     .status-online {
       color: var(--green);
       font-weight: 700;
-      text-shadow: 0 0 8px rgba(0, 255, 94, 0.6);
+      text-shadow: 0 0 8px rgba(0, 255, 94, 0.65);
     }
 
     .status-row {
@@ -448,11 +483,12 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      position: relative;
     }
 
     .topbar {
       height: 54px;
-      background: rgba(1, 5, 3, 0.96);
+      background: rgba(1, 6, 4, 0.96);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -460,7 +496,8 @@
       gap: 10px;
       padding: 0 16px;
       font-size: 12px;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.78);
+      z-index: 5;
     }
 
     .topbar-left {
@@ -540,24 +577,78 @@
       font-weight: 800;
       padding: 6px 13px;
       border-radius: 4px;
-      box-shadow: 0 0 14px rgba(0, 255, 94, 0.38);
+      box-shadow: 0 0 14px rgba(0, 255, 94, 0.42);
       transition: transform 0.15s, opacity 0.2s;
     }
     .btn-open-tab:hover { opacity: 0.92; transform: translateY(-1px); }
 
-    .viewer {
+    .viewer-wrap {
+      position: relative;
       flex: 1;
-      border: none;
       width: 100%;
       height: 100%;
       background: #000101;
     }
 
+    .viewer {
+      border: none;
+      width: 100%;
+      height: 100%;
+      background: #000101;
+      display: block;
+    }
+
+    /* Decrypting Loading Overlay */
+    .decrypt-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: rgba(0, 3, 2, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .decrypt-overlay.show { display: flex; }
+
+    .decrypt-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--cyan);
+      text-shadow: 0 0 14px var(--cyan);
+      animation: pulseOpacity 0.9s ease-in-out infinite alternate;
+    }
+    .decrypt-bar {
+      width: 220px;
+      height: 3px;
+      background: rgba(0, 255, 94, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .decrypt-bar::after {
+      content: '';
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      box-shadow: 0 0 10px var(--cyan);
+      animation: slideBar 0.85s ease-in-out infinite;
+    }
+    @keyframes slideBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(320%); }
+    }
+    @keyframes pulseOpacity {
+      from { opacity: 0.55; }
+      to { opacity: 1; }
+    }
+
     @media (max-width: 860px) {
-      .sidebar-backdrop {
-        z-index: 40;
-        background: rgba(0, 0, 0, 0.76);
-      }
+      .sidebar-backdrop { z-index: 40; }
       .sidebar {
         position: fixed;
         top: 0;
@@ -580,6 +671,7 @@
   <div class="cyber-grid"></div>
   <canvas id="matrixCanvas"></canvas>
   <div class="scanlines"></div>
+  <div class="laser-scan"></div>
   <div class="hud-corners"></div>
 
   <div class="app-shell">
@@ -611,7 +703,7 @@
 
         <div class="menu-label">
           <span>&gt;_ MODULES.DIR</span>
-          <span>v3.1</span>
+          <span>v3.2</span>
         </div>
         <nav class="nav-list" id="navList">
           <button type="button" class="nav-btn active" data-file="Simulasi Rute Data.html">
@@ -638,6 +730,10 @@
             <span class="prefix">[06]</span>
             <span class="label-text">ARCO Tagging Delivery</span>
           </button>
+          <button type="button" class="nav-btn" data-file="Analisa Operasional Laundry.html">
+            <span class="prefix">[07]</span>
+            <span class="label-text">Analisa Operasional Laundry</span>
+          </button>
         </nav>
       </div>
 
@@ -653,6 +749,10 @@
         <div class="status-row">
           <span>HOST:</span>
           <span>GITHUB // H7W_PORTAL</span>
+        </div>
+        <div class="status-row">
+          <span>MODULES:</span>
+          <span style="color: var(--green); font-weight: 700;">07 LOADED</span>
         </div>
         <div class="status-row">
           <span>TIME:</span>
@@ -675,7 +775,13 @@
         </div>
       </header>
 
-      <iframe id="moduleFrame" class="viewer" src="Simulasi%20Rute%20Data.html"></iframe>
+      <div class="viewer-wrap">
+        <div class="decrypt-overlay" id="decryptOverlay">
+          <div class="decrypt-text">DECRYPTING MODULE...</div>
+          <div class="decrypt-bar"></div>
+        </div>
+        <iframe id="moduleFrame" class="viewer" src="Simulasi%20Rute%20Data.html"></iframe>
+      </div>
     </section>
   </div>
 
@@ -698,12 +804,12 @@
     window.addEventListener('resize', resizeMatrix);
 
     function drawMatrix() {
-      ctx.fillStyle = 'rgba(0, 1, 1, 0.09)';
+      ctx.fillStyle = 'rgba(0, 1, 1, 0.08)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.font = fontSize + 'px JetBrains Mono';
       for (let i = 0; i < drops.length; i++) {
         const text = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillStyle = Math.random() > 0.94 ? '#00eaff' : '#00ff5e';
+        ctx.fillStyle = Math.random() > 0.92 ? '#00eaff' : '#00ff5e';
         ctx.fillText(text, i * fontSize, drops[i] * fontSize);
         if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
         drops[i]++;
@@ -720,7 +826,7 @@
       backdrop.classList.toggle('show', next);
     }
 
-    // Module Switcher
+    // Module Switcher with Decrypting Overlay
     let activeModuleFile = 'Simulasi Rute Data.html';
 
     function loadModule(fileName, btnEl) {
@@ -731,13 +837,18 @@
       const frame = document.getElementById('moduleFrame');
       const pathEl = document.getElementById('activePath');
       const openBtn = document.getElementById('openNewTabBtn');
+      const overlay = document.getElementById('decryptOverlay');
 
       if (pathEl) pathEl.textContent = `root@h7w-core:/# decrypting ./${fileName.replace(/\s+/g, '_')} [OK]...`;
       if (openBtn) openBtn.href = encoded;
+      if (overlay) overlay.classList.add('show');
 
       frame.onload = () => {
         if (pathEl && activeModuleFile === fileName) {
           pathEl.textContent = `root@h7w-core:/# ./exec --mod="${fileName.replace(/\s+/g, '_')}" --uid=0x7W`;
+        }
+        if (overlay) {
+          setTimeout(() => overlay.classList.remove('show'), 220);
         }
       };
       frame.src = encoded + cacheBust;
