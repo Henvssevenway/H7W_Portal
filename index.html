@@ -61,6 +61,40 @@
       background-size: 36px 36px;
       mask-image: radial-gradient(circle at center, rgba(0,0,0,0.9), transparent 96%);
       -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.9), transparent 96%);
+      contain: strict;
+    }
+
+    /* Matrix Rain Background */
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.36;
+      pointer-events: none;
+      contain: strict;
+    }
+
+    /* Moving Laser Scanline Bar */
+    .laser-scan {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+      box-shadow: 0 0 18px var(--cyan), 0 0 8px var(--green);
+      opacity: 0.35;
+      will-change: transform, opacity;
+      animation: verticalScan 7s linear infinite;
+    }
+
+    @keyframes verticalScan {
+      0% { transform: translateY(-2vh); opacity: 0; }
+      10% { opacity: 0.38; }
+      90% { opacity: 0.38; }
+      100% { transform: translateY(102vh); opacity: 0; }
     }
 
     /* Matrix Rain Background */
@@ -151,8 +185,7 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.82);
     }
     .sidebar-backdrop.show { display: block; }
 
@@ -161,7 +194,6 @@
       width: 312px;
       background: var(--panel);
       border-right: 1px solid var(--border);
-      backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -170,7 +202,8 @@
         12px 0 48px rgba(0, 0, 0, 0.88),
         4px 0 28px rgba(0, 255, 94, 0.09),
         inset -1px 0 0 rgba(0, 234, 255, 0.22);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
       z-index: 50;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -603,14 +636,13 @@
       position: absolute;
       inset: 0;
       z-index: 6;
-      background: rgba(0, 3, 2, 0.88);
+      background: rgba(0, 3, 2, 0.90);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 12px;
       pointer-events: none;
-      backdrop-filter: blur(4px);
     }
     .decrypt-overlay.show { display: flex; }
 
@@ -786,13 +818,14 @@
   </div>
 
   <script>
-    // Matrix Rain Effect (Enhanced Hacker Palette)
+    // Matrix Rain Effect (Lightweight & GPU Friendly)
     const canvas = document.getElementById('matrixCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     const chars = 'H7WHCI010101HENSVSEVENWAY#$%&*+<>/{}[]';
-    const fontSize = 14;
+    const fontSize = 15;
     let columns = 0;
     let drops = [];
+    let lastDraw = 0;
 
     function resizeMatrix() {
       canvas.width = window.innerWidth;
@@ -801,10 +834,14 @@
       drops = Array(columns).fill(1);
     }
     resizeMatrix();
-    window.addEventListener('resize', resizeMatrix);
+    window.addEventListener('resize', resizeMatrix, { passive: true });
 
-    function drawMatrix() {
-      ctx.fillStyle = 'rgba(0, 1, 1, 0.08)';
+    function drawMatrix(ts) {
+      requestAnimationFrame(drawMatrix);
+      if (document.hidden || ts - lastDraw < 55) return; // ~18 FPS, hemat CPU
+      lastDraw = ts;
+
+      ctx.fillStyle = 'rgba(0, 1, 1, 0.09)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.font = fontSize + 'px JetBrains Mono';
       for (let i = 0; i < drops.length; i++) {
@@ -815,7 +852,7 @@
         drops[i]++;
       }
     }
-    setInterval(drawMatrix, 42);
+    requestAnimationFrame(drawMatrix);
 
     // Sidebar Toggle (Mobile)
     function toggleSidebar(forceState) {
