@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCO Executive — Payroll & Operational Analytics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            min-height: 100vh;
+            color: #0f172a;
+        }
+        .luxury-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.94) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow:
+                0 20px 40px -15px rgba(15, 23, 42, 0.14),
+                0 6px 14px -6px rgba(15, 23, 42, 0.08),
+                0 1px 0 rgba(255, 255, 255, 0.95) inset,
+                0 -2px 0 rgba(226, 232, 240, 0.6) inset;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .luxury-card:hover {
+            box-shadow:
+                0 26px 48px -16px rgba(15, 23, 42, 0.18),
+                0 10px 20px -8px rgba(15, 23, 42, 0.10),
+                0 1px 0 rgba(255, 255, 255, 1) inset,
+                0 -2px 0 rgba(203, 213, 225, 0.8) inset;
+        }
+        .card-3d-dark {
+            background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow:
+                0 22px 45px -15px rgba(15, 23, 42, 0.45),
+                0 1px 0 rgba(255, 255, 255, 0.15) inset;
+        }
+        .excel-input {
+            background: transparent;
+            border: 1px solid transparent;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.15s ease;
+        }
+        .excel-input:hover {
+            background: rgba(241, 245, 249, 0.9);
+            border-color: #cbd5e1;
+        }
+        .excel-input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+        }
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            background: #ffffff;
+            box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.06);
+        }
+        .tabular { font-variant-numeric: tabular-nums; }
+        th, td { white-space: nowrap; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        ::-webkit-scrollbar { height: 8px; width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="antialiased pb-16">
+
+    <!-- Header Eksekutif -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-900 to-sky-700 flex items-center justify-center text-white shadow-lg shadow-indigo-900/25">
+                    <i class="fa-solid fa-crown text-amber-300 text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-display font-extrabold tracking-tight text-slate-900">
+                        ARCO <span class="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">Executive Finance</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500">Payroll UMK Berau 2027, THR & Kompensasi, Biaya Operasional & Integrasi Timbangan Cloud</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div id="cloudStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>Menghubungkan ARCO Cloud...</span>
+                </div>
+                <button onclick="window.app.fillDemoScales()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced text-sky-600"></i> Simulasi Timbangan
+                </button>
+                <button onclick="window.app.saveAllToFirebase()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-900 to-sky-700 hover:opacity-95 text-white text-xs font-bold shadow-md shadow-indigo-900/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i> Simpan ke ARCO Cloud
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1680px] mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- Bar Kontrol Periode & Navigasi Tab -->
+        <section class="luxury-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-500">Bulan:</label>
+                    <select id="monthSelect" onchange="window.app.changePeriod()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-sm"></select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-500">Tahun:</label>
+                    <select id="yearSelect" onchange="window.app.changePeriod()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-sm"></select>
+                </div>
+                <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs font-bold text-indigo-800">
+                    <i class="fa-solid fa-sliders text-indigo-600"></i>
+                    <span>UMR Aktif: <span id="activeUmkBadge" class="tabular">Rp4.654.817</span></span>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Utama -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl border border-slate-200 shadow-inner">
+                <button data-tab="overview" onclick="window.app.switchTab('overview')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                    <i class="fa-solid fa-chart-pie text-sky-600 mr-1.5"></i> Analitik & Kurva
+                </button>
+                <button data-tab="payroll" onclick="window.app.switchTab('payroll')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-users text-indigo-600 mr-1.5"></i> Payroll Karyawan
+                </button>
+                <button data-tab="ops" onclick="window.app.switchTab('ops')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-file-invoice-dollar text-emerald-600 mr-1.5"></i> Operasional & P&L
+                </button>
+                <button data-tab="settings" onclick="window.app.switchTab('settings')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-gear text-amber-600 mr-1.5"></i> Pengaturan Terpusat
+                </button>
+            </div>
+        </section>
+
+        <!-- KPI Ringkasan Eksekutif (Center & Anti-Potong) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div class="luxury-card rounded-2xl p-4 border-b-4 border-b-sky-600 text-center flex flex-col justify-center">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Tonase</p>
+                <h3 id="kpiTonase" class="text-lg sm:text-xl font-display font-extrabold text-slate-900 mt-1 tabular">0,0 Kg</h3>
+                <p id="kpiTonaseSub" class="text-[11px] text-sky-600 font-semibold mt-1">Dari Cloud Timbangan</p>
+            </div>
+            <div class="luxury-card rounded-2xl p-4 border-b-4 border-b-emerald-600 text-center flex flex-col justify-center">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Summary Invoice</p>
+                <h3 id="kpiInvoice" class="text-lg sm:text-xl font-display font-extrabold text-emerald-700 mt-1 tabular">Rp0</h3>
+                <p id="kpiRateSub" class="text-[11px] text-slate-500 mt-1">Tarif Rp 5.000 / Kg</p>
+            </div>
+            <div class="luxury-card rounded-2xl p-4 border-b-4 border-b-indigo-600 text-center flex flex-col justify-center">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Wages</p>
+                <h3 id="kpiWages" class="text-lg sm:text-xl font-display font-extrabold text-indigo-700 mt-1 tabular">Rp0</h3>
+                <p id="kpiWagesPct" class="text-[11px] text-slate-500 mt-1">0% dari Invoice</p>
+            </div>
+            <div class="luxury-card rounded-2xl p-4 border-b-4 border-b-amber-500 text-center flex flex-col justify-center">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">THR & Kompensasi</p>
+                <h3 id="kpiThrKomp" class="text-lg sm:text-xl font-display font-extrabold text-amber-700 mt-1 tabular">Rp0</h3>
+                <p id="kpiThrDaily" class="text-[11px] text-slate-500 mt-1">Rp0 / hari</p>
+            </div>
+            <div class="luxury-card rounded-2xl p-4 border-b-4 border-b-rose-500 text-center flex flex-col justify-center">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Cost</p>
+                <h3 id="kpiTotalCost" class="text-lg sm:text-xl font-display font-extrabold text-rose-700 mt-1 tabular">Rp0</h3>
+                <p id="kpiTotalCostPct" class="text-[11px] text-slate-500 mt-1">0% dari Invoice</p>
+            </div>
+            <div class="card-3d-dark rounded-2xl p-4 border-b-4 border-b-amber-400 text-center flex flex-col justify-center text-white">
+                <p class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Net Income</p>
+                <h3 id="kpiIncome" class="text-lg sm:text-xl font-display font-extrabold text-amber-300 mt-1 tabular">Rp0</h3>
+                <p id="kpiMargin" class="text-[11px] text-emerald-300 font-semibold mt-1">Margin: 0,00%</p>
+            </div>
+        </section>
+
+        <!-- TAB 1: ANALITIK & 7 PILIHAN KURVA -->
+        <section id="tabOverview" class="space-y-6">
+            <div class="luxury-card rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-display font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-sky-600"></i>
+                            Visualisasi Analitik Eksekutif (7 Pilihan Kurva)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih jenis analisa di bawah, lalu klik <strong>Line / Bar / Area / Radar</strong> untuk mengubah bentuk kurva secara instan.</p>
+                    </div>
+                    <!-- 7 Pilihan Kurva -->
+                    <div id="chartSelector" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                        <button data-chart="1" onclick="window.app.setChartMode(1)" class="chart-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-white shadow-sm transition">1. Invoice vs Cost</button>
+                        <button data-chart="2" onclick="window.app.setChartMode(2)" class="chart-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 hover:bg-white transition">2. Net Income</button>
+                        <button data-chart="3" onclick="window.app.setChartMode(3)" class="chart-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 hover:bg-white transition">3. Komposisi Biaya</button>
+                        <button data-chart="4" onclick="window.app.setChartMode(4)" class="chart-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 hover:bg-white transition">4. Payroll Karyawan</button>
+                        <button data-chart="5" onclick="window.app.setChartMode(5)" class="chart-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 hover:bg-white transition">5. Arus Kas (Bar)</button>
+                        <button data-chart="6" onclick="window.app.setChartMode(6)" class="chart-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 hover:bg-white transition">6. Tonase vs Target</button>
+                        <button data-chart="7" onclick="window.app.setChartMode(7)" class="chart-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 hover:bg-white transition">7. Radar Efisiensi</button>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <h3 id="mainChartTitle" class="text-sm font-display font-bold text-slate-800">1. Perbandingan Harian: Invoice vs Total Cost</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- 4 Pilihan Bentuk Kurva untuk Setiap Analisa -->
+                            <div class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 shadow-inner">
+                                <button data-ctype="line" onclick="window.app.setChartType('line')" class="ctype-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-sm transition">
+                                    <i class="fa-solid fa-chart-line mr-1"></i>Line
+                                </button>
+                                <button data-ctype="bar" onclick="window.app.setChartType('bar')" class="ctype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white transition">
+                                    <i class="fa-solid fa-chart-column mr-1"></i>Bar
+                                </button>
+                                <button data-ctype="area" onclick="window.app.setChartType('area')" class="ctype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white transition">
+                                    <i class="fa-solid fa-chart-area mr-1"></i>Area
+                                </button>
+                                <button data-ctype="radar" onclick="window.app.setChartType('radar')" class="ctype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white transition">
+                                    <i class="fa-solid fa-circle-nodes mr-1"></i>Radar
+                                </button>
+                            </div>
+                            <span id="mainChartBadge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 shadow-sm">Real-Time Cloud</span>
+                        </div>
+                    </div>
+                    <div class="h-[380px] relative w-full rounded-2xl p-2 bg-gradient-to-b from-white to-slate-50/70 border border-slate-200/80 shadow-[inset_0_2px_6px_rgba(15,23,42,0.04)]">
+                        <canvas id="executiveChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PAYROLL KARYAWAN (CENTER, TANPA OT, INCENTIVE) -->
+        <section id="tabPayroll" class="hidden space-y-4">
+            <div class="luxury-card rounded-2xl overflow-hidden bg-white">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-display font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-table-cells text-indigo-600"></i>
+                            Perhitungan Payroll Karyawan (Terhubung ke Pengaturan Terpusat)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Ubah UMR/UMK dari tab <strong>Pengaturan Terpusat</strong> agar otomatis berlaku untuk seluruh karyawan. Kolom <strong>Gapok</strong>, <strong>Incentive</strong>, dan <strong>Korting</strong> dapat diklik langsung.</p>
+                    </div>
+                    <button onclick="window.app.addEmployee()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:opacity-95 text-white text-xs font-bold shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Karyawan
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center border-collapse text-[11px] tabular">
+                        <thead class="bg-amber-100/90 text-slate-900 font-extrabold uppercase tracking-wider border-b-2 border-slate-300">
+                            <tr>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[46px]">No</th>
+                                <th class="sticky-col px-4 py-3 text-center border-r border-slate-200 min-w-[175px] bg-amber-100/95">Nama</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[125px]">Gapok</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[75px]">Alpa (hr)</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[105px]">Pot. Alpa</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[125px]">Incentive</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[120px] bg-sky-50">Gross</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[75px]">% Pajak</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[95px]">PPh 21</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[100px]">Pot. BPJS Kes</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[100px]">Pot. BPJS TK</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[110px]">Korting</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[120px] bg-emerald-50">Netto</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[105px]">BPJS Kes (P)</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[105px]">BPJS TK (P)</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[115px]">Kompensasi/bln</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[110px]">THR/bln</th>
+                                <th class="px-3 py-3 text-center min-w-[56px]">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payrollBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                        <tfoot id="payrollFoot" class="bg-slate-100 font-extrabold border-t-2 border-slate-300 text-slate-900"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: BIAYA OPERASIONAL & P&L HARIAN -->
+        <section id="tabOps" class="hidden space-y-4">
+            <div class="luxury-card rounded-2xl overflow-hidden bg-white">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-display font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i>
+                            Laporan Biaya Operasional & Income Harian (Terintegrasi Timbangan)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Kolom <strong>Scales (Kg)</strong> otomatis ditarik dari data timbangan Cloud (<code>arco_laundry_rekap</code>) dan biaya operasional ditarik dari <strong>Pengaturan Terpusat</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center border-collapse text-[11px] tabular">
+                        <thead class="bg-sky-100/80 text-slate-900 font-extrabold uppercase tracking-wider border-b-2 border-slate-300">
+                            <tr>
+                                <th class="sticky-col px-3 py-3 text-center border-r border-slate-200 bg-sky-100/95 min-w-[110px]">Tanggal</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[95px]">Scales (Kg)</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[115px] bg-emerald-50">Invoice</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[100px]">Chemical</th>
+                                <th class="px-2 py-3 text-center border-r border-slate-200 min-w-[60px]">%</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[95px]">MCU</th>
+                                <th class="px-2 py-3 text-center border-r border-slate-200 min-w-[60px]">%</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[95px]">APD</th>
+                                <th class="px-2 py-3 text-center border-r border-slate-200 min-w-[60px]">%</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[95px]">BBM</th>
+                                <th class="px-2 py-3 text-center border-r border-slate-200 min-w-[60px]">%</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[105px]">Wages</th>
+                                <th class="px-2 py-3 text-center border-r border-slate-200 min-w-[60px]">%</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[105px]">THR+Komp</th>
+                                <th class="px-3 py-3 text-center border-r border-slate-200 min-w-[115px] bg-slate-100">Grand Total</th>
+                                <th class="px-2 py-3 text-center border-r border-slate-200 min-w-[70px]">Cost %</th>
+                                <th class="px-3 py-3 text-center min-w-[125px] bg-indigo-50">Income</th>
+                            </tr>
+                        </thead>
+                        <tbody id="opsBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                        <tfoot id="opsFoot" class="bg-slate-900 text-white font-extrabold border-t-2 border-slate-400"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PENGATURAN TERPUSAT (UMR & SELURUH PENGELUARAN) -->
+        <section id="tabSettings" class="hidden space-y-6">
+            <div class="luxury-card rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-5">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-display font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-600"></i>
+                            Pengaturan Terpusat (UMR/UMK & Biaya Operasional)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Semua perubahan di sini akan otomatis terhubung dan memperbarui tabel <strong>Payroll</strong>, <strong>Operasional & P&L</strong>, <strong>KPI</strong>, serta <strong>7 Kurva Analitik</strong>.</p>
+                    </div>
+                    <button onclick="window.app.applyUMKToAll(document.getElementById('umkInput').value)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:opacity-95 text-white text-xs font-bold shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-rotate"></i> Terapkan UMR ke Semua Karyawan
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <!-- UMR / UMK -->
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 shadow-sm">
+                        <label class="text-xs font-extrabold text-indigo-900 block mb-1.5"><i class="fa-solid fa-money-bill-wave mr-1.5"></i>UMR / UMK Berau 2027 (Rp)</label>
+                        <input id="umkInput" type="number" step="1000" value="4654817" onchange="window.app.applyUMKToAll(this.value)"
+                            class="w-full bg-white border border-indigo-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 tabular focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner" />
+                        <p class="text-[11px] text-indigo-700 mt-2">Otomatis mengubah Gapok seluruh karyawan sekaligus.</p>
+                    </div>
+
+                    <!-- Tarif per Kg -->
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 shadow-sm">
+                        <label class="text-xs font-extrabold text-emerald-900 block mb-1.5"><i class="fa-solid fa-tags mr-1.5"></i>Tarif Laundry / Kg (Rp)</label>
+                        <input id="rateInput" type="number" step="500" value="5000" onchange="window.app.updateParams()"
+                            class="w-full bg-white border border-emerald-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-emerald-800 tabular focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner" />
+                        <p class="text-[11px] text-emerald-700 mt-2">Menentukan nilai Summary Invoice dari timbangan cloud.</p>
+                    </div>
+
+                    <!-- Chemical -->
+                    <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 shadow-sm">
+                        <label class="text-xs font-extrabold text-sky-900 block mb-1.5"><i class="fa-solid fa-flask mr-1.5"></i>Biaya Chemical (Rp / Bulan)</label>
+                        <input id="costChemical" type="number" step="10000" value="22081500" onchange="window.app.updateParams()"
+                            class="w-full bg-white border border-sky-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 tabular focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-inner" />
+                        <p id="dailyChemLabel" class="text-[11px] font-bold text-sky-700 mt-2">Rp0 / hari</p>
+                    </div>
+
+                    <!-- MCU -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm">
+                        <label class="text-xs font-extrabold text-slate-800 block mb-1.5"><i class="fa-solid fa-kit-medical mr-1.5"></i>Biaya MCU (Rp / Bulan)</label>
+                        <input id="costMCU" type="number" step="10000" value="1878333" onchange="window.app.updateParams()"
+                            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 tabular focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-inner" />
+                        <p id="dailyMcuLabel" class="text-[11px] font-bold text-slate-600 mt-2">Rp0 / hari</p>
+                    </div>
+
+                    <!-- APD -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm">
+                        <label class="text-xs font-extrabold text-slate-800 block mb-1.5"><i class="fa-solid fa-helmet-safety mr-1.5"></i>Biaya APD (Rp / Bulan)</label>
+                        <input id="costAPD" type="number" step="10000" value="466667" onchange="window.app.updateParams()"
+                            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 tabular focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-inner" />
+                        <p id="dailyApdLabel" class="text-[11px] font-bold text-slate-600 mt-2">Rp0 / hari</p>
+                    </div>
+
+                    <!-- BBM -->
+                    <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200 shadow-sm">
+                        <label class="text-xs font-extrabold text-orange-900 block mb-1.5"><i class="fa-solid fa-gas-pump mr-1.5"></i>Biaya BBM (Rp / Bulan)</label>
+                        <input id="costBBM" type="number" step="10000" value="3000000" onchange="window.app.updateParams()"
+                            class="w-full bg-white border border-orange-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 tabular focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-inner" />
+                        <p id="dailyBbmLabel" class="text-[11px] font-bold text-orange-700 mt-2">Rp0 / hari</p>
+                    </div>
+
+                    <!-- Info THR & Kompensasi -->
+                    <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 shadow-sm md:col-span-2 xl:col-span-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-amber-900">
+                                <i class="fa-solid fa-gift mr-1.5"></i>Rumus Otomatis THR &amp; Kompensasi Harian
+                            </span>
+                            <span id="thrFormulaResult" class="text-xs font-extrabold text-amber-800 bg-white px-3 py-1 rounded-full border border-amber-200 tabular">
+                                Rp0 / hari (Masing-masing)
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-amber-700 mt-1.5">
+                            Dihitung otomatis dari <code>(Gapok ÷ 12 bulan) ÷ Jumlah Hari dalam Bulan</code> per karyawan, lalu digabungkan ke biaya operasional harian.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-start gap-3">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+        <div>
+            <p id="toastTitle" class="text-xs font-bold"></p>
+            <p id="toastMsg" class="text-[11px] text-slate-300 mt-0.5"></p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase Anda
+        const firebaseConfig = {
+            apiKey: "AIzaSyAZF_Jn2A1CQo7Ydt4EyUYwYh2z2oeuZvs",
+            authDomain: "arco-dsp.firebaseapp.com",
+            projectId: "arco-dsp",
+            storageBucket: "arco-dsp.firebasestorage.app",
+            messagingSenderId: "762911811561",
+            appId: "1:762911811561:web:e6398e333ffe0e51854d78",
+            measurementId: "G-26KQMVCXB2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const YEAR_LIST = [2025, 2026, 2027, 2028];
+        const DEFAULT_UMK_2027 = 4654817; // Estimasi UMK Berau 2027 (dapat diubah langsung di UI)
+
+        // Daftar awal 13 karyawan sesuai data gambar
+        const DEFAULT_EMPLOYEES = [
+            { name: "Emi desi putri", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 250000, taxPct: 0, hasBpjsKes: true, korting: 0 },
+            { name: "Sugiyanto", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 250000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Carukang", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Nur maidayani", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0.25, hasBpjsKes: true, korting: 0 },
+            { name: "Nurhikmah", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Ardiani Susilawati", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0.25, hasBpjsKes: true, korting: 0 },
+            { name: "Seli Marsella", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Yessi sahrianti", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Jamal mahendra", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Lukman yakin", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Julita mingsih", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: false, korting: 0 },
+            { name: "Alberto", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0.25, hasBpjsKes: true, korting: 0 },
+            { name: "Ningsih", gapok: DEFAULT_UMK_2027, alpa: 0, ot: 0, transport: 300000, taxPct: 0.25, hasBpjsKes: true, korting: 0 }
+        ];
+
+        let state = {
+            year: 2026,
+            month: new Date().getMonth(),
+            umk: DEFAULT_UMK_2027,
+            ratePerKg: 5000,
+            costChemical: 22081500,
+            costMCU: 1878333,
+            costAPD: 466667,
+            costBBM: 3000000,
+            employees: JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES)),
+            dailyScales: [],
+            chartMode: 1,
+            chartType: 'line'
+        };
+
+        let executiveChart = null;
+
+        const fmtRp = (v) => (v < 0 ? '-' : '') + 'Rp' + Math.round(Math.abs(v || 0)).toLocaleString('id-ID');
+        const fmtPct = (v) => (isFinite(v) ? v.toFixed(2).replace('.', ',') : '0,00') + '%';
+        const getDaysInMonth = (y, m) => new Date(y, m + 1, 0).getDate();
+
+        function setCloudStatus(type, text) {
+            const el = document.getElementById('cloudStatus');
+            const map = {
+                ok: ['bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500'],
+                busy: ['bg-sky-50 text-sky-700 border-sky-200', 'bg-sky-500 animate-pulse'],
+                err: ['bg-rose-50 text-rose-700 border-rose-200', 'bg-rose-500']
+            };
+            const [cls, dot] = map[type] || map.ok;
+            el.className = `flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border ${cls}`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot}"></span><span>${text}</span>`;
+        }
+
+        function showToast(title, msg, isErr = false) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').className = isErr
+                ? 'fa-solid fa-circle-xmark text-rose-400 mt-0.5'
+                : 'fa-solid fa-circle-check text-emerald-400 mt-0.5';
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        function initSelectors() {
+            const mSel = document.getElementById('monthSelect');
+            const ySel = document.getElementById('yearSelect');
+            mSel.innerHTML = MONTH_NAMES.map((n, i) => `<option value="${i}" ${i === state.month ? 'selected' : ''}>${n}</option>`).join('');
+            ySel.innerHTML = YEAR_LIST.map(y => `<option value="${y}" ${y === state.year ? 'selected' : ''}>${y}</option>`).join('');
+        }
+
+        async function loadDataFromCloud() {
+            const days = getDaysInMonth(state.year, state.month);
+            const scaleDocId = `${state.year}_${String(state.month + 1).padStart(2, '0')}`;
+            const finDocId = `${state.year}_${String(state.month + 1).padStart(2, '0')}_finance`;
+
+            setCloudStatus('busy', 'Memuat Data Cloud...');
+            state.dailyScales = Array(days).fill(0);
+
+            try {
+                // 1. Tarik data timbangan harian dari arco_laundry_rekap
+                const scaleSnap = await getDoc(doc(db, 'arco_laundry_rekap', scaleDocId));
+                if (scaleSnap.exists() && scaleSnap.data().dailyData) {
+                    const dd = scaleSnap.data().dailyData;
+                    for (let i = 0; i < days; i++) {
+                        let sumDay = 0;
+                        Object.values(dd).forEach(arr => {
+                            if (Array.isArray(arr)) sumDay += Number(arr[i] || 0);
+                        });
+                        state.dailyScales[i] = Number(sumDay.toFixed(1));
+                    }
+                }
+
+                // 2. Tarik data Payroll & Operasional
+                const finSnap = await getDoc(doc(db, 'arco_finance_rekap', finDocId));
+                if (finSnap.exists()) {
+                    const d = finSnap.data();
+                    if (Array.isArray(d.employees) && d.employees.length) state.employees = d.employees;
+                    if (d.umk) state.umk = Number(d.umk);
+                    if (d.ratePerKg) state.ratePerKg = Number(d.ratePerKg);
+                    if (d.costChemical !== undefined) state.costChemical = Number(d.costChemical);
+                    if (d.costMCU !== undefined) state.costMCU = Number(d.costMCU);
+                    if (d.costAPD !== undefined) state.costAPD = Number(d.costAPD);
+                    if (d.costBBM !== undefined) state.costBBM = Number(d.costBBM);
+                    if (Array.isArray(d.dailyScales) && state.dailyScales.every(v => v === 0)) {
+                        state.dailyScales = Array.from({ length: days }, (_, i) => Number(d.dailyScales[i] || 0));
+                    }
+                }
+
+                document.getElementById('umkInput').value = state.umk;
+                document.getElementById('rateInput').value = state.ratePerKg;
+                document.getElementById('costChemical').value = state.costChemical;
+                document.getElementById('costMCU').value = state.costMCU;
+                document.getElementById('costAPD').value = state.costAPD;
+                document.getElementById('costBBM').value = state.costBBM;
+
+                setCloudStatus('ok', 'Terhubung ke ARCO Cloud');
+            } catch (err) {
+                console.error(err);
+                setCloudStatus('err', 'Mode Offline / Lokal');
+            }
+            renderAll();
+        }
+
+        async function saveAllToFirebase() {
+            const finDocId = `${state.year}_${String(state.month + 1).padStart(2, '0')}_finance`;
+            setCloudStatus('busy', 'Menyimpan ke Cloud...');
+            try {
+                await setDoc(doc(db, 'arco_finance_rekap', finDocId), {
+                    year: state.year,
+                    month: state.month + 1,
+                    umk: state.umk,
+                    ratePerKg: state.ratePerKg,
+                    costChemical: state.costChemical,
+                    costMCU: state.costMCU,
+                    costAPD: state.costAPD,
+                    costBBM: state.costBBM,
+                    employees: state.employees,
+                    dailyScales: state.dailyScales,
+                    updatedAt: new Date().toISOString()
+                });
+                setCloudStatus('ok', 'Tersimpan di ARCO Cloud');
+                showToast('Berhasil Disimpan', `Data Payroll & Operasional ${MONTH_NAMES[state.month]} ${state.year} telah tersinkron ke Firestore.`);
+            } catch (err) {
+                console.error(err);
+                setCloudStatus('err', 'Gagal Menyimpan');
+                showToast('Gagal Menyimpan', 'Periksa aturan keamanan Firestore Anda.', true);
+            }
+        }
+
+        function calcPayroll() {
+            const days = getDaysInMonth(state.year, state.month);
+            const rows = state.employees.map(e => {
+                const gapok = Number(e.gapok) || 0;
+                const alpa = Number(e.alpa) || 0;
+                const incentive = Number(e.transport) || 0; // Menggunakan field transport yang sudah tersimpan di Firebase
+                const taxPct = Number(e.taxPct) || 0;
+                const korting = Number(e.korting) || 0;
+
+                const potAlpa = Math.round((gapok / 25) * alpa);
+                const gross = gapok - potAlpa + incentive;
+                const pph21 = Math.round(gross * (taxPct / 100));
+                const potBpjsKes = e.hasBpjsKes ? Math.round(gapok * 0.01) : 0;
+                const potBpjsTk = Math.round(gapok * 0.02);
+                const netto = gross - pph21 - potBpjsKes - potBpjsTk - korting;
+                const bpjsKesComp = e.hasBpjsKes ? Math.round(gapok * 0.04) : 0;
+                const bpjsTkComp = Math.round(gapok * 0.0489);
+                const thrMonthly = gapok / 12;
+                const kompMonthly = gapok / 12;
+
+                return { ...e, potAlpa, incentive, gross, pph21, potBpjsKes, potBpjsTk, netto, bpjsKesComp, bpjsTkComp, thrMonthly, kompMonthly };
+            });
+
+            const totals = rows.reduce((acc, r) => {
+                acc.gapok += Number(r.gapok) || 0;
+                acc.potAlpa += r.potAlpa;
+                acc.incentive += r.incentive;
+                acc.gross += r.gross;
+                acc.pph21 += r.pph21;
+                acc.potBpjsKes += r.potBpjsKes;
+                acc.potBpjsTk += r.potBpjsTk;
+                acc.korting += Number(r.korting) || 0;
+                acc.netto += r.netto;
+                acc.bpjsKesComp += r.bpjsKesComp;
+                acc.bpjsTkComp += r.bpjsTkComp;
+                acc.thrMonthly += r.thrMonthly;
+                acc.kompMonthly += r.kompMonthly;
+                return acc;
+            }, { gapok:0, potAlpa:0, incentive:0, gross:0, pph21:0, potBpjsKes:0, potBpjsTk:0, korting:0, netto:0, bpjsKesComp:0, bpjsTkComp:0, thrMonthly:0, kompMonthly:0 });
+
+            const thrDailyTotal = totals.thrMonthly / days;
+            const kompDailyTotal = totals.kompMonthly / days;
+            return { rows, totals, thrDailyTotal, kompDailyTotal };
+        }
+
+        function renderAll() {
+            const days = getDaysInMonth(state.year, state.month);
+            const payroll = calcPayroll();
+            const dailyChem = state.costChemical / days;
+            const dailyMcu = state.costMCU / days;
+            const dailyApd = state.costAPD / days;
+            const dailyBbm = state.costBBM / days;
+            const dailyWages = payroll.totals.gross / days;
+            const dailyThrKomp = payroll.thrDailyTotal + payroll.kompDailyTotal;
+
+            // Update label parameter & badge
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setText('dailyChemLabel', `${fmtRp(dailyChem)} / hari`);
+            setText('dailyMcuLabel', `${fmtRp(dailyMcu)} / hari`);
+            setText('dailyApdLabel', `${fmtRp(dailyApd)} / hari`);
+            setText('dailyBbmLabel', `${fmtRp(dailyBbm)} / hari`);
+            setText('thrFormulaResult', `${fmtRp(payroll.thrDailyTotal)} / hari (Masing-masing)`);
+            setText('activeUmkBadge', fmtRp(state.umk));
+            setText('kpiRateSub', `Tarif ${fmtRp(state.ratePerKg)} / Kg`);
+
+            // Render Payroll Table (Semua Center, Tanpa OT, Incentive)
+            const pBody = document.getElementById('payrollBody');
+            pBody.innerHTML = payroll.rows.map((r, i) => `
+                <tr class="hover:bg-slate-50/90 transition-colors">
+                    <td class="px-3 py-2 text-center border-r border-slate-200 font-semibold text-slate-500">${i + 1}</td>
+                    <td class="sticky-col px-2 py-1.5 border-r border-slate-200">
+                        <input type="text" value="${r.name}" onchange="window.app.updateEmp(${i}, 'name', this.value)"
+                            class="excel-input w-full text-center px-1.5 py-1 rounded font-semibold text-slate-800" />
+                    </td>
+                    <td class="px-1.5 py-1.5 border-r border-slate-200">
+                        <input type="text" value="${fmtRp(r.gapok)}"
+                            onfocus="this.value='${r.gapok}'; this.select();"
+                            onblur="window.app.updateEmp(${i}, 'gapok', this.value)"
+                            onchange="window.app.updateEmp(${i}, 'gapok', this.value)"
+                            class="excel-input w-full text-center px-1.5 py-1 rounded font-semibold tabular" />
+                    </td>
+                    <td class="px-1.5 py-1.5 border-r border-slate-200">
+                        <input type="number" min="0" step="1" value="${r.alpa}" onchange="window.app.updateEmp(${i}, 'alpa', this.value)"
+                            class="excel-input w-full text-center px-1.5 py-1 rounded tabular" />
+                    </td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-rose-600 font-medium">${fmtRp(r.potAlpa)}</td>
+                    <td class="px-1.5 py-1.5 border-r border-slate-200">
+                        <input type="text" value="${fmtRp(r.incentive)}"
+                            onfocus="this.value='${r.incentive}'; this.select();"
+                            onblur="window.app.updateEmp(${i}, 'transport', this.value)"
+                            onchange="window.app.updateEmp(${i}, 'transport', this.value)"
+                            class="excel-input w-full text-center px-1.5 py-1 rounded tabular font-semibold text-indigo-700" />
+                    </td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 font-bold bg-sky-50/50 text-sky-900">${fmtRp(r.gross)}</td>
+                    <td class="px-1.5 py-1.5 border-r border-slate-200">
+                        <input type="number" step="0.05" value="${r.taxPct}" onchange="window.app.updateEmp(${i}, 'taxPct', this.value)"
+                            class="excel-input w-full text-center px-1 py-1 rounded tabular" />
+                    </td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-slate-700">${fmtRp(r.pph21)}</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-slate-700 cursor-pointer hover:bg-amber-50" title="Klik untuk aktif/nonaktif BPJS Kes" onclick="window.app.toggleBpjs(${i})">
+                        ${r.hasBpjsKes ? fmtRp(r.potBpjsKes) : '<span class="text-slate-300">-</span>'}
+                    </td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-slate-700">${fmtRp(r.potBpjsTk)}</td>
+                    <td class="px-1.5 py-1.5 border-r border-slate-200">
+                        <input type="text" value="${fmtRp(r.korting)}"
+                            onfocus="this.value='${r.korting}'; this.select();"
+                            onblur="window.app.updateEmp(${i}, 'korting', this.value)"
+                            onchange="window.app.updateEmp(${i}, 'korting', this.value)"
+                            class="excel-input w-full text-center px-1.5 py-1 rounded tabular" />
+                    </td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 font-extrabold bg-emerald-50/50 text-emerald-800">${fmtRp(r.netto)}</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-slate-600">${r.hasBpjsKes ? fmtRp(r.bpjsKesComp) : '-'}</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-slate-600">${fmtRp(r.bpjsTkComp)}</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-amber-800">${fmtRp(r.kompMonthly)}</td>
+                    <td class="px-3 py-2 text-center border-r border-slate-200 text-amber-800">${fmtRp(r.thrMonthly)}</td>
+                    <td class="px-3 py-2 text-center">
+                        <button onclick="window.app.removeEmployee(${i})" class="text-rose-400 hover:text-rose-600 transition" title="Hapus">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const t = payroll.totals;
+            document.getElementById('payrollFoot').innerHTML = `
+                <tr>
+                    <td colspan="2" class="sticky-col px-3 py-3 text-center border-r border-slate-300 bg-slate-100">SUMMARY (${payroll.rows.length} Karyawan)</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.gapok)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">-</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.potAlpa)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.incentive)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300 bg-sky-100 text-sky-900">${fmtRp(t.gross)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">-</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.pph21)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.potBpjsKes)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.potBpjsTk)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.korting)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300 bg-emerald-100 text-emerald-900">${fmtRp(t.netto)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.bpjsKesComp)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.bpjsTkComp)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.kompMonthly)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-300">${fmtRp(t.thrMonthly)}</td>
+                    <td></td>
+                </tr>
+            `;
+
+            // Render Ops Table (Semua Center)
+            let totalKg = 0, totalInv = 0, totalGrandCost = 0, totalIncome = 0;
+            const dailyLabels = [], dailyInvoices = [], dailyCosts = [], dailyIncomes = [], dailyKgArr = [];
+
+            const oBody = document.getElementById('opsBody');
+            oBody.innerHTML = Array.from({ length: days }, (_, i) => {
+                const kg = Number(state.dailyScales[i] || 0);
+                const inv = kg * state.ratePerKg;
+                const grand = dailyChem + dailyMcu + dailyApd + dailyBbm + dailyWages + dailyThrKomp;
+                const inc = inv - grand;
+                const pctChem = inv > 0 ? (dailyChem / inv) * 100 : 0;
+                const pctMcu = inv > 0 ? (dailyMcu / inv) * 100 : 0;
+                const pctApd = inv > 0 ? (dailyApd / inv) * 100 : 0;
+                const pctBbm = inv > 0 ? (dailyBbm / inv) * 100 : 0;
+                const pctWag = inv > 0 ? (dailyWages / inv) * 100 : 0;
+                const pctTot = inv > 0 ? (grand / inv) * 100 : 0;
+
+                totalKg += kg;
+                totalInv += inv;
+                totalGrandCost += grand;
+                totalIncome += inc;
+
+                dailyLabels.push(`${i + 1}`);
+                dailyInvoices.push(inv);
+                dailyCosts.push(grand);
+                dailyIncomes.push(inc);
+                dailyKgArr.push(kg);
+
+                const incCls = inc >= 0 ? 'text-emerald-700 bg-emerald-50/40' : 'text-rose-700 bg-rose-50/70';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="sticky-col px-3 py-1.5 text-center border-r border-slate-200 font-semibold text-slate-700">${String(i+1).padStart(2,'0')}-${MONTH_NAMES[state.month].slice(0,3)}-${String(state.year).slice(-2)}</td>
+                        <td class="px-1.5 py-1 border-r border-slate-200">
+                            <input type="number" step="0.1" value="${kg}" onchange="window.app.updateScale(${i}, this.value)"
+                                class="excel-input w-full text-center px-1.5 py-1 rounded font-bold text-sky-800" />
+                        </td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200 font-bold bg-emerald-50/40 text-emerald-800">${fmtRp(inv)}</td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200">${fmtRp(dailyChem)}</td>
+                        <td class="px-2 py-1.5 text-center border-r border-slate-200 text-slate-500">${inv > 0 ? fmtPct(pctChem) : '-'}</td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200">${fmtRp(dailyMcu)}</td>
+                        <td class="px-2 py-1.5 text-center border-r border-slate-200 text-slate-500">${inv > 0 ? fmtPct(pctMcu) : '-'}</td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200">${fmtRp(dailyApd)}</td>
+                        <td class="px-2 py-1.5 text-center border-r border-slate-200 text-slate-500">${inv > 0 ? fmtPct(pctApd) : '-'}</td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200">${fmtRp(dailyBbm)}</td>
+                        <td class="px-2 py-1.5 text-center border-r border-slate-200 text-slate-500">${inv > 0 ? fmtPct(pctBbm) : '-'}</td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200">${fmtRp(dailyWages)}</td>
+                        <td class="px-2 py-1.5 text-center border-r border-slate-200 text-slate-500">${inv > 0 ? fmtPct(pctWag) : '-'}</td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200 text-amber-800">${fmtRp(dailyThrKomp)}</td>
+                        <td class="px-3 py-1.5 text-center border-r border-slate-200 font-bold bg-slate-50">${fmtRp(grand)}</td>
+                        <td class="px-2 py-1.5 text-center border-r border-slate-200 font-semibold">${inv > 0 ? fmtPct(pctTot) : '-'}</td>
+                        <td class="px-3 py-1.5 text-center font-extrabold ${incCls}">${fmtRp(inc)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('opsFoot').innerHTML = `
+                <tr>
+                    <td class="sticky-col px-3 py-3 text-center bg-slate-900 text-white border-r border-slate-700">GRAND TOTAL</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700">${totalKg.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Kg</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700 text-emerald-300">${fmtRp(totalInv)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700">${fmtRp(state.costChemical)}</td>
+                    <td class="px-2 py-3 text-center border-r border-slate-700">${totalInv > 0 ? fmtPct((state.costChemical/totalInv)*100) : '-'}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700">${fmtRp(state.costMCU)}</td>
+                    <td class="px-2 py-3 text-center border-r border-slate-700">${totalInv > 0 ? fmtPct((state.costMCU/totalInv)*100) : '-'}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700">${fmtRp(state.costAPD)}</td>
+                    <td class="px-2 py-3 text-center border-r border-slate-700">${totalInv > 0 ? fmtPct((state.costAPD/totalInv)*100) : '-'}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700">${fmtRp(state.costBBM)}</td>
+                    <td class="px-2 py-3 text-center border-r border-slate-700">${totalInv > 0 ? fmtPct((state.costBBM/totalInv)*100) : '-'}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700">${fmtRp(t.gross)}</td>
+                    <td class="px-2 py-3 text-center border-r border-slate-700">${totalInv > 0 ? fmtPct((t.gross/totalInv)*100) : '-'}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700 text-amber-300">${fmtRp(t.thrMonthly + t.kompMonthly)}</td>
+                    <td class="px-3 py-3 text-center border-r border-slate-700">${fmtRp(totalGrandCost)}</td>
+                    <td class="px-2 py-3 text-center border-r border-slate-700">${totalInv > 0 ? fmtPct((totalGrandCost/totalInv)*100) : '-'}</td>
+                    <td class="px-3 py-3 text-center ${totalIncome >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${fmtRp(totalIncome)}</td>
+                </tr>
+            `;
+
+            // Update KPI Cards
+            document.getElementById('kpiTonase').textContent = `${totalKg.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Kg`;
+            document.getElementById('kpiInvoice').textContent = fmtRp(totalInv);
+            document.getElementById('kpiWages').textContent = fmtRp(t.gross);
+            document.getElementById('kpiWagesPct').textContent = `${totalInv > 0 ? fmtPct((t.gross / totalInv) * 100) : '0%'} dari Invoice`;
+            document.getElementById('kpiThrKomp').textContent = fmtRp(t.thrMonthly + t.kompMonthly);
+            document.getElementById('kpiThrDaily').textContent = `${fmtRp(dailyThrKomp)} / hari`;
+            document.getElementById('kpiTotalCost').textContent = fmtRp(totalGrandCost);
+            document.getElementById('kpiTotalCostPct').textContent = `${totalInv > 0 ? fmtPct((totalGrandCost / totalInv) * 100) : '0%'} dari Invoice`;
+            document.getElementById('kpiIncome').textContent = fmtRp(totalIncome);
+            document.getElementById('kpiMargin').textContent = `Margin: ${totalInv > 0 ? fmtPct((totalIncome / totalInv) * 100) : '0,00%'}`;
+
+            renderExecutiveChart({ dailyLabels, dailyInvoices, dailyCosts, dailyIncomes, dailyKgArr, totalInv, totalGrandCost, totalIncome, payroll, totalKg });
+        }
+
+        function renderExecutiveChart(ctxData) {
+            const canvas = document.getElementById('executiveChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (executiveChart) executiveChart.destroy();
+
+            // Plugin Efek 3D & Drop Shadow HD untuk seluruh bentuk kurva
+            const shadow3DPlugin = {
+                id: 'shadow3D',
+                beforeDatasetsDraw(chart) {
+                    const { ctx: c } = chart;
+                    c.save();
+                    c.shadowColor = 'rgba(15, 23, 42, 0.22)';
+                    c.shadowBlur = 14;
+                    c.shadowOffsetX = 0;
+                    c.shadowOffsetY = 8;
+                },
+                afterDatasetsDraw(chart) {
+                    chart.ctx.restore();
+                }
+            };
+
+            const titleEl = document.getElementById('mainChartTitle');
+            const tooltip = {
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                titleColor: '#f8fafc',
+                bodyColor: '#e2e8f0',
+                titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: 'bold' },
+                bodyFont: { family: 'Inter', size: 12 },
+                padding: 14,
+                cornerRadius: 14,
+                borderColor: 'rgba(255, 255, 255, 0.18)',
+                borderWidth: 1,
+                boxPadding: 6,
+                usePointStyle: true
+            };
+
+            // Gradien 3D HD
+            const makeGrad = (c1, c2, h = 360) => {
+                const g = ctx.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, c1);
+                g.addColorStop(1, c2);
+                return g;
+            };
+
+            const gradSkyBar = makeGrad('#38bdf8', '#0369a1');
+            const gradSkyArea = makeGrad('rgba(14, 165, 233, 0.45)', 'rgba(14, 165, 233, 0.0)');
+            const gradRoseBar = makeGrad('#fb7185', '#be123c');
+            const gradRoseArea = makeGrad('rgba(244, 63, 94, 0.40)', 'rgba(244, 63, 94, 0.0)');
+            const gradEmeraldBar = makeGrad('#34d399', '#047857');
+            const gradEmeraldArea = makeGrad('rgba(16, 185, 129, 0.42)', 'rgba(16, 185, 129, 0.0)');
+            const gradIndigoBar = makeGrad('#818cf8', '#4338ca');
+            const gradIndigoArea = makeGrad('rgba(99, 102, 241, 0.40)', 'rgba(99, 102, 241, 0.0)');
+
+            const commonOptions = (extra = {}) => ({
+                responsive: true,
+                maintainAspectRatio: false,
+                devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+                animation: { duration: 650, easing: 'easeOutQuart' },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    tooltip,
+                    legend: {
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 18,
+                            color: '#1e293b',
+                            font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' }
+                        }
+                    },
+                    ...(extra.plugins || {})
+                },
+                scales: extra.scales || {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#475569', font: { family: 'Inter', size: 11, weight: '600' } }
+                    },
+                    y: {
+                        grid: { color: 'rgba(148, 163, 184, 0.18)', borderDash: [4, 4] },
+                        ticks: { color: '#475569', font: { family: 'Inter', size: 11, weight: '600' } }
+                    }
+                }
+            });
+
+            const m = state.chartMode;
+            const ct = state.chartType; // 'line', 'bar', 'area', 'radar'
+            const isArea = ct === 'area';
+            const actualType = (ct === 'area') ? 'line' : ct;
+            const ptStyle = { pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: '#ffffff', pointBorderWidth: 2.5 };
+
+            if (m === 1) {
+                titleEl.textContent = '1. Perbandingan Harian: Invoice vs Total Cost (Operasional + BBM + Gaji + THR)';
+                executiveChart = new Chart(ctx, {
+                    type: actualType,
+                    plugins: [shadow3DPlugin],
+                    data: {
+                        labels: ctxData.dailyLabels,
+                        datasets: [
+                            { label: 'Invoice Harian (Rp)', data: ctxData.dailyInvoices, borderColor: '#0284c7', backgroundColor: actualType === 'bar' ? gradSkyBar : gradSkyArea, borderWidth: 3.2, borderRadius: 8, borderSkipped: false, fill: isArea, tension: 0.4, ...ptStyle },
+                            { label: 'Total Cost Harian (Rp)', data: ctxData.dailyCosts, borderColor: '#e11d48', backgroundColor: actualType === 'bar' ? gradRoseBar : gradRoseArea, borderWidth: 2.8, borderRadius: 8, borderSkipped: false, fill: isArea, tension: 0.4, ...ptStyle }
+                        ]
+                    },
+                    options: commonOptions()
+                });
+            } else if (m === 2) {
+                titleEl.textContent = '2. Tren Laba / Rugi (Net Income) Harian';
+                executiveChart = new Chart(ctx, {
+                    type: actualType,
+                    plugins: [shadow3DPlugin],
+                    data: {
+                        labels: ctxData.dailyLabels,
+                        datasets: [{
+                            label: 'Net Income (Rp)',
+                            data: ctxData.dailyIncomes,
+                            borderColor: '#059669',
+                            backgroundColor: actualType === 'bar'
+                                ? ctxData.dailyIncomes.map(v => v >= 0 ? gradEmeraldBar : gradRoseBar)
+                                : gradEmeraldArea,
+                            borderWidth: 3,
+                            fill: isArea,
+                            borderRadius: 10,
+                            borderSkipped: false,
+                            tension: 0.38,
+                            ...ptStyle
+                        }]
+                    },
+                    options: commonOptions()
+                });
+            } else if (m === 3) {
+                titleEl.textContent = '3. Komposisi Total Biaya Bulanan (Termasuk BBM)';
+                const t = ctxData.payroll.totals;
+                const compType = ct === 'line' || ct === 'area' ? 'doughnut' : actualType;
+                executiveChart = new Chart(ctx, {
+                    type: compType,
+                    plugins: [shadow3DPlugin],
+                    data: {
+                        labels: ['Wages (Gaji)', 'Chemical', 'THR & Kompensasi', 'BBM', 'MCU', 'APD'],
+                        datasets: [{
+                            label: 'Biaya Bulanan (Rp)',
+                            data: [t.gross, state.costChemical, t.thrMonthly + t.kompMonthly, state.costBBM, state.costMCU, state.costAPD],
+                            backgroundColor: ['#4f46e5', '#0284c7', '#f59e0b', '#f97316', '#10b981', '#ec4899'],
+                            hoverOffset: 16,
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                            borderRadius: compType === 'bar' ? 10 : 4
+                        }]
+                    },
+                    options: commonOptions({
+                        scales: compType === 'doughnut' || compType === 'radar' ? {} : undefined,
+                        ...(compType === 'doughnut' ? { cutout: '62%' } : {})
+                    })
+                });
+            } else if (m === 4) {
+                titleEl.textContent = '4. Struktur Payroll (Gross vs Netto) per Karyawan';
+                executiveChart = new Chart(ctx, {
+                    type: actualType,
+                    plugins: [shadow3DPlugin],
+                    data: {
+                        labels: ctxData.payroll.rows.map(r => r.name.split(' ')[0]),
+                        datasets: [
+                            { label: 'Gross', data: ctxData.payroll.rows.map(r => r.gross), borderColor: '#4f46e5', backgroundColor: actualType === 'bar' ? gradIndigoBar : gradIndigoArea, borderWidth: 3, fill: isArea, borderRadius: 8, borderSkipped: false, tension: 0.35, ...ptStyle },
+                            { label: 'Netto', data: ctxData.payroll.rows.map(r => r.netto), borderColor: '#059669', backgroundColor: actualType === 'bar' ? gradEmeraldBar : gradEmeraldArea, borderWidth: 3, fill: isArea, borderRadius: 8, borderSkipped: false, tension: 0.35, ...ptStyle }
+                        ]
+                    },
+                    options: commonOptions()
+                });
+            } else if (m === 5) {
+                titleEl.textContent = '5. Ringkasan Arus Kas Bulanan (Invoice vs Cost vs Net Income)';
+                executiveChart = new Chart(ctx, {
+                    type: actualType,
+                    plugins: [shadow3DPlugin],
+                    data: {
+                        labels: ['Total Invoice', 'Total Cost', 'Net Income'],
+                        datasets: [{
+                            label: 'Nominal (Rp)',
+                            data: [ctxData.totalInv, ctxData.totalGrandCost, ctxData.totalIncome],
+                            borderColor: '#0284c7',
+                            backgroundColor: actualType === 'bar'
+                                ? [gradSkyBar, gradRoseBar, ctxData.totalIncome >= 0 ? gradEmeraldBar : gradRoseBar]
+                                : gradSkyArea,
+                            borderWidth: 3,
+                            fill: isArea,
+                            borderRadius: 14,
+                            borderSkipped: false,
+                            maxBarThickness: 96,
+                            ...ptStyle
+                        }]
+                    },
+                    options: commonOptions({ plugins: { tooltip, legend: { display: false } } })
+                });
+            } else if (m === 6) {
+                titleEl.textContent = '6. Tren Tonase Timbangan Harian vs Target 800 Kg';
+                executiveChart = new Chart(ctx, {
+                    type: actualType,
+                    plugins: [shadow3DPlugin],
+                    data: {
+                        labels: ctxData.dailyLabels,
+                        datasets: [
+                            { label: 'Tonase Harian (Kg)', data: ctxData.dailyKgArr, borderColor: '#059669', backgroundColor: actualType === 'bar' ? gradEmeraldBar : gradEmeraldArea, borderWidth: 3.2, fill: isArea, borderRadius: 8, borderSkipped: false, tension: 0.4, ...ptStyle },
+                            { label: 'Target 800 Kg', data: Array(ctxData.dailyLabels.length).fill(800), borderColor: '#e11d48', borderDash: [7, 5], borderWidth: 2.5, pointRadius: 0, fill: false }
+                        ]
+                    },
+                    options: commonOptions()
+                });
+            } else {
+                titleEl.textContent = '7. Radar Efisiensi Operasional (%)';
+                const inv = Math.max(ctxData.totalInv, 1);
+                const t = ctxData.payroll.totals;
+                const rType = actualType === 'bar' ? 'bar' : (actualType === 'line' ? 'line' : 'radar');
+                executiveChart = new Chart(ctx, {
+                    type: rType,
+                    plugins: [shadow3DPlugin],
+                    data: {
+                        labels: ['Margin Laba', 'Efisiensi Wages', 'Efisiensi Chemical', 'Efisiensi BBM', 'Pencapaian Tonase', 'Efisiensi THR/Komp'],
+                        datasets: [{
+                            label: 'Skor Performa (%)',
+                            data: [
+                                Math.max(0, Math.min(100, (ctxData.totalIncome / inv) * 100 + 50)),
+                                Math.max(0, Math.min(100, 100 - (t.gross / inv) * 50)),
+                                Math.max(0, Math.min(100, 100 - (state.costChemical / inv) * 100)),
+                                Math.max(0, Math.min(100, 100 - (state.costBBM / inv) * 100)),
+                                Math.max(0, Math.min(100, (ctxData.totalKg / (ctxData.dailyLabels.length * 800)) * 100)),
+                                Math.max(0, Math.min(100, 100 - ((t.thrMonthly + t.kompMonthly) / inv) * 100))
+                            ],
+                            backgroundColor: rType === 'bar' ? gradIndigoBar : 'rgba(79, 70, 229, 0.28)',
+                            borderColor: '#4f46e5',
+                            borderWidth: 3,
+                            borderRadius: 10,
+                            fill: isArea || rType === 'radar',
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#4f46e5',
+                            pointBorderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 8
+                        }]
+                    },
+                    options: commonOptions({
+                        scales: rType === 'radar'
+                            ? { r: { beginAtZero: true, max: 100, grid: { color: 'rgba(99, 102, 241, 0.2)' }, pointLabels: { font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' }, color: '#1e293b' } } }
+                            : undefined
+                    })
+                });
+            }
+        }
+
+        // Actions
+        window.app = {
+            switchTab: (tab) => {
+                ['overview', 'payroll', 'ops', 'settings'].forEach(t => {
+                    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+                });
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.className = b.dataset.tab === tab
+                        ? 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+                        : 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                });
+            },
+            setChartMode: (mode) => {
+                state.chartMode = mode;
+                document.querySelectorAll('.chart-btn').forEach(b => {
+                    b.className = Number(b.dataset.chart) === mode
+                        ? 'chart-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-white shadow-sm transition'
+                        : 'chart-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-600 hover:bg-white transition';
+                });
+                renderAll();
+            },
+            setChartType: (type) => {
+                state.chartType = type;
+                document.querySelectorAll('.ctype-btn').forEach(b => {
+                    b.className = b.dataset.ctype === type
+                        ? 'ctype-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-sm transition'
+                        : 'ctype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white transition';
+                });
+                renderAll();
+            },
+            changePeriod: () => {
+                state.month = Number(document.getElementById('monthSelect').value);
+                state.year = Number(document.getElementById('yearSelect').value);
+                loadDataFromCloud();
+            },
+            applyUMKToAll: (val) => {
+                const umk = Math.max(0, Number(val) || 0);
+                state.umk = umk;
+                state.employees.forEach(e => e.gapok = umk);
+                renderAll();
+                showToast('UMK Berau 2027 Diperbarui', `Seluruh karyawan disetel ke ${fmtRp(umk)}.`);
+            },
+            updateParams: () => {
+                state.ratePerKg = Math.max(0, Number(document.getElementById('rateInput').value) || 0);
+                state.costChemical = Math.max(0, Number(document.getElementById('costChemical').value) || 0);
+                state.costMCU = Math.max(0, Number(document.getElementById('costMCU').value) || 0);
+                state.costAPD = Math.max(0, Number(document.getElementById('costAPD').value) || 0);
+                state.costBBM = Math.max(0, Number(document.getElementById('costBBM').value) || 0);
+                renderAll();
+            },
+            updateEmp: (idx, field, val) => {
+                if (field === 'name') {
+                    state.employees[idx][field] = val;
+                } else {
+                    const cleaned = String(val).replace(/[^0-9.-]/g, '');
+                    state.employees[idx][field] = Number(cleaned) || 0;
+                }
+                renderAll();
+            },
+            toggleBpjs: (idx) => {
+                state.employees[idx].hasBpjsKes = !state.employees[idx].hasBpjsKes;
+                renderAll();
+            },
+            addEmployee: () => {
+                state.employees.push({ name: "Karyawan Baru", gapok: state.umk, alpa: 0, ot: 0, transport: 300000, taxPct: 0, hasBpjsKes: true, korting: 0 });
+                renderAll();
+            },
+            removeEmployee: (idx) => {
+                if (state.employees.length <= 1) return;
+                state.employees.splice(idx, 1);
+                renderAll();
+            },
+            updateScale: (dayIdx, val) => {
+                state.dailyScales[dayIdx] = Math.max(0, Number(val) || 0);
+                renderAll();
+            },
+            fillDemoScales: () => {
+                const days = getDaysInMonth(state.year, state.month);
+                state.dailyScales = Array.from({ length: days }, () => Number((760 + Math.random() * 140).toFixed(1)));
+                renderAll();
+                showToast('Simulasi Aktif', 'Data timbangan harian terisi otomatis untuk pratinjau kurva dan laba/rugi.');
+            },
+            saveAllToFirebase
+        };
+
+        initSelectors();
+        loadDataFromCloud();
+    </script>
+</body>
+</html>
